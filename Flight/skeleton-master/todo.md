@@ -44,18 +44,18 @@
 
 ### Itiela
 
-- [ ] Créer les opérations de création, liste, détail, modification et suppression des catégories.
-- [ ] Créer la liste des produits avec pagination côté serveur, recherche, tri et filtres par catégorie et niveau de stock.
-- [ ] Conserver les filtres et la page courante lorsqu’on revient d’une fiche produit à la liste.
-- [ ] Créer la fiche détaillée d’un produit avec sa catégorie, sa référence, son prix et son stock ; répondre proprement si le produit n’existe pas.
-- [ ] Créer les formulaires d’ajout et de modification d’un produit avec validation serveur : référence unique, prix positif ou nul, quantité et seuil valides, catégorie existante.
-- [ ] Conserver les valeurs saisies après une erreur et afficher une erreur précise près du champ concerné.
-- [ ] Empêcher les doubles soumissions des formulaires et afficher un retour clair après enregistrement.
-- [ ] Ajouter une confirmation avant la suppression d’une catégorie ou d’un produit.
-- [ ] Préserver les informations du produit déjà enregistrées dans une commande si le produit est retiré du catalogue.
-- [ ] Afficher un état vide lorsque le catalogue n’a aucun produit et un message lorsque la recherche ne donne aucun résultat.
-- [ ] Signaler les produits en rupture ou sous le seuil minimal de stock.
-- [ ] Restreindre la création, la modification et la suppression aux rôles autorisés, avec vérification côté serveur.
+- [x] Créer les opérations de création, liste, détail, modification et suppression des catégories.
+- [x] Créer la liste des produits avec pagination côté serveur, recherche, tri et filtres par catégorie et niveau de stock.
+- [x] Conserver les filtres et la page courante lorsqu’on revient d’une fiche produit à la liste.
+- [x] Créer la fiche détaillée d’un produit avec sa catégorie, sa référence, son prix et son stock ; répondre proprement si le produit n’existe pas.
+- [x] Créer les formulaires d’ajout et de modification d’un produit avec validation serveur : référence unique, prix positif ou nul, quantité et seuil valides, catégorie existante.
+- [x] Conserver les valeurs saisies après une erreur et afficher une erreur précise près du champ concerné.
+- [x] Empêcher les doubles soumissions des formulaires et afficher un retour clair après enregistrement.
+- [x] Ajouter une confirmation avant la suppression d’une catégorie ou d’un produit.
+- [x] Préserver les informations du produit déjà enregistrées dans une commande si le produit est retiré du catalogue.
+- [x] Afficher un état vide lorsque le catalogue n’a aucun produit et un message lorsque la recherche ne donne aucun résultat.
+- [x] Signaler les produits en rupture ou sous le seuil minimal de stock.
+- [x] Restreindre la création, la modification et la suppression aux rôles autorisés, avec vérification côté serveur.
 
 ## 4. Gestion des clients
 

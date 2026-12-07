@@ -2,6 +2,7 @@
 
 /** @var \flight\net\Router $router */
 use App\Controller\Authentification;
+use App\Controller\CatalogController;
 use App\Controller\StoreController;
 use App\Middleware\AdministrateurMiddleware;
 use App\Middleware\AuthentificationMiddleware;
@@ -20,15 +21,29 @@ $router->group('', function (Router $router): void {
     $router->group('', function (Router $router): void {
         $router->get('/clients', [StoreController::class, 'clients']);
         $router->get('/clients/@id:[0-9]+', [StoreController::class, 'client']);
-        $router->get('/produits', [StoreController::class, 'products']);
-        $router->get('/produits/@id:[0-9]+', [StoreController::class, 'product']);
+        $router->get('/produits', [CatalogController::class, 'products']);
+        $router->get('/produits/@id:[0-9]+', [CatalogController::class, 'product']);
         $router->get('/commandes', [StoreController::class, 'orders']);
         $router->get('/commandes/@id:[0-9]+', [StoreController::class, 'order']);
         $router->get('/profil', [StoreController::class, 'profile']);
     }, [AuthentificationMiddleware::class]);
 
     $router->group('', function (Router $router): void {
-        $router->get('/categories', [StoreController::class, 'categories']);
+        $router->get('/produits/nouveau', [CatalogController::class, 'newProduct']);
+        $router->post('/produits/nouveau', [CatalogController::class, 'createProduct']);
+        $router->get('/produits/@id:[0-9]+/modifier', [CatalogController::class, 'editProduct']);
+        $router->post('/produits/@id:[0-9]+/modifier', [CatalogController::class, 'updateProduct']);
+        $router->post('/produits/@id:[0-9]+/supprimer', [CatalogController::class, 'deleteProduct']);
+    }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
+
+    $router->group('', function (Router $router): void {
+        $router->get('/categories', [CatalogController::class, 'categories']);
+        $router->get('/categories/nouvelle', [CatalogController::class, 'newCategory']);
+        $router->post('/categories/nouvelle', [CatalogController::class, 'createCategory']);
+        $router->get('/categories/@id:[0-9]+', [CatalogController::class, 'category']);
+        $router->get('/categories/@id:[0-9]+/modifier', [CatalogController::class, 'editCategory']);
+        $router->post('/categories/@id:[0-9]+/modifier', [CatalogController::class, 'updateCategory']);
+        $router->post('/categories/@id:[0-9]+/supprimer', [CatalogController::class, 'deleteCategory']);
         $router->get('/dashboard', [StoreController::class, 'dashboard']);
     }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
