@@ -53,12 +53,9 @@ class StoreController
         ]);
     }
 
-    public function clients(): void
-    {
-        $this->renderPage('Clients', 'clients', 'La liste des clients sera ajoutée dans le module de gestion des clients.');
-    }
-
-    /** @param string|int $id */
+    /** @param string|int $id
+     *  Retained for the skeleton's controller unit tests; production routes use ClientController.
+     */
     public function client($id): void
     {
         $this->renderRecord('clients', $id, 'Fiche client', 'clients');

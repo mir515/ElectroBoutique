@@ -61,16 +61,16 @@
 
 ### Mir
 
-- [ ] Créer la liste des clients avec pagination côté serveur, recherche, tri et filtres.
-- [ ] Conserver les filtres et la page courante lorsqu’on revient d’une fiche client.
-- [ ] Créer la fiche détaillée du client avec ses commandes ; répondre proprement si le client n’existe pas.
-- [ ] Créer les formulaires d’ajout et de modification avec validation côté serveur des coordonnées.
-- [ ] Conserver les valeurs saisies après une erreur et afficher des messages précis près des champs concernés.
-- [ ] Empêcher les doubles soumissions et afficher un retour clair après l’enregistrement.
-- [ ] Ajouter une confirmation avant la suppression.
-- [ ] Empêcher la suppression d’un client qui possède des commandes, afin de préserver l’historique.
-- [ ] Afficher les états liste vide et recherche sans résultat.
-- [ ] Restreindre chaque action selon les rôles et vérifier les droits côté serveur.
+- [x] Créer la liste des clients avec pagination côté serveur, recherche, tri et filtres.
+- [x] Conserver les filtres et la page courante lorsqu’on revient d’une fiche client.
+- [x] Créer la fiche détaillée du client avec ses commandes ; répondre proprement si le client n’existe pas.
+- [x] Créer les formulaires d’ajout et de modification avec validation côté serveur des coordonnées.
+- [x] Conserver les valeurs saisies après une erreur et afficher des messages précis près des champs concernés.
+- [x] Empêcher les doubles soumissions et afficher un retour clair après l’enregistrement.
+- [x] Ajouter une confirmation avant la suppression.
+- [x] Empêcher la suppression d’un client qui possède des commandes, afin de préserver l’historique.
+- [x] Afficher les états liste vide et recherche sans résultat.
+- [x] Restreindre chaque action selon les rôles et vérifier les droits côté serveur.
 
 ## 5. Commandes et lignes de commande
 

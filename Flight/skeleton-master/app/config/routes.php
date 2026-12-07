@@ -2,6 +2,7 @@
 
 /** @var \flight\net\Router $router */
 use App\Controller\Authentification;
+use App\Controller\ClientController;
 use App\Controller\CatalogController;
 use App\Controller\StoreController;
 use App\Middleware\AdministrateurMiddleware;
@@ -19,14 +20,23 @@ $router->group('', function (Router $router): void {
     $router->post('/deconnexion', [Authentification::class, 'deconnexion']);
 
     $router->group('', function (Router $router): void {
-        $router->get('/clients', [StoreController::class, 'clients']);
-        $router->get('/clients/@id:[0-9]+', [StoreController::class, 'client']);
+        $router->get('/clients', [ClientController::class, 'index']);
+        $router->get('/clients/nouveau', [ClientController::class, 'nouveau']);
+        $router->post('/clients/nouveau', [ClientController::class, 'creer']);
+        $router->get('/clients/@id:[0-9]+', [ClientController::class, 'afficher']);
+        $router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'modifier']);
+        $router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'mettreAJour']);
         $router->get('/produits', [CatalogController::class, 'products']);
         $router->get('/produits/@id:[0-9]+', [CatalogController::class, 'product']);
         $router->get('/commandes', [StoreController::class, 'orders']);
         $router->get('/commandes/@id:[0-9]+', [StoreController::class, 'order']);
         $router->get('/profil', [StoreController::class, 'profile']);
     }, [AuthentificationMiddleware::class]);
+
+    $router->group('', function (Router $router): void {
+        $router->get('/clients/@id:[0-9]+/supprimer', [ClientController::class, 'confirmerSuppression']);
+        $router->post('/clients/@id:[0-9]+/supprimer', [ClientController::class, 'supprimer']);
+    }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
     $router->group('', function (Router $router): void {
         $router->get('/produits/nouveau', [CatalogController::class, 'newProduct']);
