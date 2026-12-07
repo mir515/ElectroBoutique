@@ -1,0 +1,234 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Utils\Config;
+use flight\database\SimplePdo;
+use flight\Engine;
+use flight\Session;
+
+/**
+ * ElectroBoutique route shell. Domain pages are deliberately placeholders until
+ * their CRUD features are implemented; routes and navigation are available now.
+ */
+class StoreController
+{
+    /** @var Engine */
+    private $app;
+
+    /** @var SimplePdo */
+    private $db;
+
+    /** @var Session */
+    private $session;
+
+    /** @var Config */
+    private $config;
+
+    /**
+     * @param Engine $app
+     */
+    public function __construct(Engine $app, SimplePdo $db, Session $session, Config $config)
+    {
+        $this->app = $app;
+        $this->db = $db;
+        $this->session = $session;
+        $this->config = $config;
+    }
+
+    public function index(): void
+    {
+        $user = $this->currentUser();
+        $navigation = $this->navigation('accueil', $user);
+
+        $this->app->render('store/home.php', [
+            'navigation' => $navigation,
+            'user' => $user,
+            'csrf_token' => $this->csrfToken(),
+            'base_url' => $this->config->baseUrl(),
+            'csp_nonce' => (string) $this->app->get('csp_nonce'),
+            'quick_links' => $this->quickLinks($user),
+        ]);
+    }
+
+    public function clients(): void
+    {
+        $this->renderPage('Clients', 'clients', 'La liste des clients sera ajoutée dans le module de gestion des clients.');
+    }
+
+    /** @param string|int $id */
+    public function client($id): void
+    {
+        $this->renderRecord('clients', $id, 'Fiche client', 'clients');
+    }
+
+    public function categories(): void
+    {
+        $this->renderPage('Catégories', 'categories', 'La gestion des catégories sera ajoutée avec le catalogue.');
+    }
+
+    public function products(): void
+    {
+        $this->renderPage('Produits', 'produits', 'Le catalogue de produits sera ajouté dans le module de gestion des produits.');
+    }
+
+    /** @param string|int $id */
+    public function product($id): void
+    {
+        $this->renderRecord('produits', $id, 'Fiche produit', 'produits');
+    }
+
+    public function orders(): void
+    {
+        $this->renderPage('Commandes', 'commandes', 'La liste des commandes sera ajoutée dans le module de gestion des ventes.');
+    }
+
+    /** @param string|int $id */
+    public function order($id): void
+    {
+        $this->renderRecord('commandes', $id, 'Détail de la commande', 'commandes');
+    }
+
+    public function dashboard(): void
+    {
+        $this->renderPage('Tableau de bord', 'tableau-de-bord', 'Les indicateurs de la boutique seront ajoutés dans le module du tableau de bord.');
+    }
+
+    public function profile(): void
+    {
+        $this->renderPage('Mon profil', 'profil', 'La gestion du profil sera ajoutée dans le module de compte utilisateur.');
+    }
+
+    public function users(): void
+    {
+        $this->renderPage('Utilisateurs', 'utilisateurs', 'La gestion des comptes sera réservée à l’administrateur.');
+    }
+
+    public function notFound(): void
+    {
+        $this->app->response()->status(404);
+        $user = $this->currentUser();
+        $this->app->render('errors/404.php', [
+            'navigation' => $this->navigation('', $user),
+            'user' => $user,
+            'csrf_token' => $this->csrfToken(),
+            'base_url' => $this->config->baseUrl(),
+            'csp_nonce' => (string) $this->app->get('csp_nonce'),
+        ]);
+    }
+
+    private function renderPage(string $title, string $active, string $message): void
+    {
+        $user = $this->currentUser();
+        $this->app->render('store/placeholder.php', [
+            'title' => $title,
+            'active' => $active,
+            'message' => $message,
+            'navigation' => $this->navigation($active, $user),
+            'user' => $user,
+            'csrf_token' => $this->csrfToken(),
+            'base_url' => $this->config->baseUrl(),
+            'csp_nonce' => (string) $this->app->get('csp_nonce'),
+        ]);
+    }
+
+    /**
+     * Render an existing-record placeholder, or a real 404 when the ID is absent.
+     * Table names are fixed by the route methods, never supplied by a request.
+     *
+     * @param string|int $id
+     */
+    private function renderRecord(string $table, $id, string $title, string $active): void
+    {
+        $record = $this->db->fetchRow('SELECT id FROM ' . $table . ' WHERE id = ?', [(int) $id]);
+        if ($record === null) {
+            $this->notFound();
+            return;
+        }
+
+        $this->renderPage($title, $active, 'Le détail sera disponible avec le module correspondant.');
+    }
+
+    /** @return array<string,mixed>|null */
+    private function currentUser(): ?array
+    {
+        // Authentication stores the current account in this session key with
+        // at least its id, first name and role label.
+        $user = $this->session->get('auth_user');
+        return is_array($user) ? $user : null;
+    }
+
+    /**
+     * @param array<string,mixed>|null $user
+     * @return array<int,array{label:string,url:string,active:bool}>
+     */
+    private function navigation(string $active, ?array $user): array
+    {
+        $links = [
+            ['label' => 'Accueil', 'url' => '', 'key' => 'accueil'],
+        ];
+
+        if ($user === null) {
+            $links[] = ['label' => 'Connexion', 'url' => 'connexion', 'key' => 'connexion'];
+            $links[] = ['label' => 'Inscription', 'url' => 'inscription', 'key' => 'inscription'];
+        } else {
+            $role = strtolower((string) ($user['role'] ?? ''));
+
+            if (in_array($role, ['utilisateur', 'gestionnaire', 'administrateur'], true)) {
+                $links[] = ['label' => 'Clients', 'url' => 'clients', 'key' => 'clients'];
+                $links[] = ['label' => 'Produits', 'url' => 'produits', 'key' => 'produits'];
+                $links[] = ['label' => 'Commandes', 'url' => 'commandes', 'key' => 'commandes'];
+            }
+
+            if (in_array($role, ['gestionnaire', 'administrateur'], true)) {
+                $links[] = ['label' => 'Tableau de bord', 'url' => 'tableau-de-bord', 'key' => 'tableau-de-bord'];
+                $links[] = ['label' => 'Catégories', 'url' => 'categories', 'key' => 'categories'];
+            }
+
+            if ($role === 'administrateur') {
+                $links[] = ['label' => 'Utilisateurs', 'url' => 'utilisateurs', 'key' => 'utilisateurs'];
+            }
+
+            $links[] = ['label' => 'Mon profil', 'url' => 'profil', 'key' => 'profil'];
+        }
+
+        $navigation = [];
+        foreach ($links as $link) {
+            $navigation[] = [
+                'label' => $link['label'],
+                'url' => $this->config->baseUrl() . $link['url'],
+                'active' => $link['key'] === $active,
+            ];
+        }
+
+        return $navigation;
+    }
+
+    /**
+     * @param array<string,mixed>|null $user
+     * @return array<int,array{label:string,url:string}>
+     */
+    private function quickLinks(?array $user): array
+    {
+        $navigation = $this->navigation('', $user);
+        $links = [];
+        foreach ($navigation as $item) {
+            if ($item['url'] !== $this->config->baseUrl()) {
+                $links[] = ['label' => $item['label'], 'url' => $item['url']];
+            }
+        }
+        return $links;
+    }
+
+    private function csrfToken(): string
+    {
+        $token = $this->session->get('csrf_token');
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set('csrf_token', $token);
+        }
+        return $token;
+    }
+}

@@ -4,27 +4,37 @@
  * Application routes.
  *
  * @var \flight\net\Router $router
- * @var \flight\Engine<object> $app
+ * @var \flight\Engine $app
  * @var \App\Utils\Config $config
  */
 
-use App\Controller\HomeController;
-use App\Controller\PostController;
+use App\Controller\StoreController;
+use App\Controller\Authentification;
 use App\Middleware\SecurityHeadersMiddleware;
-use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
-$router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
+$router->group('', function (Router $router) {
+    $router->get('/', [StoreController::class, 'index']);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
-    if (DatabaseFactory::isEnabled($config)) {
-        $router->get('/posts', [PostController::class, 'index']);
-        $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+    $router->get('/connexion', [Authentification::class, 'connexion']);
+    $router->get('/inscription', [Authentification::class, 'inscription']);
+    $router->post('/deconnexion', [Authentification::class, 'deconnexion']);
 
-        $router->group('/api', function (Router $router) {
-            $router->get('/posts', [PostController::class, 'apiIndex']);
-            $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
-        });
-    }
+    $router->get('/clients', [StoreController::class, 'clients']);
+    $router->get('/clients/@id:[0-9]+', [StoreController::class, 'client']);
+
+    $router->get('/categories', [StoreController::class, 'categories']);
+
+    $router->get('/produits', [StoreController::class, 'products']);
+    $router->get('/produits/@id:[0-9]+', [StoreController::class, 'product']);
+
+    $router->get('/commandes', [StoreController::class, 'orders']);
+    $router->get('/commandes/@id:[0-9]+', [StoreController::class, 'order']);
+
+    $router->get('/tableau-de-bord', [StoreController::class, 'dashboard']);
+    $router->get('/profil', [StoreController::class, 'profile']);
+    $router->get('/utilisateurs', [StoreController::class, 'users']);
+
+    // Keep this catch-all last so known routes and their parameters match first.
+    $router->get('*', [StoreController::class, 'notFound']);
 }, [SecurityHeadersMiddleware::class]);

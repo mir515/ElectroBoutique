@@ -1,33 +1,20 @@
-# AGENTS — Views (Twig)
+# AGENTS — PHP views
 
-Read root [AGENTS.md](../../AGENTS.md) first. Security: [SECURITY.md](../../SECURITY.md).
+Read the root [AGENTS.md](../../AGENTS.md) first and the security rules in [SECURITY.md](../../SECURITY.md).
 
-## Purpose
+## Conventions
 
-HTML (and fragments) only. **Twig** under `app/views/`. No PHP view files for new UI.
-
-## Nuances (easy to get wrong)
-
-1. **Engine:** Twig is registered in `services.php`. Controllers call `$app->render('name', $data)` which maps to Twig (`.twig` optional in the name).
-2. **Layout:** extend `layout.twig` for full pages:
-
-   ```twig
-   {% extends 'layout.twig' %}
-   {% block title %}…{% endblock %}
-   {% block body %}…{% endblock %}
-   ```
-
-3. **Globals available:** `csp_nonce`, `app_env`, `base_url` (from services). Prefer these over hardcoding hosts.
-4. **Escaping:** Twig escapes by default. **Do not** use `|raw` unless content is trusted and you accept XSS risk (see SECURITY.md).
-5. **No business logic:** no DB calls, no `$_ENV`, no Flight facades in templates. Pass data from the controller.
-6. **Links:** `{{ base_url }}posts` — Twig global is always normalized with a trailing slash (`Config::baseUrl()`), so `/` or `/myapp` both join correctly.
-7. **CSP:** if you add inline `<script>` or `<style>`, attach `nonce="{{ csp_nonce }}"` and keep `SecurityHeadersMiddleware` in mind.
-8. **Cache:** production uses `app/cache/twig`; debug disables cache. Do not commit compiled cache artifacts.
-9. **Partials:** use `{% include %}` / `{% embed %}`; keep names clear (`posts/_row.twig`).
-10. **JSON APIs** do not use Twig — controllers return `$app->json(...)`.
+1. Application views live in `app/views/` as PHP templates (`.php`) and are rendered by Flight's native view engine.
+2. Controllers call `$app->render('path/to/view.php', $data)`; the configured view root is `app/views/`.
+3. Use PHP includes for shared layouts and partials. Keep data access and business logic in controllers/models.
+4. Escape every dynamic value before writing it to HTML with `htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')` or the Flight view escaping helper.
+5. Never print request data, database content, or error messages without escaping. Keep the configured view-path restriction enabled.
+6. Inline styles or scripts must use the per-request CSP nonce passed by the controller. Prefer local assets for larger styles/scripts.
+7. Keep templates readable and avoid declaring global helper functions from a view; use small local closures or shared PHP partials.
 
 ## Do not
 
-- Add Latte, Blade, or raw PHP templates as a second system.
-- Put secrets or env dumps in templates for “debugging” on shared environments.
-- Disable autoescape globally.
+- Add templates in another syntax or introduce a second template engine.
+- Put SQL, authorization decisions, or business rules in views.
+- Use `eval`, `extract` on request data, or include a template path supplied by the client.
+- Disable HTML escaping for user-provided or database values.

@@ -13,12 +13,12 @@
 
 ### Mir
 
-- [ ] Définir les URL de connexion, inscription, déconnexion, clients, produits, catégories, commandes, tableau de bord et profil dans `app/config/routes.php`.
-- [ ] Créer une page d’accueil ElectroBoutique qui oriente l’utilisateur vers les fonctions autorisées selon son rôle.
-- [ ] Créer une navigation principale cohérente et indiquer la page active.
-- [ ] Ajouter les pages 404 pour une URL inconnue et les identifiants inexistants.
-- [ ] Vérifier que chaque écran métier possède une URL directe et que le rafraîchissement de la page conserve l’écran demandé.
-- [ ] Retirer de la navigation les liens de démonstration `posts` qui ne font pas partie de la boutique.
+- [x] Définir les URL de connexion, inscription, déconnexion, clients, produits, catégories, commandes, tableau de bord et profil dans `app/config/routes.php`.
+- [x] Créer une page d’accueil ElectroBoutique qui oriente l’utilisateur vers les fonctions autorisées selon son rôle.
+- [x] Créer une navigation principale cohérente et indiquer la page active.
+- [x] Ajouter les pages 404 pour une URL inconnue et les identifiants inexistants.
+- [x] Vérifier que chaque écran métier possède une URL directe et que le rafraîchissement de la page conserve l’écran demandé.
+- [x] Retirer de la navigation les liens de démonstration `posts` qui ne font pas partie de la boutique.
 
 ## 2. Inscription, connexion et gestion des rôles
 
@@ -30,6 +30,7 @@
 - [ ] Attribuer le rôle initial `Utilisateur` depuis le serveur ; l’inscription ne doit pas permettre de créer un gestionnaire ou un administrateur.
 - [ ] Ajouter la vérification de l’adresse e-mail et empêcher l’accès aux fonctions privées avant sa validation, selon le fonctionnement retenu.
 - [ ] Créer la connexion avec vérification du mot de passe haché et message générique en cas d’échec.
+- [ ] Après connexion, enregistrer dans la session `auth_user` avec au minimum `id`, `prenom` et le libellé `role`, pour alimenter la navigation ElectroBoutique.
 - [ ] Limiter les tentatives répétées de connexion et gérer l’expiration de session.
 - [ ] Créer la déconnexion et invalider la session.
 - [ ] Protéger les pages privées contre les visiteurs non connectés et rediriger vers la connexion avec un retour clair.
@@ -126,7 +127,7 @@
 ### Itiela
 
 - [ ] Fournir les états chargement, succès, erreur et liste vide sur le catalogue, les commandes, le tableau de bord et le profil.
-- [ ] Utiliser des requêtes préparées et échapper les données affichées dans Twig.
+- [ ] Utiliser des requêtes préparées et échapper les données affichées dans les vues PHP.
 - [ ] Vérifier que les erreurs de validation ne font pas perdre les données saisies dans les formulaires produits, commandes et profil.
 
 ## 9. Vérifications de chaque responsable
