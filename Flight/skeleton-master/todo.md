@@ -105,12 +105,12 @@
 
 ### Itiela
 
-- [ ] Créer la page profil de l’utilisateur connecté.
-- [ ] Permettre la modification des informations personnelles avec validation serveur.
-- [ ] Permettre le changement du mot de passe après vérification de l’ancien.
-- [ ] Ne jamais permettre la modification du rôle depuis le profil.
-- [ ] Si des préférences sont proposées, les enregistrer pour qu’elles persistent après déconnexion.
-- [ ] Afficher les retours de succès et d’erreur, conserver les saisies valides et protéger la page contre l’accès d’un autre utilisateur.
+- [x] Créer la page profil de l’utilisateur connecté.
+- [x] Permettre la modification des informations personnelles avec validation serveur.
+- [x] Permettre le changement du mot de passe après vérification de l’ancien.
+- [x] Ne jamais permettre la modification du rôle depuis le profil.
+- [x] Si des préférences sont proposées, les enregistrer pour qu’elles persistent après déconnexion.
+- [x] Afficher les retours de succès et d’erreur, conserver les saisies valides et protéger la page contre l’accès d’un autre utilisateur.
 
 ## 8. Retours et sécurité dans tous les modules
 

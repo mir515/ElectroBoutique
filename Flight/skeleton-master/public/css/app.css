@@ -272,6 +272,10 @@ dd { margin: 0; }
 .chart-labels { display: flex; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .8rem; }
 .dashboard-shortcuts h2 { margin-top: 0; }
 .dashboard-shortcut small { display: block; margin-top: .25rem; color: var(--muted); font-weight: 400; }
+.profile-settings { display: grid; gap: 1.5rem; }
+.profile-section { padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.profile-section h2 { margin-top: 0; }
+.profile-readonly { max-width: 42rem; margin: 1.5rem 0; }
 
 @media (max-width: 760px) {
     .metric-grid { grid-template-columns: 1fr; }

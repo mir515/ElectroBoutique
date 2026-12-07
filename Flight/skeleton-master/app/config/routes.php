@@ -7,6 +7,7 @@ use App\Controller\CatalogController;
 use App\Controller\StoreController;
 use App\Controller\OrderController;
 use App\Controller\DashboardController;
+use App\Controller\ProfileController;
 use App\Middleware\AdministrateurMiddleware;
 use App\Middleware\AuthentificationMiddleware;
 use App\Middleware\GestionnaireMiddleware;
@@ -34,7 +35,9 @@ $router->group('', function (Router $router): void {
         $router->get('/commandes/nouvelle', [OrderController::class, 'newOrder']);
         $router->post('/commandes/nouvelle', [OrderController::class, 'createOrder']);
         $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show']);
-        $router->get('/profil', [StoreController::class, 'profile']);
+        $router->get('/profil', [ProfileController::class, 'show']);
+        $router->post('/profil', [ProfileController::class, 'update']);
+        $router->post('/profil/mot-de-passe', [ProfileController::class, 'changePassword']);
     }, [AuthentificationMiddleware::class]);
 
     $router->group('', function (Router $router): void {
