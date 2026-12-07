@@ -13,7 +13,7 @@
 
 ### Mir
 
-- [x] Définir les URL de connexion, inscription, déconnexion, clients, produits, catégories, commandes, tableau de bord et profil dans `app/config/routes.php`.
+- [x] Définir les URL de connexion, inscription, déconnexion, clients, produits, catégories, commandes, dashboard et profil dans `app/config/routes.php`.
 - [x] Créer une page d’accueil ElectroBoutique qui oriente l’utilisateur vers les fonctions autorisées selon son rôle.
 - [x] Créer une navigation principale cohérente et indiquer la page active.
 - [x] Ajouter les pages 404 pour une URL inconnue et les identifiants inexistants.
@@ -24,19 +24,19 @@
 
 ### Mir
 
-- [ ] Créer l’inscription avec prénom, nom, e-mail et mot de passe ; valider les champs côté serveur et afficher les erreurs à côté des champs concernés.
-- [ ] Vérifier le format et l’unicité de l’adresse e-mail, hacher le mot de passe et ne jamais accepter un rôle fourni par le formulaire d’inscription.
-- [ ] Ajouter dès cette étape les champs ou tables nécessaires aux jetons de vérification d’adresse et de réinitialisation, avec date d’expiration et usage unique.
-- [ ] Attribuer le rôle initial `Utilisateur` depuis le serveur ; l’inscription ne doit pas permettre de créer un gestionnaire ou un administrateur.
-- [ ] Ajouter la vérification de l’adresse e-mail et empêcher l’accès aux fonctions privées avant sa validation, selon le fonctionnement retenu.
-- [ ] Créer la connexion avec vérification du mot de passe haché et message générique en cas d’échec.
-- [ ] Après connexion, enregistrer dans la session `auth_user` avec au minimum `id`, `prenom` et le libellé `role`, pour alimenter la navigation ElectroBoutique.
-- [ ] Limiter les tentatives répétées de connexion et gérer l’expiration de session.
-- [ ] Créer la déconnexion et invalider la session.
-- [ ] Protéger les pages privées contre les visiteurs non connectés et rediriger vers la connexion avec un retour clair.
-- [ ] Créer un contrôle d’autorisation côté serveur pour les rôles Utilisateur, Gestionnaire et Administrateur ; contrôler chaque route et chaque action.
-- [ ] Interdire à un utilisateur de changer son rôle ou d’accéder aux données d’un autre en modifiant un identifiant dans l’URL.
-- [ ] Créer la gestion des comptes réservée à l’administrateur : liste, détail, activation/désactivation et attribution d’un rôle.
+- [x] Créer l’inscription avec prénom, nom, e-mail et mot de passe ; valider les champs côté serveur et afficher les erreurs à côté des champs concernés.
+- [x] Vérifier le format et l’unicité de l’adresse e-mail, hacher le mot de passe et ne jamais accepter un rôle fourni par le formulaire d’inscription.
+- [ ] Ajouter les champs et jetons d’e-mail pour la vérification et la réinitialisation lorsque ces fonctions seront reprises.
+- [x] Attribuer le rôle initial `Utilisateur` depuis le serveur ; l’inscription ne doit pas permettre de créer un gestionnaire ou un administrateur.
+- [ ] Ajouter la vérification de l’adresse e-mail et empêcher l’accès aux fonctions privées avant sa validation.
+- [x] Créer la connexion avec vérification du mot de passe haché et message générique en cas d’échec.
+- [x] Après connexion, enregistrer dans la session `auth_user` avec au minimum `id`, `prenom` et le libellé `role`, pour alimenter la navigation ElectroBoutique.
+- [x] Limiter les tentatives répétées de connexion et gérer l’expiration de session.
+- [x] Créer la déconnexion et invalider la session.
+- [x] Protéger les pages privées contre les visiteurs non connectés et rediriger vers la connexion avec un retour clair.
+- [x] Créer un contrôle d’autorisation côté serveur pour les rôles Utilisateur, Gestionnaire et Administrateur ; contrôler chaque route et chaque action.
+- [x] Interdire à un utilisateur de changer son rôle ou d’accéder aux données d’un autre en modifiant un identifiant dans l’URL.
+- [x] Créer la gestion des comptes réservée à l’administrateur : liste, détail, activation/désactivation et attribution d’un rôle.
 - [ ] Ajouter la réinitialisation du mot de passe par e-mail avec jeton à usage unique et durée limitée.
 - [ ] Vérifier les parcours visiteur, utilisateur, gestionnaire et administrateur, y compris les tentatives d’accès direct à une route interdite.
 

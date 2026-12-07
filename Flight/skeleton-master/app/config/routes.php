@@ -1,40 +1,42 @@
 <?php
 
-/**
- * Application routes.
- *
- * @var \flight\net\Router $router
- * @var \flight\Engine $app
- * @var \App\Utils\Config $config
- */
-
-use App\Controller\StoreController;
+/** @var \flight\net\Router $router */
 use App\Controller\Authentification;
+use App\Controller\StoreController;
+use App\Middleware\AdministrateurMiddleware;
+use App\Middleware\AuthentificationMiddleware;
+use App\Middleware\GestionnaireMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
 
-$router->group('', function (Router $router) {
+$router->group('', function (Router $router): void {
     $router->get('/', [StoreController::class, 'index']);
-
     $router->get('/connexion', [Authentification::class, 'connexion']);
+    $router->post('/connexion', [Authentification::class, 'connexion']);
     $router->get('/inscription', [Authentification::class, 'inscription']);
+    $router->post('/inscription', [Authentification::class, 'inscription']);
     $router->post('/deconnexion', [Authentification::class, 'deconnexion']);
 
-    $router->get('/clients', [StoreController::class, 'clients']);
-    $router->get('/clients/@id:[0-9]+', [StoreController::class, 'client']);
+    $router->group('', function (Router $router): void {
+        $router->get('/clients', [StoreController::class, 'clients']);
+        $router->get('/clients/@id:[0-9]+', [StoreController::class, 'client']);
+        $router->get('/produits', [StoreController::class, 'products']);
+        $router->get('/produits/@id:[0-9]+', [StoreController::class, 'product']);
+        $router->get('/commandes', [StoreController::class, 'orders']);
+        $router->get('/commandes/@id:[0-9]+', [StoreController::class, 'order']);
+        $router->get('/profil', [StoreController::class, 'profile']);
+    }, [AuthentificationMiddleware::class]);
 
-    $router->get('/categories', [StoreController::class, 'categories']);
+    $router->group('', function (Router $router): void {
+        $router->get('/categories', [StoreController::class, 'categories']);
+        $router->get('/dashboard', [StoreController::class, 'dashboard']);
+    }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
-    $router->get('/produits', [StoreController::class, 'products']);
-    $router->get('/produits/@id:[0-9]+', [StoreController::class, 'product']);
+    $router->group('', function (Router $router): void {
+        $router->get('/utilisateurs', [Authentification::class, 'utilisateurs']);
+        $router->get('/utilisateurs/@id:[0-9]+', [Authentification::class, 'utilisateur']);
+        $router->post('/utilisateurs', [Authentification::class, 'utilisateurs']);
+    }, [AuthentificationMiddleware::class, AdministrateurMiddleware::class]);
 
-    $router->get('/commandes', [StoreController::class, 'orders']);
-    $router->get('/commandes/@id:[0-9]+', [StoreController::class, 'order']);
-
-    $router->get('/tableau-de-bord', [StoreController::class, 'dashboard']);
-    $router->get('/profil', [StoreController::class, 'profile']);
-    $router->get('/utilisateurs', [StoreController::class, 'users']);
-
-    // Keep this catch-all last so known routes and their parameters match first.
     $router->get('*', [StoreController::class, 'notFound']);
 }, [SecurityHeadersMiddleware::class]);

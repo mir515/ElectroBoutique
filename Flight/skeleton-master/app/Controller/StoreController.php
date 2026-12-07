@@ -93,7 +93,7 @@ class StoreController
 
     public function dashboard(): void
     {
-        $this->renderPage('Tableau de bord', 'tableau-de-bord', 'Les indicateurs de la boutique seront ajoutés dans le module du tableau de bord.');
+        $this->renderPage('Dashboard', 'dashboard', 'Les indicateurs de la boutique seront ajoutés dans le module du tableau de bord.');
     }
 
     public function profile(): void
@@ -183,7 +183,7 @@ class StoreController
             }
 
             if (in_array($role, ['gestionnaire', 'administrateur'], true)) {
-                $links[] = ['label' => 'Tableau de bord', 'url' => 'tableau-de-bord', 'key' => 'tableau-de-bord'];
+                $links[] = ['label' => 'Dashboard', 'url' => 'dashboard', 'key' => 'dashboard'];
                 $links[] = ['label' => 'Catégories', 'url' => 'categories', 'key' => 'categories'];
             }
 

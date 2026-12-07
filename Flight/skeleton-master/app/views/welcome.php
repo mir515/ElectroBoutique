@@ -1,23 +1,21 @@
-<?php
-
-$page_title = 'Bienvenue';
-$escape = static function ($value): string {
-    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-};
-ob_start();
-?>
-<section class="panel">
-    <h1>Bienvenue sur ElectroBoutique</h1>
-    <?php if (!empty($message)): ?>
-        <p><?= $escape($message) ?></p>
-    <?php endif; ?>
-    <p class="muted">Environnement : <code><?= $escape($env ?? '') ?></code> · Débogage : <code><?= !empty($debug) ? 'activé' : 'désactivé' ?></code></p>
-</section>
-<?php
-$content = ob_get_clean();
-$navigation = [];
-$user = null;
-$csrf_token = '';
-$base_url = '/';
-$csp_nonce = '';
-include __DIR__ . '/layout.php';
+<?php $base_url = $base_url ?? '/'; ?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>css/app.css">
+    <title>Bienvenue — ElectroBoutique</title>
+</head>
+<body>
+    <header class="site-header"><a class="brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>">ElectroBoutique</a></header>
+    <main>
+        <section class="panel">
+            <p class="eyebrow">Application prête</p>
+            <h1>Bienvenue sur ElectroBoutique</h1>
+            <?php if (!empty($message)): ?><p><?= htmlspecialchars($message, ENT_QUOTES) ?></p><?php endif; ?>
+            <p class="muted">Environnement : <code><?= htmlspecialchars($env ?? '', ENT_QUOTES) ?></code> · Débogage : <code><?= !empty($debug) ? 'activé' : 'désactivé' ?></code></p>
+        </section>
+    </main>
+</body>
+</html>
