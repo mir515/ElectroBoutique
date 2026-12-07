@@ -76,8 +76,6 @@
 
 ### Itiela
 
-**À commencer dès que les listes de clients et de produits permettent de sélectionner leurs données.**
-
 - [x] Créer une commande pour un client avec une ou plusieurs lignes de produits.
 - [x] Valider côté serveur le client, les produits, les quantités et le stock avant d’enregistrer.
 - [x] Enregistrer dans chaque ligne le nom, la référence et le prix du produit au moment de la commande afin de préserver l’historique.
@@ -96,14 +94,12 @@
 
 ### Itiela
 
-**À terminer après la création des commandes et des produits.**
-
-- [ ] Afficher un nombre limité d’indicateurs utiles : commandes, ventes et produits sous le seuil de stock.
-- [ ] Permettre de choisir une période et afficher clairement la période utilisée.
-- [ ] Ajouter un graphique adapté aux données de vente.
-- [ ] Ajouter des raccourcis vers les commandes à traiter et les produits à réapprovisionner.
-- [ ] Utiliser les mêmes règles de calcul que les listes et les fiches de commande.
-- [ ] Restreindre le tableau de bord aux rôles autorisés et gérer le cas où aucune donnée n’est disponible.
+- [x] Afficher un nombre limité d’indicateurs utiles : commandes, ventes et produits sous le seuil de stock.
+- [x] Permettre de choisir une période et afficher clairement la période utilisée.
+- [x] Ajouter un graphique adapté aux données de vente.
+- [x] Ajouter des raccourcis vers les commandes à traiter et les produits à réapprovisionner.
+- [x] Utiliser les mêmes règles de calcul que les listes et les fiches de commande.
+- [x] Restreindre le tableau de bord aux rôles autorisés et gérer le cas où aucune donnée n’est disponible.
 
 ## 7. Profil et paramètres
 

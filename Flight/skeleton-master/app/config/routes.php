@@ -6,6 +6,7 @@ use App\Controller\ClientController;
 use App\Controller\CatalogController;
 use App\Controller\StoreController;
 use App\Controller\OrderController;
+use App\Controller\DashboardController;
 use App\Middleware\AdministrateurMiddleware;
 use App\Middleware\AuthentificationMiddleware;
 use App\Middleware\GestionnaireMiddleware;
@@ -63,7 +64,7 @@ $router->group('', function (Router $router): void {
         $router->get('/categories/@id:[0-9]+/modifier', [CatalogController::class, 'editCategory']);
         $router->post('/categories/@id:[0-9]+/modifier', [CatalogController::class, 'updateCategory']);
         $router->post('/categories/@id:[0-9]+/supprimer', [CatalogController::class, 'deleteCategory']);
-        $router->get('/dashboard', [StoreController::class, 'dashboard']);
+        $router->get('/dashboard', [DashboardController::class, 'index']);
     }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
     $router->group('', function (Router $router): void {

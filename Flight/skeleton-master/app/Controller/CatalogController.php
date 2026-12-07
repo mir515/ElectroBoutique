@@ -98,7 +98,7 @@ class CatalogController
         $page = max(1, (int) ($q['page'] ?? 1));
         $perPage = 10;
         $categoryId = max(0, (int) ($q['categorie'] ?? 0));
-        $stock = in_array(($q['stock'] ?? ''), ['rupture', 'bas', 'ok'], true) ? (string) $q['stock'] : '';
+        $stock = in_array(($q['stock'] ?? ''), ['rupture', 'bas', 'alerte', 'ok'], true) ? (string) $q['stock'] : '';
         $sorts = ['nom' => 'p.nom', 'reference' => 'p.reference', 'prix' => 'p.prix', 'stock' => 'p.quantite_en_stock'];
         $sort = isset($sorts[$q['tri'] ?? '']) ? (string) $q['tri'] : 'nom';
         $direction = strtolower((string) ($q['sens'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
@@ -107,6 +107,7 @@ class CatalogController
         if ($categoryId > 0) { $where[] = 'p.categorie_id=?'; $params[] = $categoryId; }
         if ($stock === 'rupture') { $where[] = 'p.quantite_en_stock=0'; }
         elseif ($stock === 'bas') { $where[] = 'p.quantite_en_stock>0 AND p.quantite_en_stock<=p.seuil_alerte_stock'; }
+        elseif ($stock === 'alerte') { $where[] = 'p.quantite_en_stock<=p.seuil_alerte_stock'; }
         elseif ($stock === 'ok') { $where[] = 'p.quantite_en_stock>p.seuil_alerte_stock'; }
         $clause = implode(' AND ', $where);
         $count = $this->db->fetchRow('SELECT COUNT(*) AS total FROM produits p WHERE ' . $clause, $params);
