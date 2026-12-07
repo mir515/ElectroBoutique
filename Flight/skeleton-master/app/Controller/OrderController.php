@@ -249,7 +249,7 @@ class OrderController
         $quantities = [];
         foreach ($lines as $index => $line) {
             $productId = (string) ($line['product_id'] ?? ''); $quantity = (string) ($line['quantity'] ?? '');
-            if ($productId === '' && $quantity === '') { continue; }
+            if ($productId === '') { continue; }
             if (!ctype_digit($productId) || (int) $productId < 1) { $errors['line_' . $index] = 'Choisissez un produit dans cette ligne.'; continue; }
             if (!ctype_digit($quantity) || (int) $quantity < 1) { $errors['line_' . $index] = 'La quantité doit être un entier supérieur à zéro.'; continue; }
             $quantities[(int) $productId] = ($quantities[(int) $productId] ?? 0) + (int) $quantity;

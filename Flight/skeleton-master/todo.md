@@ -122,9 +122,9 @@
 
 ### Itiela
 
-- [ ] Fournir les états chargement, succès, erreur et liste vide sur le catalogue, les commandes, le tableau de bord et le profil.
-- [ ] Utiliser des requêtes préparées et échapper les données affichées dans les vues PHP.
-- [ ] Vérifier que les erreurs de validation ne font pas perdre les données saisies dans les formulaires produits, commandes et profil.
+- [x] Fournir les états chargement, succès, erreur et liste vide sur le catalogue, les commandes, le tableau de bord et le profil.
+- [x] Utiliser des requêtes préparées et échapper les données affichées dans les vues PHP.
+- [x] Vérifier que les erreurs de validation ne font pas perdre les données saisies dans les formulaires produits, commandes et profil.
 
 ## 9. Vérifications de chaque responsable
 
