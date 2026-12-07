@@ -116,9 +116,9 @@
 
 ### Mir
 
-- [ ] Fournir des messages de succès et d’erreur compréhensibles sur inscription, connexion et clients.
-- [ ] Afficher les erreurs techniques dans les journaux en développement sans les exposer aux utilisateurs.
-- [ ] Vérifier que les formulaires ne signalent pas un état uniquement par la couleur et que les messages restent lisibles.
+- [x] Fournir des messages de succès et d’erreur compréhensibles sur inscription, connexion et clients.
+- [x] Afficher les erreurs techniques dans les journaux en développement sans les exposer aux utilisateurs.
+- [x] Vérifier que les formulaires ne signalent pas un état uniquement par la couleur et que les messages restent lisibles.
 
 ### Itiela
 

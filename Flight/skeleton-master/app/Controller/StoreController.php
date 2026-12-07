@@ -42,6 +42,8 @@ class StoreController
     {
         $user = $this->currentUser();
         $navigation = $this->navigation('accueil', $user);
+        $notice = $this->session->get('auth_notice') ?? '';
+        $this->session->delete('auth_notice');
 
         $this->app->render('store/home.php', [
             'navigation' => $navigation,
@@ -50,6 +52,7 @@ class StoreController
             'base_url' => $this->config->baseUrl(),
             'csp_nonce' => (string) $this->app->get('csp_nonce'),
             'quick_links' => $this->quickLinks($user),
+            'notice' => $notice,
         ]);
     }
 

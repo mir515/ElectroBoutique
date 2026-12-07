@@ -22,7 +22,7 @@ $csp_nonce = $csp_nonce ?? '';
         <p class="page-intro">Créez votre compte pour accéder aux outils de gestion ElectroBoutique.</p>
 
         <?php if ($notice !== ''): ?>
-            <p class="form-notice" role="status"><?= htmlspecialchars($notice, ENT_QUOTES) ?></p>
+            <p class="form-error" role="alert"><strong>Erreur :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p>
         <?php endif; ?>
 
         <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>inscription" method="post" class="auth-form">
@@ -30,33 +30,33 @@ $csp_nonce = $csp_nonce ?? '';
 
             <div class="form-field">
                 <label for="prenom">Prénom</label>
-                <input id="prenom" type="text" name="prenom" autocomplete="given-name" maxlength="100" required value="<?= htmlspecialchars($values['prenom'] ?? '', ENT_QUOTES) ?>">
-                <?php if (isset($errors['prenom'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['prenom'], ENT_QUOTES) ?></small><?php endif; ?>
+                <input id="prenom" aria-invalid="<?= isset($errors['prenom']) ? 'true' : 'false' ?>"<?= isset($errors['prenom']) ? " aria-describedby=\"prenom-error\"" : "" ?> type="text" name="prenom" autocomplete="given-name" maxlength="100" required value="<?= htmlspecialchars($values['prenom'] ?? '', ENT_QUOTES) ?>">
+                <?php if (isset($errors['prenom'])): ?><small id="prenom-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['prenom'], ENT_QUOTES) ?></small><?php endif; ?>
             </div>
 
             <div class="form-field">
                 <label for="nom">Nom</label>
-                <input id="nom" type="text" name="nom" autocomplete="family-name" maxlength="100" required value="<?= htmlspecialchars($values['nom'] ?? '', ENT_QUOTES) ?>">
-                <?php if (isset($errors['nom'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['nom'], ENT_QUOTES) ?></small><?php endif; ?>
+                <input id="nom" aria-invalid="<?= isset($errors['nom']) ? 'true' : 'false' ?>"<?= isset($errors['nom']) ? " aria-describedby=\"nom-error\"" : "" ?> type="text" name="nom" autocomplete="family-name" maxlength="100" required value="<?= htmlspecialchars($values['nom'] ?? '', ENT_QUOTES) ?>">
+                <?php if (isset($errors['nom'])): ?><small id="nom-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['nom'], ENT_QUOTES) ?></small><?php endif; ?>
             </div>
 
             <div class="form-field">
                 <label for="adresse_email">Adresse e-mail</label>
-                <input id="adresse_email" type="email" name="adresse_email" autocomplete="email" maxlength="254" required value="<?= htmlspecialchars($values['adresse_email'] ?? '', ENT_QUOTES) ?>">
-                <?php if (isset($errors['adresse_email'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['adresse_email'], ENT_QUOTES) ?></small><?php endif; ?>
+                <input id="adresse_email" aria-invalid="<?= isset($errors['adresse_email']) ? 'true' : 'false' ?>"<?= isset($errors['adresse_email']) ? " aria-describedby=\"adresse_email-error\"" : "" ?> type="email" name="adresse_email" autocomplete="email" maxlength="254" required value="<?= htmlspecialchars($values['adresse_email'] ?? '', ENT_QUOTES) ?>">
+                <?php if (isset($errors['adresse_email'])): ?><small id="adresse_email-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['adresse_email'], ENT_QUOTES) ?></small><?php endif; ?>
             </div>
 
             <div class="form-field">
                 <label for="mot_de_passe">Mot de passe</label>
-                <input id="mot_de_passe" type="password" name="mot_de_passe" autocomplete="new-password" minlength="12" required>
+                <input id="mot_de_passe" aria-invalid="<?= isset($errors['mot_de_passe']) ? 'true' : 'false' ?>"<?= isset($errors['mot_de_passe']) ? " aria-describedby=\"mot_de_passe-error\"" : "" ?> type="password" name="mot_de_passe" autocomplete="new-password" minlength="12" required>
                 <small class="field-help">12 caractères minimum.</small>
-                <?php if (isset($errors['mot_de_passe'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['mot_de_passe'], ENT_QUOTES) ?></small><?php endif; ?>
+                <?php if (isset($errors['mot_de_passe'])): ?><small id="mot_de_passe-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['mot_de_passe'], ENT_QUOTES) ?></small><?php endif; ?>
             </div>
 
             <div class="form-field">
                 <label for="mot_de_passe_confirmation">Confirmer le mot de passe</label>
-                <input id="mot_de_passe_confirmation" type="password" name="mot_de_passe_confirmation" autocomplete="new-password" minlength="12" required>
-                <?php if (isset($errors['mot_de_passe_confirmation'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['mot_de_passe_confirmation'], ENT_QUOTES) ?></small><?php endif; ?>
+                <input id="mot_de_passe_confirmation" aria-invalid="<?= isset($errors['mot_de_passe_confirmation']) ? 'true' : 'false' ?>"<?= isset($errors['mot_de_passe_confirmation']) ? " aria-describedby=\"mot_de_passe_confirmation-error\"" : "" ?> type="password" name="mot_de_passe_confirmation" autocomplete="new-password" minlength="12" required>
+                <?php if (isset($errors['mot_de_passe_confirmation'])): ?><small id="mot_de_passe_confirmation-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['mot_de_passe_confirmation'], ENT_QUOTES) ?></small><?php endif; ?>
             </div>
 
             <button class="auth-submit" type="submit">Créer mon compte</button>

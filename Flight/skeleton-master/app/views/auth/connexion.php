@@ -22,7 +22,7 @@ $csp_nonce = $csp_nonce ?? '';
         <p class="page-intro">Connectez-vous à votre espace de gestion de la boutique.</p>
 
         <?php if ($notice !== ''): ?>
-            <p class="form-notice" role="status"><?= htmlspecialchars($notice, ENT_QUOTES) ?></p>
+            <p class="form-error" role="alert"><strong>Erreur :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p>
         <?php endif; ?>
 
         <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion" method="post" class="auth-form">
@@ -30,14 +30,14 @@ $csp_nonce = $csp_nonce ?? '';
 
             <div class="form-field">
                 <label for="adresse_email">Adresse e-mail</label>
-                <input id="adresse_email" type="email" name="adresse_email" autocomplete="username" maxlength="254" required value="<?= htmlspecialchars($values['adresse_email'] ?? '', ENT_QUOTES) ?>">
-                <?php if (isset($errors['adresse_email'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['adresse_email'], ENT_QUOTES) ?></small><?php endif; ?>
+                <input id="adresse_email" aria-invalid="<?= isset($errors['adresse_email']) ? 'true' : 'false' ?>"<?= isset($errors['adresse_email']) ? " aria-describedby=\"adresse_email-error\"" : "" ?> type="email" name="adresse_email" autocomplete="username" maxlength="254" required value="<?= htmlspecialchars($values['adresse_email'] ?? '', ENT_QUOTES) ?>">
+                <?php if (isset($errors['adresse_email'])): ?><small id="adresse_email-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['adresse_email'], ENT_QUOTES) ?></small><?php endif; ?>
             </div>
 
             <div class="form-field">
                 <label for="mot_de_passe">Mot de passe</label>
-                <input id="mot_de_passe" type="password" name="mot_de_passe" autocomplete="current-password" required>
-                <?php if (isset($errors['mot_de_passe'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['mot_de_passe'], ENT_QUOTES) ?></small><?php endif; ?>
+                <input id="mot_de_passe" aria-invalid="<?= isset($errors['mot_de_passe']) ? 'true' : 'false' ?>"<?= isset($errors['mot_de_passe']) ? " aria-describedby=\"mot_de_passe-error\"" : "" ?> type="password" name="mot_de_passe" autocomplete="current-password" required>
+                <?php if (isset($errors['mot_de_passe'])): ?><small id="mot_de_passe-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['mot_de_passe'], ENT_QUOTES) ?></small><?php endif; ?>
             </div>
 
             <button class="auth-submit" type="submit">Se connecter</button>

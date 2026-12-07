@@ -8,6 +8,7 @@ use App\Utils\Config;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
+use Throwable;
 
 /** Inscription, connexion et administration des comptes ElectroBoutique. */
 class Authentification
@@ -37,15 +38,28 @@ class Authentification
             $errors = $this->validatePerson($data, true);
             if (!isset($errors['mot_de_passe']) && strlen($data['mot_de_passe']) < 12) { $errors['mot_de_passe'] = 'Choisissez au moins 12 caractères.'; }
             if (!isset($errors['mot_de_passe_confirmation']) && $data['mot_de_passe'] !== $data['mot_de_passe_confirmation']) { $errors['mot_de_passe_confirmation'] = 'Les mots de passe ne correspondent pas.'; }
-            if ($data['adresse_email'] !== '' && $this->db->fetchRow('SELECT id FROM utilisateurs WHERE adresse_email = ?', [$data['adresse_email']])) { $errors['adresse_email'] = 'Cette adresse e-mail est déjà utilisée.'; }
+            try {
+                if ($data['adresse_email'] !== '' && $this->db->fetchRow('SELECT id FROM utilisateurs WHERE adresse_email = ?', [$data['adresse_email']])) { $errors['adresse_email'] = 'Cette adresse e-mail est déjà utilisée.'; }
+            } catch (Throwable $exception) {
+                $this->logTechnicalError('Vérification inscription', $exception);
+                $this->form('inscription', $data, [], 'Le service d’inscription est momentanément indisponible. Réessayez.');
+                return;
+            }
             if ($errors) { $this->form('inscription', $data, $errors); return; }
 
-            $role = $this->db->fetchRow("SELECT id FROM roles WHERE libelle = 'Utilisateur' COLLATE NOCASE");
-            if (!$role) { $this->app->halt(500, 'Le rôle Utilisateur est absent de la base.'); return; }
-            $this->db->runQuery(
-                'INSERT INTO utilisateurs (role_id, prenom, nom, adresse_email, mot_de_passe_hash) VALUES (?, ?, ?, ?, ?)',
-                [(int) $role['id'], $data['prenom'], $data['nom'], $data['adresse_email'], password_hash($data['mot_de_passe'], PASSWORD_DEFAULT)]
-            );
+            try {
+                $role = $this->db->fetchRow("SELECT id FROM roles WHERE libelle = 'Utilisateur' COLLATE NOCASE");
+                if (!$role) { throw new \RuntimeException('Rôle Utilisateur absent de la base.'); }
+                $this->db->runQuery(
+                    'INSERT INTO utilisateurs (role_id, prenom, nom, adresse_email, mot_de_passe_hash) VALUES (?, ?, ?, ?, ?)',
+                    [(int) $role['id'], $data['prenom'], $data['nom'], $data['adresse_email'], password_hash($data['mot_de_passe'], PASSWORD_DEFAULT)]
+                );
+            } catch (Throwable $exception) {
+                $this->logTechnicalError('Inscription', $exception);
+                $this->form('inscription', $data, [], 'Impossible de créer le compte pour le moment. Réessayez dans quelques instants.');
+                return;
+            }
+            $this->session->set('auth_notice', 'Votre compte a été créé. Vous pouvez maintenant utiliser ElectroBoutique.');
             $this->app->redirect($this->config->baseUrl());
             return;
         }
@@ -61,6 +75,7 @@ class Authentification
             $ip = (string) $this->app->request()->ip;
             $key = hash('sha256', $email . '|' . $ip);
             $now = time();
+            try {
             $attempt = $this->db->fetchRow('SELECT nombre, fenetre_debut, bloque_jusqua FROM tentatives_connexion WHERE cle = ?', [$key]);
             if ($attempt && (int) ($attempt['bloque_jusqua'] ?? 0) > $now) { $this->form('connexion', ['adresse_email' => $email], [], 'Connexion temporairement indisponible. Réessayez plus tard.'); return; }
 
@@ -77,11 +92,17 @@ class Authentification
             $this->session->regenerate(true);
             $this->session->set('auth_user', ['id' => (int) $user['id'], 'prenom' => (string) $user['prenom'], 'nom' => (string) $user['nom'], 'adresse_email' => (string) $user['adresse_email'], 'role' => (string) $user['role']]);
             $this->session->set('auth_last_activity', time());
+            $this->session->set('auth_notice', 'Connexion réussie. Bienvenue dans votre espace ElectroBoutique.');
             $destination = in_array(strtolower((string) $user['role']), ['gestionnaire', 'administrateur'], true)
                 ? $this->config->baseUrl() . 'dashboard'
                 : $this->config->baseUrl();
             $this->app->redirect($destination);
             return;
+            } catch (Throwable $exception) {
+                $this->logTechnicalError('Connexion', $exception);
+                $this->form('connexion', ['adresse_email' => $email], [], 'La connexion est momentanément indisponible. Réessayez dans quelques instants.');
+                return;
+            }
         }
         $this->form('connexion');
     }
@@ -165,6 +186,13 @@ class Authentification
         foreach ($links as $link) { $nav[]=['label'=>$link[0],'url'=>$this->config->baseUrl().$link[1],'active'=>$active===$link[1]]; }
         $token = $this->csrfToken();
         $this->app->render($view, array_merge($extra, ['page_title'=>$title,'navigation'=>$nav,'user'=>is_array($user)?$user:null,'csrf_token'=>$token,'base_url'=>$this->config->baseUrl(),'csp_nonce'=>(string)$this->app->get('csp_nonce')]));
+    }
+
+    private function logTechnicalError(string $context, Throwable $exception): void
+    {
+        if ($this->config->isDebug()) {
+            error_log('[ElectroBoutique][' . $context . '] ' . get_class($exception) . ': ' . $exception->getMessage());
+        }
     }
 
     private function csrfToken(): string

@@ -39,7 +39,7 @@ $cancel_url = $cancel_url ?? ($base_url . 'clients');
             <p class="eyebrow">Relation client</p>
             <h1><?= htmlspecialchars($page_title ?? '', ENT_QUOTES) ?></h1>
             <p class="muted">Les coordonnées sont utilisées pour retrouver le client et rattacher ses commandes.</p>
-            <?php if ($message !== ''): ?><p class="form-notice" role="alert"><?= htmlspecialchars($message, ENT_QUOTES) ?></p><?php endif; ?>
+            <?php if ($message !== ''): ?><p class="form-error" role="alert"><strong>Erreur :</strong> <?= htmlspecialchars($message, ENT_QUOTES) ?></p><?php endif; ?>
 
             <form class="record-form" action="<?= htmlspecialchars($action_url, ENT_QUOTES) ?>" method="post">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
@@ -53,33 +53,33 @@ $cancel_url = $cancel_url ?? ($base_url . 'clients');
                 <div class="form-grid">
                     <div class="form-field">
                         <label for="prenom">Prénom <span aria-hidden="true">*</span></label>
-                        <input id="prenom" name="prenom" type="text" autocomplete="given-name" maxlength="100" required value="<?= htmlspecialchars($values['prenom'] ?? '', ENT_QUOTES) ?>">
-                        <?php if (isset($errors['prenom'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['prenom'], ENT_QUOTES) ?></small><?php endif; ?>
+                        <input id="prenom" aria-invalid="<?= isset($errors['prenom']) ? 'true' : 'false' ?>"<?= isset($errors['prenom']) ? " aria-describedby=\"prenom-error\"" : "" ?> name="prenom" type="text" autocomplete="given-name" maxlength="100" required value="<?= htmlspecialchars($values['prenom'] ?? '', ENT_QUOTES) ?>">
+                        <?php if (isset($errors['prenom'])): ?><small id="prenom-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['prenom'], ENT_QUOTES) ?></small><?php endif; ?>
                     </div>
                     <div class="form-field">
                         <label for="nom">Nom <span aria-hidden="true">*</span></label>
-                        <input id="nom" name="nom" type="text" autocomplete="family-name" maxlength="100" required value="<?= htmlspecialchars($values['nom'] ?? '', ENT_QUOTES) ?>">
-                        <?php if (isset($errors['nom'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['nom'], ENT_QUOTES) ?></small><?php endif; ?>
+                        <input id="nom" aria-invalid="<?= isset($errors['nom']) ? 'true' : 'false' ?>"<?= isset($errors['nom']) ? " aria-describedby=\"nom-error\"" : "" ?> name="nom" type="text" autocomplete="family-name" maxlength="100" required value="<?= htmlspecialchars($values['nom'] ?? '', ENT_QUOTES) ?>">
+                        <?php if (isset($errors['nom'])): ?><small id="nom-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['nom'], ENT_QUOTES) ?></small><?php endif; ?>
                     </div>
                     <div class="form-field">
                         <label for="adresse_email">Adresse e-mail</label>
-                        <input id="adresse_email" name="adresse_email" type="email" autocomplete="email" maxlength="254" value="<?= htmlspecialchars($values['adresse_email'] ?? '', ENT_QUOTES) ?>">
-                        <?php if (isset($errors['adresse_email'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['adresse_email'], ENT_QUOTES) ?></small><?php endif; ?>
+                        <input id="adresse_email" aria-invalid="<?= isset($errors['adresse_email']) ? 'true' : 'false' ?>"<?= isset($errors['adresse_email']) ? " aria-describedby=\"adresse_email-error\"" : "" ?> name="adresse_email" type="email" autocomplete="email" maxlength="254" value="<?= htmlspecialchars($values['adresse_email'] ?? '', ENT_QUOTES) ?>">
+                        <?php if (isset($errors['adresse_email'])): ?><small id="adresse_email-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['adresse_email'], ENT_QUOTES) ?></small><?php endif; ?>
                     </div>
                     <div class="form-field">
                         <label for="telephone">Téléphone</label>
-                        <input id="telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30" value="<?= htmlspecialchars($values['telephone'] ?? '', ENT_QUOTES) ?>">
-                        <?php if (isset($errors['telephone'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['telephone'], ENT_QUOTES) ?></small><?php endif; ?>
+                        <input id="telephone" aria-invalid="<?= isset($errors['telephone']) ? 'true' : 'false' ?>"<?= isset($errors['telephone']) ? " aria-describedby=\"telephone-error\"" : "" ?> name="telephone" type="tel" autocomplete="tel" maxlength="30" value="<?= htmlspecialchars($values['telephone'] ?? '', ENT_QUOTES) ?>">
+                        <?php if (isset($errors['telephone'])): ?><small id="telephone-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['telephone'], ENT_QUOTES) ?></small><?php endif; ?>
                     </div>
                     <div class="form-field form-field-wide">
                         <label for="adresse">Adresse</label>
-                        <input id="adresse" name="adresse" type="text" autocomplete="street-address" maxlength="255" value="<?= htmlspecialchars($values['adresse'] ?? '', ENT_QUOTES) ?>">
-                        <?php if (isset($errors['adresse'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['adresse'], ENT_QUOTES) ?></small><?php endif; ?>
+                        <input id="adresse" aria-invalid="<?= isset($errors['adresse']) ? 'true' : 'false' ?>"<?= isset($errors['adresse']) ? " aria-describedby=\"adresse-error\"" : "" ?> name="adresse" type="text" autocomplete="street-address" maxlength="255" value="<?= htmlspecialchars($values['adresse'] ?? '', ENT_QUOTES) ?>">
+                        <?php if (isset($errors['adresse'])): ?><small id="adresse-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['adresse'], ENT_QUOTES) ?></small><?php endif; ?>
                     </div>
                     <div class="form-field">
                         <label for="ville">Ville</label>
-                        <input id="ville" name="ville" type="text" autocomplete="address-level2" maxlength="100" value="<?= htmlspecialchars($values['ville'] ?? '', ENT_QUOTES) ?>">
-                        <?php if (isset($errors['ville'])): ?><small class="field-error" role="alert"><?= htmlspecialchars($errors['ville'], ENT_QUOTES) ?></small><?php endif; ?>
+                        <input id="ville" aria-invalid="<?= isset($errors['ville']) ? 'true' : 'false' ?>"<?= isset($errors['ville']) ? " aria-describedby=\"ville-error\"" : "" ?> name="ville" type="text" autocomplete="address-level2" maxlength="100" value="<?= htmlspecialchars($values['ville'] ?? '', ENT_QUOTES) ?>">
+                        <?php if (isset($errors['ville'])): ?><small id="ville-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['ville'], ENT_QUOTES) ?></small><?php endif; ?>
                     </div>
                 </div>
                 <p class="field-help">Les champs marqués d’un astérisque sont obligatoires.</p>

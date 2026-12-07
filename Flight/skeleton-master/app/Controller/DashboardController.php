@@ -79,7 +79,10 @@ class DashboardController
         foreach ($chart as $day) { $maxSales = max($maxSales, (int) $day['sales']); }
         $pendingCount = (int) ($pending['total'] ?? 0);
         $lowStockCount = (int) ($lowStock['total'] ?? 0);
+        $authNotice = $this->session->get('auth_notice') ?? '';
+        $this->session->delete('auth_notice');
         $this->render([
+            'auth_notice' => $authNotice,
             'from' => $fromDate, 'to' => $toDate,
             'period_label' => $from->format('d/m/Y') . ' – ' . $to->format('d/m/Y'),
             'message' => $message,
@@ -100,6 +103,7 @@ class DashboardController
         return $date && $date->format('Y-m-d') === $value ? $date : null;
     }
 
+    /** @param mixed $value */
     private function scalar($value): string { return is_scalar($value) ? (string) $value : ''; }
 
     /** @param array<string,mixed> $data */

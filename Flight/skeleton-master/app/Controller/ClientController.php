@@ -108,7 +108,8 @@ class ClientController
                 $this->clientValues($data)
             );
         } catch (PDOException $exception) {
-            $this->form(null, $data, ['adresse_email' => 'Cette adresse e-mail est déjà associée à un client.'], null, $state);
+            $this->logTechnicalError('Création client', $exception);
+            $this->form(null, $data, [], 'Impossible d’enregistrer le client pour le moment. Vérifiez les informations puis réessayez.', $state);
             return;
         }
         $this->flash('Le client a été ajouté.');
@@ -176,7 +177,8 @@ class ClientController
             $values[] = (int) $id;
             $this->db->runQuery('UPDATE clients SET prenom=?, nom=?, adresse_email=?, telephone=?, adresse=?, ville=? WHERE id=?', $values);
         } catch (PDOException $exception) {
-            $this->form($client, $data, ['adresse_email' => 'Cette adresse e-mail est déjà associée à un client.'], null, $state);
+            $this->logTechnicalError('Modification client', $exception);
+            $this->form($client, $data, [], 'Impossible d’enregistrer les modifications pour le moment. Réessayez.', $state);
             return;
         }
         $this->flash('Les coordonnées du client ont été mises à jour.');
@@ -221,7 +223,8 @@ class ClientController
         try {
             $this->db->runQuery('DELETE FROM clients WHERE id=?', [(int) $id]);
         } catch (PDOException $exception) {
-            $this->flash('La suppression a été refusée afin de préserver les données liées à ce client.');
+            $this->logTechnicalError('Suppression client', $exception);
+            $this->flash('Impossible de supprimer ce client pour le moment. Il a été conservé.');
             $this->app->redirect($this->urlWithState('clients/' . (int) $id, $state));
             return;
         }
@@ -373,6 +376,13 @@ class ClientController
     /** @param mixed $value */
     private function scalarString($value): string { return is_scalar($value) ? (string) $value : ''; }
     private function flash(string $message): void { $this->session->set('client_notice', $message); }
+
+    private function logTechnicalError(string $context, \Throwable $exception): void
+    {
+        if ($this->config->isDebug()) {
+            error_log('[ElectroBoutique][' . $context . '] ' . get_class($exception) . ': ' . $exception->getMessage());
+        }
+    }
     private function takeFlash(): string { $message = $this->session->get('client_notice'); $this->session->delete('client_notice'); return is_string($message) ? $message : ''; }
 
     /** @param array<string,mixed> $extra */

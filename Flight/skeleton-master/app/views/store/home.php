@@ -5,6 +5,7 @@ $quick_links = $quick_links ?? [];
 $navigation = $navigation ?? [];
 $base_url = $base_url ?? '/';
 $csrf_token = $csrf_token ?? '';
+$notice = $notice ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -31,6 +32,7 @@ $csrf_token = $csrf_token ?? '';
     </header>
     <main>
         <section class="hero-panel">
+            <?php if ($notice !== ""): ?><p class="form-notice" role="status"><strong>Succès :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p><?php endif; ?>
             <p class="eyebrow">Gestion de boutique</p>
             <?php if (is_array($user)): ?>
                 <h1>Bienvenue<?= isset($user['prenom']) ? ', ' . htmlspecialchars($user['prenom'], ENT_QUOTES) : '' ?></h1>
