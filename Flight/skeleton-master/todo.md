@@ -78,19 +78,19 @@
 
 **À commencer dès que les listes de clients et de produits permettent de sélectionner leurs données.**
 
-- [ ] Créer une commande pour un client avec une ou plusieurs lignes de produits.
-- [ ] Valider côté serveur le client, les produits, les quantités et le stock avant d’enregistrer.
-- [ ] Enregistrer dans chaque ligne le nom, la référence et le prix du produit au moment de la commande afin de préserver l’historique.
-- [ ] Calculer les montants côté serveur et afficher un total cohérent dans la liste et le détail.
-- [ ] Créer la liste des commandes avec pagination côté serveur, recherche, tri et filtres par client, statut et période.
-- [ ] Conserver les filtres et la page courante lors du retour depuis une commande.
-- [ ] Créer le détail d’une commande avec le client, les lignes, le total, la date et le statut.
-- [ ] Répondre proprement si une commande n’existe pas.
-- [ ] Utiliser les statuts de la table `statuts_commande` et ne proposer que les transitions autorisées.
-- [ ] Permettre aux rôles autorisés de modifier le statut et appliquer les règles de stock définies.
-- [ ] Ajouter une confirmation avant l’annulation ou la suppression et préserver l’historique des ventes.
-- [ ] Afficher les états liste vide, recherche sans résultat, chargement, succès et erreur.
-- [ ] Vérifier côté serveur les droits sur la consultation, la création, la modification et l’annulation.
+- [x] Créer une commande pour un client avec une ou plusieurs lignes de produits.
+- [x] Valider côté serveur le client, les produits, les quantités et le stock avant d’enregistrer.
+- [x] Enregistrer dans chaque ligne le nom, la référence et le prix du produit au moment de la commande afin de préserver l’historique.
+- [x] Calculer les montants côté serveur et afficher un total cohérent dans la liste et le détail.
+- [x] Créer la liste des commandes avec pagination côté serveur, recherche, tri et filtres par client, statut et période.
+- [x] Conserver les filtres et la page courante lors du retour depuis une commande.
+- [x] Créer le détail d’une commande avec le client, les lignes, le total, la date et le statut.
+- [x] Répondre proprement si une commande n’existe pas.
+- [x] Utiliser les statuts de la table `statuts_commande` et ne proposer que les transitions autorisées.
+- [x] Permettre aux rôles autorisés de modifier le statut et appliquer les règles de stock définies.
+- [x] Ajouter une confirmation avant l’annulation ou la suppression et préserver l’historique des ventes.
+- [x] Afficher les états liste vide, recherche sans résultat, chargement, succès et erreur.
+- [x] Vérifier côté serveur les droits sur la consultation, la création, la modification et l’annulation.
 
 ## 6. Tableau de bord
 

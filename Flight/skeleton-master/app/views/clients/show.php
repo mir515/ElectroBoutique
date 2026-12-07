@@ -59,13 +59,14 @@ $can_delete = $can_delete ?? false;
             <?php else: ?>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>Numéro</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+                        <thead><tr><th>Numéro</th><th>Date</th><th>Statut</th><th>Total</th><th></th></tr></thead>
                         <tbody>
                         <?php foreach ($orders as $order): ?>
                             <tr>
                                 <td><strong><?= htmlspecialchars($order['numero'], ENT_QUOTES) ?></strong></td>
                                 <td><?= htmlspecialchars($order['date_commande'], ENT_QUOTES) ?></td>
                                 <td><?= htmlspecialchars($order['statut'], ENT_QUOTES) ?></td>
+                                <td><?= number_format((int) $order['total'], 0, ',', ' ') ?> Ar</td>
                                 <td><a class="table-link" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>commandes/<?= (int) $order['id'] ?>">Voir la commande</a></td>
                             </tr>
                         <?php endforeach; ?>

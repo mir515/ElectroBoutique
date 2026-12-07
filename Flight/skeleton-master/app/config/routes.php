@@ -5,6 +5,7 @@ use App\Controller\Authentification;
 use App\Controller\ClientController;
 use App\Controller\CatalogController;
 use App\Controller\StoreController;
+use App\Controller\OrderController;
 use App\Middleware\AdministrateurMiddleware;
 use App\Middleware\AuthentificationMiddleware;
 use App\Middleware\GestionnaireMiddleware;
@@ -28,14 +29,22 @@ $router->group('', function (Router $router): void {
         $router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'mettreAJour']);
         $router->get('/produits', [CatalogController::class, 'products']);
         $router->get('/produits/@id:[0-9]+', [CatalogController::class, 'product']);
-        $router->get('/commandes', [StoreController::class, 'orders']);
-        $router->get('/commandes/@id:[0-9]+', [StoreController::class, 'order']);
+        $router->get('/commandes', [OrderController::class, 'index']);
+        $router->get('/commandes/nouvelle', [OrderController::class, 'newOrder']);
+        $router->post('/commandes/nouvelle', [OrderController::class, 'createOrder']);
+        $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show']);
         $router->get('/profil', [StoreController::class, 'profile']);
     }, [AuthentificationMiddleware::class]);
 
     $router->group('', function (Router $router): void {
         $router->get('/clients/@id:[0-9]+/supprimer', [ClientController::class, 'confirmerSuppression']);
         $router->post('/clients/@id:[0-9]+/supprimer', [ClientController::class, 'supprimer']);
+    }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
+
+    $router->group('', function (Router $router): void {
+        $router->post('/commandes/@id:[0-9]+/statut', [OrderController::class, 'changeStatus']);
+        $router->get('/commandes/@id:[0-9]+/annuler', [OrderController::class, 'confirmCancel']);
+        $router->post('/commandes/@id:[0-9]+/annuler', [OrderController::class, 'cancel']);
     }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
     $router->group('', function (Router $router): void {
