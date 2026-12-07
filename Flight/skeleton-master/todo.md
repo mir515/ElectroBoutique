@@ -5,8 +5,8 @@
 
 1. **Mir** commence les routes, l’authentification et les rôles.
 2. **Itiela** commence les catégories et les produits en parallèle.
-3. **Mir** poursuit avec les clients et le profil.
-4. **Itiela** commence les commandes dès que les clients et le catalogue sont disponibles, puis réalise le tableau de bord.
+3. **Mir** poursuit avec la gestion des clients.
+4. **Itiela** commence les commandes dès que les clients et le catalogue sont disponibles, puis réalise le tableau de bord, ainsi que le profil et les paramètres.
 
 
 ## 1. Routes et navigation
@@ -106,7 +106,7 @@
 
 ## 7. Profil et paramètres
 
-### Mir
+### Itiela
 
 - [ ] Créer la page profil de l’utilisateur connecté.
 - [ ] Permettre la modification des informations personnelles avec validation serveur.
@@ -119,15 +119,15 @@
 
 ### Mir
 
-- [ ] Fournir des messages de succès et d’erreur compréhensibles sur inscription, connexion, clients et profil.
+- [ ] Fournir des messages de succès et d’erreur compréhensibles sur inscription, connexion et clients.
 - [ ] Afficher les erreurs techniques dans les journaux en développement sans les exposer aux utilisateurs.
 - [ ] Vérifier que les formulaires ne signalent pas un état uniquement par la couleur et que les messages restent lisibles.
 
 ### Itiela
 
-- [ ] Fournir les états chargement, succès, erreur et liste vide sur le catalogue, les commandes et le tableau de bord.
+- [ ] Fournir les états chargement, succès, erreur et liste vide sur le catalogue, les commandes, le tableau de bord et le profil.
 - [ ] Utiliser des requêtes préparées et échapper les données affichées dans Twig.
-- [ ] Vérifier que les erreurs de validation ne font pas perdre les données saisies dans les formulaires produits et commandes.
+- [ ] Vérifier que les erreurs de validation ne font pas perdre les données saisies dans les formulaires produits, commandes et profil.
 
 ## 9. Vérifications de chaque responsable
 
@@ -136,7 +136,6 @@
 - [ ] Vérifier inscription, vérification d’e-mail, connexion, déconnexion et réinitialisation du mot de passe.
 - [ ] Vérifier les rôles sur les pages et actions, y compris en saisissant directement les URL.
 - [ ] Vérifier les listes, formulaires, détails et suppressions de clients.
-- [ ] Vérifier le profil, la validation de l’ancien mot de passe et la protection des données personnelles.
 
 ### Itiela
 
@@ -144,8 +143,9 @@
 - [ ] Vérifier stocks, filtres, pagination et tri du catalogue.
 - [ ] Vérifier la création, le détail, les statuts, le total et l’annulation des commandes.
 - [ ] Vérifier les indicateurs du tableau de bord avec les données réelles de la base.
+- [ ] Vérifier le profil, la validation de l’ancien mot de passe et la protection des données personnelles.
 
-### Vérification finale — attribuée au Mir
+### Vérification finale — attribuée à Mir
 
 - [ ] Lancer les tests PHPUnit et PHPStan disponibles dans le squelette après intégration et corriger les erreurs.
 - [ ] Vérifier le parcours demandé : connexion, création d’un client, commande, filtre de liste, action interdite, suppression confirmée et tableau de bord.
