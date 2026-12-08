@@ -3,15 +3,15 @@
 
 ## Ordre de réalisation
 
-1. **Mir** commence les routes, l’authentification et les rôles.
-2. **Itiela** commence les catégories et les produits en parallèle.
-3. **Mir** poursuit avec la gestion des clients.
-4. **Itiela** commence les commandes dès que les clients et le catalogue sont disponibles, puis réalise le tableau de bord, ainsi que le profil et les paramètres.
+1. **mir515** commence les routes, l’authentification et les rôles.
+2. **kefla-yup** commence les catégories et les produits en parallèle.
+3. **mir515** poursuit avec la gestion des clients.
+4. **kefla-yup** commence les commandes dès que les clients et le catalogue sont disponibles, puis réalise le tableau de bord, ainsi que le profil et les paramètres.
 
 
 ## 1. Routes et navigation
 
-### Mir
+### mir515
 
 - [x] Définir les URL de connexion, inscription, déconnexion, clients, produits, catégories, commandes, dashboard et profil dans `app/config/routes.php`.
 - [x] Créer une page d’accueil ElectroBoutique qui oriente l’utilisateur vers les fonctions autorisées selon son rôle.
@@ -22,7 +22,7 @@
 
 ## 2. Inscription, connexion et gestion des rôles
 
-### Mir
+### mir515
 
 - [x] Créer l’inscription avec prénom, nom, e-mail et mot de passe ; valider les champs côté serveur et afficher les erreurs à côté des champs concernés.
 - [x] Vérifier le format et l’unicité de l’adresse e-mail, hacher le mot de passe et ne jamais accepter un rôle fourni par le formulaire d’inscription.
@@ -42,7 +42,7 @@
 
 ## 3. Catégories et catalogue de produits
 
-### Itiela
+### kefla-yup
 
 - [x] Créer les opérations de création, liste, détail, modification et suppression des catégories.
 - [x] Créer la liste des produits avec pagination côté serveur, recherche, tri et filtres par catégorie et niveau de stock.
@@ -59,7 +59,7 @@
 
 ## 4. Gestion des clients
 
-### Mir
+### mir515
 
 - [x] Créer la liste des clients avec pagination côté serveur, recherche, tri et filtres.
 - [x] Conserver les filtres et la page courante lorsqu’on revient d’une fiche client.
@@ -74,7 +74,7 @@
 
 ## 5. Commandes et lignes de commande
 
-### Itiela
+### kefla-yup
 
 - [x] Créer une commande pour un client avec une ou plusieurs lignes de produits.
 - [x] Valider côté serveur le client, les produits, les quantités et le stock avant d’enregistrer.
@@ -92,7 +92,7 @@
 
 ## 6. Tableau de bord
 
-### Itiela
+### kefla-yup
 
 - [x] Afficher un nombre limité d’indicateurs utiles : commandes, ventes et produits sous le seuil de stock.
 - [x] Permettre de choisir une période et afficher clairement la période utilisée.
@@ -103,7 +103,7 @@
 
 ## 7. Profil et paramètres
 
-### Itiela
+### kefla-yup
 
 - [x] Créer la page profil de l’utilisateur connecté.
 - [x] Permettre la modification des informations personnelles avec validation serveur.
@@ -144,13 +144,13 @@ Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. 
 
 ## 9. Retours et sécurité dans tous les modules
 
-### Mir
+### mir515
 
 - [x] Fournir des messages de succès et d’erreur compréhensibles sur inscription, connexion et clients.
 - [x] Afficher les erreurs techniques dans les journaux en développement sans les exposer aux utilisateurs.
 - [x] Vérifier que les formulaires ne signalent pas un état uniquement par la couleur et que les messages restent lisibles.
 
-### Itiela
+### kefla-yup
 
 - [x] Fournir les états chargement, succès, erreur et liste vide sur le catalogue, les commandes, le tableau de bord et le profil.
 - [x] Utiliser des requêtes préparées et échapper les données affichées dans les vues PHP.
@@ -158,7 +158,7 @@ Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. 
 
 ## 10. Vérifications de chaque responsable
 
-### Mir
+### mir515
 
 - [x] Vérifier par parcours HTTP l’inscription, la connexion et la déconnexion.
 - [x] Vérifier par parcours HTTP la confirmation d’adresse e-mail, son expiration, son usage unique et le blocage avant validation.
@@ -166,7 +166,7 @@ Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. 
 - [x] Vérifier les accès directs représentatifs : visiteur refusé, Utilisateur autorisé sur les clients mais interdit de suppression, Gestionnaire autorisé à gérer les clients mais interdit de gérer les comptes, Administrateur autorisé à gérer les comptes.
 - [x] Vérifier par parcours HTTP la liste, la validation des formulaires, la fiche, la modification, la suppression et le 404 client ; confirmer également le blocage des clients liés à une commande.
 
-### Itiela
+### kefla-yup
 
 - [ ] Vérifier les listes, formulaires, détails et suppressions de catégories et produits.
 - [ ] Vérifier stocks, filtres, pagination et tri du catalogue.
@@ -174,7 +174,7 @@ Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. 
 - [ ] Vérifier les indicateurs du tableau de bord avec les données réelles de la base.
 - [ ] Vérifier le profil, la validation de l’ancien mot de passe et la protection des données personnelles.
 
-### Vérification finale — attribuée à Mir
+### Vérification finale — attribuée à mir515
 
 - [ ] Lancer les tests PHPUnit et PHPStan disponibles dans le squelette après intégration et corriger les erreurs.
 - [ ] Vérifier le parcours demandé : connexion, création d’un client, commande, filtre de liste, action interdite, suppression confirmée et tableau de bord.
@@ -185,6 +185,6 @@ Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. 
 
 À réaliser après les fonctions principales, chacune par son responsable, et à signaler comme non résolue si elle n’est pas terminée.
 
-- [ ] Journal des actions d’administration — Mir.
-- [ ] Historique détaillé des commandes — Itiela.
-- [ ] Corbeille et restauration — Itiela.
+- [ ] Journal des actions d’administration — mir515.
+- [ ] Historique détaillé des commandes — kefla-yup.
+- [ ] Corbeille et restauration — kefla-yup.
