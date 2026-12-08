@@ -112,7 +112,37 @@
 - [x] Si des préférences sont proposées, les enregistrer pour qu’elles persistent après déconnexion.
 - [x] Afficher les retours de succès et d’erreur, conserver les saisies valides et protéger la page contre l’accès d’un autre utilisateur.
 
-## 8. Retours et sécurité dans tous les modules
+## 8. Interface utilisateur (frontend)
+
+Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. Les routes, règles métier et validations serveur sont suivies dans les sections précédentes.
+
+### Mir — navigation, authentification, clients et comptes
+
+- [ ] Préparer les maquettes des écrans d’authentification, d’accueil, de gestion des clients et des comptes, avec les principaux parcours et états d’écran.
+- [ ] Définir dans `public/css/app.css` les règles visuelles ElectroBoutique : couleurs, typographie, espacements, boutons, champs, tableaux, alertes et indicateurs de statut.
+- [ ] Finaliser le cadre commun des pages : navigation adaptée au rôle, page active, titre, fil d’Ariane lorsque nécessaire et pied de page cohérent.
+- [ ] Harmoniser les pages d’inscription, de connexion et de vérification d’adresse : champs lisibles, aide à la saisie, erreurs associées aux champs et retours après action.
+- [ ] Mettre en forme les listes, filtres, pagination, fiches et formulaires clients ; rendre les actions principales et les confirmations de suppression faciles à repérer.
+- [ ] Mettre en forme la liste et la fiche des comptes pour l’administrateur, en distinguant clairement rôle et état du compte.
+- [ ] Rendre les écrans attribués adaptés aux petits écrans, au clavier et aux lecteurs d’écran ; vérifier le contraste, le focus visible, les libellés et les tableaux défilants.
+
+### Itiela — catalogue, commandes, dashboard et profil
+
+- [ ] Préparer les maquettes des écrans catégories, produits, commandes, dashboard et profil, avec les principaux parcours et états d’écran.
+- [ ] Harmoniser les pages catégories et produits : liste, recherche, filtres, pagination, détail, formulaires et confirmation de suppression.
+- [ ] Harmoniser les pages de commandes : liste filtrable, création, détail, changement de statut et confirmation d’annulation ; rendre les lignes et le total faciles à lire.
+- [ ] Présenter le dashboard avec une hiérarchie claire entre période, indicateurs, graphique, alertes de stock et raccourcis d’action.
+- [ ] Mettre en forme le profil et le changement de mot de passe, avec une séparation claire des informations personnelles et des actions sensibles.
+- [ ] Prévoir sur chaque écran attribué des états distincts de chargement, succès, erreur, liste vide et recherche sans résultat ; fournir un texte explicatif et une action utile lorsque possible.
+- [ ] Rendre les écrans attribués adaptés aux petits écrans, au clavier et aux lecteurs d’écran ; vérifier le contraste, le focus visible, les libellés et les tableaux défilants.
+
+### Validation frontend — attribuée à Mir
+
+- [ ] Parcourir les écrans dans un navigateur avec les rôles Visiteur, Utilisateur, Gestionnaire et Administrateur ; vérifier que navigation, actions visibles et réponses d’accès refusé sont cohérentes.
+- [ ] Vérifier les principaux écrans sur ordinateur et téléphone, avec clavier seul ; corriger les débordements, contrôles difficiles à atteindre et messages peu lisibles.
+- [ ] Vérifier l’affichage des erreurs, succès, confirmation, état vide et absence de résultat sans dépendre uniquement de la couleur.
+
+## 9. Retours et sécurité dans tous les modules
 
 ### Mir
 
@@ -126,7 +156,7 @@
 - [x] Utiliser des requêtes préparées et échapper les données affichées dans les vues PHP.
 - [x] Vérifier que les erreurs de validation ne font pas perdre les données saisies dans les formulaires produits, commandes et profil.
 
-## 9. Vérifications de chaque responsable
+## 10. Vérifications de chaque responsable
 
 ### Mir
 
@@ -151,7 +181,7 @@
 - [ ] Vérifier les cas d’erreur : champs invalides, identifiant inexistant, liste vide, recherche sans résultat et stock insuffisant.
 - [ ] Vérifier qu’aucun mot de passe n’est stocké en clair et qu’aucune donnée sensible n’est affichée à un rôle non autorisé.
 
-## 10. Fonctions avancées du cahier des charges
+## 11. Fonctions avancées du cahier des charges
 
 À réaliser après les fonctions principales, chacune par son responsable, et à signaler comme non résolue si elle n’est pas terminée.
 
