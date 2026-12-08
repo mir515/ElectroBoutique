@@ -201,10 +201,28 @@ class Authentification
     /** @param array<string,mixed> $extra */
     private function render(string $view, string $title, string $active, array $extra = []): void
     {
-        $user = $this->session->get('auth_user'); $links = [['Accueil',''],['Connexion','connexion'],['Inscription','inscription']]; $nav=[];
+        $user = $this->session->get('auth_user');
+        $user = is_array($user) ? $user : null;
+        $role = strtolower((string) ($user['role'] ?? ''));
+        $links = [['Accueil', '']];
+        if ($user === null) {
+            $links[] = ['Connexion', 'connexion'];
+            $links[] = ['Inscription', 'inscription'];
+        } else {
+            $links[] = ['Clients', 'clients'];
+            $links[] = ['Produits', 'produits'];
+            $links[] = ['Commandes', 'commandes'];
+            if (in_array($role, ['gestionnaire', 'administrateur'], true)) {
+                $links[] = ['Dashboard', 'dashboard'];
+                $links[] = ['Catégories', 'categories'];
+            }
+            if ($role === 'administrateur') { $links[] = ['Utilisateurs', 'utilisateurs']; }
+            $links[] = ['Mon profil', 'profil'];
+        }
+        $nav=[];
         foreach ($links as $link) { $nav[]=['label'=>$link[0],'url'=>$this->config->baseUrl().$link[1],'active'=>$active===$link[1]]; }
         $token = $this->csrfToken();
-        $this->app->render($view, array_merge($extra, ['page_title'=>$title,'navigation'=>$nav,'user'=>is_array($user)?$user:null,'csrf_token'=>$token,'base_url'=>$this->config->baseUrl(),'csp_nonce'=>(string)$this->app->get('csp_nonce')]));
+        $this->app->render($view, array_merge($extra, ['page_title'=>$title,'navigation'=>$nav,'user'=>$user,'csrf_token'=>$token,'base_url'=>$this->config->baseUrl(),'csp_nonce'=>(string)$this->app->get('csp_nonce')]));
     }
 
     private function logTechnicalError(string $context, Throwable $exception): void

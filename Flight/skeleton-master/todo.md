@@ -120,13 +120,13 @@
 
 ### Mir — navigation, authentification, clients et comptes
 
-- [ ] Préparer les maquettes des écrans d’authentification, d’accueil, de gestion des clients et des comptes, avec les principaux parcours et états d’écran.
-- [ ] Définir dans `public/css/app.css` les règles visuelles ElectroBoutique : couleurs, typographie, espacements, boutons, champs, tableaux, alertes et indicateurs de statut.
-- [ ] Finaliser le cadre commun des pages : navigation adaptée au rôle, page active, titre, fil d’Ariane lorsque nécessaire et pied de page cohérent.
-- [ ] Harmoniser les pages d’inscription et de connexion : champs lisibles, aide à la saisie, erreurs associées aux champs et retours après action.
-- [ ] Mettre en forme les listes, filtres, pagination, fiches et formulaires clients ; rendre les actions principales et les confirmations de suppression faciles à repérer.
-- [ ] Mettre en forme la liste et la fiche des comptes pour l’administrateur, en distinguant clairement rôle et état du compte.
-- [ ] Rendre les écrans attribués adaptés aux petits écrans, au clavier et aux lecteurs d’écran ; vérifier le contraste, le focus visible, les libellés et les tableaux défilants.
+- [x] Préparer les maquettes des écrans d’authentification, d’accueil, de gestion des clients et des comptes, avec les principaux parcours et états d’écran.
+- [x] Définir dans `public/css/app.css` les règles visuelles ElectroBoutique : couleurs, typographie, espacements, boutons, champs, tableaux, alertes et indicateurs de statut.
+- [x] Finaliser le cadre commun des pages : navigation adaptée au rôle, page active, titre, fil d’Ariane lorsque nécessaire et pied de page cohérent.
+- [x] Harmoniser les pages d’inscription et de connexion : champs lisibles, aide à la saisie, erreurs associées aux champs et retours après action.
+- [x] Mettre en forme les listes, filtres, pagination, fiches et formulaires clients ; rendre les actions principales et les confirmations de suppression faciles à repérer.
+- [x] Mettre en forme la liste et la fiche des comptes pour l’administrateur, en distinguant clairement rôle et état du compte.
+- [x] Rendre les écrans attribués adaptés aux petits écrans, au clavier et aux lecteurs d’écran ; vérifier le contraste, le focus visible, les libellés et les tableaux défilants.
 
 ### Itiela — catalogue, commandes, dashboard et profil
 

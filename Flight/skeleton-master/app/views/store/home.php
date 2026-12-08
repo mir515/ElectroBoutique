@@ -16,21 +16,8 @@ $notice = $notice ?? '';
     <title>Accueil — ElectroBoutique</title>
 </head>
 <body>
-    <header class="site-header">
-        <a class="brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>">ElectroBoutique</a>
-        <nav class="site-nav" aria-label="Navigation principale">
-            <?php foreach ($navigation as $item): ?>
-                <a href="<?= htmlspecialchars($item['url'] ?? '', ENT_QUOTES) ?>"<?= !empty($item['active']) ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($item['label'] ?? '', ENT_QUOTES) ?></a>
-            <?php endforeach; ?>
-            <?php if (is_array($user)): ?>
-                <form class="logout-form" action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>deconnexion" method="post">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
-                    <button class="logout-button" type="submit">Déconnexion</button>
-                </form>
-            <?php endif; ?>
-        </nav>
-    </header>
-    <main>
+    <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
+    <main id="contenu">
         <section class="hero-panel">
             <?php if ($notice !== ""): ?><p class="form-notice" role="status"><strong>Information :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p><?php endif; ?>
             <p class="eyebrow">Gestion de boutique</p>
@@ -56,5 +43,6 @@ $notice = $notice ?? '';
             <?php endif; ?>
         </section>
     </main>
+    <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
 </body>
 </html>

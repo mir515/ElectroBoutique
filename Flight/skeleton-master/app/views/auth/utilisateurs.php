@@ -16,28 +16,21 @@ $user = $user ?? null;
     <title>Comptes utilisateurs — ElectroBoutique</title>
 </head>
 <body>
-    <header class="site-header">
-        <a class="brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>">ElectroBoutique</a>
-        <nav class="site-nav" aria-label="Navigation principale">
-            <?php foreach ($navigation as $item): ?>
-                <a href="<?= htmlspecialchars($item['url'] ?? '', ENT_QUOTES) ?>"<?= !empty($item['active']) ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($item['label'] ?? '', ENT_QUOTES) ?></a>
-            <?php endforeach; ?>
-            <?php if (is_array($user)): ?>
-                <form class="logout-form" action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>deconnexion" method="post">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
-                    <button class="logout-button" type="submit">Déconnexion</button>
-                </form>
-            <?php endif; ?>
-        </nav>
-    </header>
-    <main>
+    <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
+    <main id="contenu">
         <section class="panel">
-            <p class="eyebrow">Administration</p>
-            <h1>Comptes utilisateurs</h1>
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">Administration</p>
+                    <h1>Comptes utilisateurs</h1>
+                    <p class="muted">Consultez les comptes, leur rôle et leur état d’accès.</p>
+                </div>
+                <span class="record-count"><?= count($users) ?> compte<?= count($users) === 1 ? '' : 's' ?></span>
+            </div>
             <?php if (empty($users)): ?>
-                <p class="muted">Aucun compte utilisateur n’est enregistré.</p>
+                <div class="empty-state"><h2>Aucun compte utilisateur</h2><p>Les comptes créés apparaîtront ici pour la gestion des rôles et des accès.</p></div>
             <?php else: ?>
-                <div class="table-wrap">
+                <div class="table-wrap" role="region" aria-label="Comptes utilisateurs" tabindex="0">
                     <table>
                         <thead><tr><th>Nom</th><th>Adresse e-mail</th><th>État</th><th>Rôle</th><th>Actions</th></tr></thead>
                         <tbody>
@@ -46,7 +39,7 @@ $user = $user ?? null;
                                 <td><a href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>utilisateurs/<?= (int) $account['id'] ?>"><?= htmlspecialchars($account['prenom'] . ' ' . $account['nom'], ENT_QUOTES) ?></a></td>
                                 <td><?= htmlspecialchars($account['adresse_email'], ENT_QUOTES) ?></td>
                                 <td><span class="status-badge <?= (int) $account['actif'] === 1 ? 'is-active' : 'is-inactive' ?>"><?= (int) $account['actif'] === 1 ? 'Actif' : 'Désactivé' ?></span></td>
-                                <td><?= htmlspecialchars($account['role'], ENT_QUOTES) ?></td>
+                                <td><span class="role-badge"><?= htmlspecialchars($account['role'], ENT_QUOTES) ?></span></td>
                                 <td>
                                     <div class="table-actions">
                                         <form method="post" action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>utilisateurs">
@@ -78,5 +71,6 @@ $user = $user ?? null;
             <?php endif; ?>
         </section>
     </main>
+    <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
 </body>
 </html>

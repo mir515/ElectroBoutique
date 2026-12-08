@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maquettes des parcours — ElectroBoutique</title>
+    <link rel="stylesheet" href="../public/css/app.css">
+    <style>
+        .prototype-header { padding: 1.5rem 0; }
+        .prototype-header h1 { margin: .25rem 0; }
+        .prototype-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 2rem; }
+        .prototype-screen { margin: 0 0 2.5rem; scroll-margin-top: 1rem; }
+        .prototype-screen > h2 { margin: 0 0 .75rem; font-size: 1.25rem; }
+        .prototype-canvas { padding: clamp(.75rem, 3vw, 2rem); border: 1px dashed #afc1d4; border-radius: var(--radius-lg); background: #eaf0f6; }
+        .prototype-window { max-width: 76rem; margin: 0 auto; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); box-shadow: var(--shadow-md); }
+        .prototype-window .site-header { padding-inline: 1rem; }
+        .prototype-main { width: min(100% - 2rem, 72rem); margin: 1.5rem auto; }
+        .mock-card { width: min(100%, 29rem); margin: 1rem auto; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-sm); }
+        .mock-card h3 { margin: .2rem 0 .4rem; font-size: 1.55rem; }
+        .mock-fields { display: grid; gap: .8rem; margin: 1.2rem 0; }
+        .mock-field { display: grid; gap: .3rem; }
+        .mock-field label { font-weight: 650; }
+        .mock-field span { min-height: 2.7rem; padding: .55rem .7rem; border: 1px solid #aebfd0; border-radius: var(--radius-sm); background: #fff; }
+        .mock-table { width: 100%; }
+        .mock-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: 1rem 0; }
+        .mock-kpis div { padding: .9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; }
+        .mock-kpis strong { display: block; font-size: 1.35rem; }
+        .mock-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .mock-window-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        @media (max-width: 650px) { .mock-kpis { grid-template-columns: 1fr; } .mock-two-col { grid-template-columns: 1fr; } .prototype-canvas { padding: .5rem; } }
+    </style>
+</head>
+<body>
+    <main id="contenu">
+        <header class="prototype-header">
+            <p class="eyebrow">Prototype d’interface</p>
+            <h1>Parcours ElectroBoutique</h1>
+            <p class="muted">Maquettes fonctionnelles de référence pour les écrans d’authentification, d’accueil, de gestion des clients et des comptes.</p>
+            <nav class="prototype-nav" aria-label="Aller à une maquette">
+                <a class="button secondary" href="#connexion">Connexion</a>
+                <a class="button secondary" href="#inscription">Inscription</a>
+                <a class="button secondary" href="#accueil">Accueil</a>
+                <a class="button secondary" href="#clients">Clients</a>
+                <a class="button secondary" href="#fiche-client">Fiche client</a>
+                <a class="button secondary" href="#comptes">Comptes</a>
+            </nav>
+        </header>
+
+        <section class="prototype-screen" id="connexion">
+            <h2>1. Connexion</h2>
+            <div class="prototype-canvas">
+                <div class="prototype-window">
+                    <header class="site-header"><div class="site-header-inner"><a class="brand" href="#connexion"><span class="brand-mark">E</span><span class="brand-copy"><strong>ElectroBoutique</strong><small>Gestion de boutique</small></span></a><nav class="site-nav"><a href="#connexion" aria-current="page">Connexion</a><a href="#inscription">Inscription</a></nav></div></header>
+                    <div class="prototype-main"><section class="mock-card"><p class="eyebrow">Espace sécurisé</p><h3>Content de vous revoir</h3><p class="muted">Connectez-vous à votre espace de gestion.</p><div class="mock-fields"><div class="mock-field"><label>Adresse e-mail</label><span>nom@entreprise.mg</span></div><div class="mock-field"><label>Mot de passe</label><span>••••••••••••</span></div></div><p class="form-error" role="alert"><strong>Connexion impossible :</strong> vérifiez l’adresse e-mail ou le mot de passe.</p><button class="button" type="button">Se connecter</button><p class="auth-links">Vous n’avez pas encore de compte ? <a href="#inscription">Créer un compte</a></p></section></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="prototype-screen" id="inscription">
+            <h2>2. Inscription</h2>
+            <div class="prototype-canvas">
+                <div class="prototype-window">
+                    <header class="site-header"><div class="site-header-inner"><a class="brand" href="#accueil"><span class="brand-mark">E</span><span class="brand-copy"><strong>ElectroBoutique</strong><small>Gestion de boutique</small></span></a><nav class="site-nav"><a href="#connexion">Connexion</a><a href="#inscription" aria-current="page">Inscription</a></nav></div></header>
+                    <div class="prototype-main"><section class="mock-card"><p class="eyebrow">Créer un accès</p><h3>Votre espace boutique</h3><p class="muted">Créez un compte pour gérer l’activité de la boutique.</p><div class="mock-fields"><div class="mock-field"><label>Prénom</label><span>Aina</span></div><div class="mock-field"><label>Nom</label><span>Ranaivo</span></div><div class="mock-field"><label>Adresse e-mail</label><span>aina@entreprise.mg</span></div><div class="mock-field"><label>Mot de passe</label><span>12 caractères minimum</span></div></div><p class="field-error" role="alert">Cette adresse e-mail est déjà utilisée.</p><button class="button" type="button">Créer mon compte</button></section></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="prototype-screen" id="accueil">
+            <h2>3. Accueil utilisateur</h2>
+            <div class="prototype-canvas">
+                <div class="prototype-window">
+                    <header class="site-header"><div class="site-header-inner"><a class="brand" href="#accueil"><span class="brand-mark">E</span><span class="brand-copy"><strong>ElectroBoutique</strong><small>Gestion de boutique</small></span></a><nav class="site-nav"><a href="#accueil" aria-current="page">Accueil</a><a href="#clients">Clients</a><a href="#comptes">Produits</a><a href="#comptes">Commandes</a></nav><span class="account-name">Aina</span></div></header>
+                    <div class="prototype-main"><section class="hero-panel"><p class="eyebrow">Espace de gestion</p><h1>Bienvenue, Aina</h1><p class="hero-copy">Retrouvez rapidement les outils autorisés pour votre compte.</p><div class="link-grid"><a class="link-card" href="#clients"><span>Gérer les clients</span><span aria-hidden="true">→</span></a><a class="link-card" href="#comptes"><span>Consulter les produits</span><span aria-hidden="true">→</span></a><a class="link-card" href="#comptes"><span>Suivre les commandes</span><span aria-hidden="true">→</span></a><a class="link-card" href="#comptes"><span>Mon profil</span><span aria-hidden="true">→</span></a></div></section></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="prototype-screen" id="clients">
+            <h2>4. Liste des clients</h2>
+            <div class="prototype-canvas">
+                <div class="prototype-window">
+                    <header class="site-header"><div class="site-header-inner"><a class="brand" href="#accueil"><span class="brand-mark">E</span><span class="brand-copy"><strong>ElectroBoutique</strong><small>Gestion de boutique</small></span></a><nav class="site-nav"><a href="#accueil">Accueil</a><a href="#clients" aria-current="page">Clients</a><a href="#comptes">Produits</a><a href="#comptes">Commandes</a></nav><span class="account-name">Aina</span></div></header>
+                    <div class="prototype-main"><section class="panel"><div class="section-heading"><div><p class="eyebrow">Relation client</p><h1>Clients</h1><p class="muted">128 clients enregistrés</p></div><button class="button" type="button">Ajouter un client</button></div><div class="filter-form"><div class="filter-field filter-search"><label>Recherche</label><span class="mock-field"><span>Nom, e-mail ou téléphone</span></span></div><div class="filter-field"><label>Ville</label><span class="mock-field"><span>Toutes les villes</span></span></div><div class="filter-field"><label>Trier par</label><span class="mock-field"><span>Nom · Croissant</span></span></div><button class="button" type="button">Appliquer</button></div><div class="table-wrap" role="region" aria-label="Liste des clients" tabindex="0"><table class="mock-table"><thead><tr><th>Client</th><th>Adresse e-mail</th><th>Téléphone</th><th>Ville</th><th></th></tr></thead><tbody><tr><td><strong>Ranaivo Aina</strong></td><td>aina@example.mg</td><td>034 12 345 67</td><td>Antananarivo</td><td><a href="#fiche-client">Voir la fiche</a></td></tr><tr><td><strong>Rakoto Lova</strong></td><td>lova@example.mg</td><td>033 98 765 43</td><td>Toamasina</td><td><a href="#fiche-client">Voir la fiche</a></td></tr></tbody></table></div><nav class="pagination" aria-label="Pagination"><a class="button secondary" href="#clients">Précédente</a><span>Page 1 sur 13</span><a class="button secondary" href="#clients">Suivante</a></nav><div class="empty-state"><h2>Aucun résultat pour cette recherche</h2><p>Modifiez les critères ou effacez les filtres pour afficher les clients.</p><a href="#clients">Effacer les filtres</a></div></section></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="prototype-screen" id="fiche-client">
+            <h2>5. Fiche client et historique</h2>
+            <div class="prototype-canvas">
+                <div class="prototype-window">
+                    <header class="site-header"><div class="site-header-inner"><a class="brand" href="#accueil"><span class="brand-mark">E</span><span class="brand-copy"><strong>ElectroBoutique</strong><small>Gestion de boutique</small></span></a><nav class="site-nav"><a href="#accueil">Accueil</a><a href="#clients" aria-current="page">Clients</a><a href="#comptes">Produits</a><a href="#comptes">Commandes</a></nav><span class="account-name">Aina</span></div></header>
+                    <div class="prototype-main"><nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="#clients">Clients</a><span>/</span><span aria-current="page">Fiche client</span></nav><section class="panel"><div class="section-heading"><div><p class="eyebrow">Relation client</p><h1>Ranaivo Aina</h1><p class="muted">Client depuis le 12 décembre 2026</p></div><div class="actions compact-actions"><a class="button secondary" href="#clients">Retour à la liste</a><button class="button" type="button">Modifier</button></div></div><dl class="detail-list"><dt>Adresse e-mail</dt><dd>aina@example.mg</dd><dt>Téléphone</dt><dd>034 12 345 67</dd><dt>Adresse</dt><dd>Lot IVB 12</dd><dt>Ville</dt><dd>Antananarivo</dd></dl></section><section class="panel order-history"><div class="section-heading"><div><p class="eyebrow">Historique</p><h2>Commandes</h2></div><span class="muted">2 commandes</span></div><div class="table-wrap" role="region" aria-label="Historique des commandes" tabindex="0"><table><thead><tr><th>Numéro</th><th>Date</th><th>Statut</th><th>Total</th></tr></thead><tbody><tr><td>CMD-2026-014</td><td>10 déc. 2026</td><td><span class="status-badge is-active">Livrée</span></td><td>185 000</td></tr><tr><td>CMD-2026-009</td><td>28 nov. 2026</td><td><span class="status-badge is-inactive">En préparation</span></td><td>72 500</td></tr></tbody></table></div></section></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="prototype-screen" id="comptes">
+            <h2>6. Comptes utilisateurs — administration</h2>
+            <div class="prototype-canvas">
+                <div class="prototype-window">
+                    <header class="site-header"><div class="site-header-inner"><a class="brand" href="#accueil"><span class="brand-mark">E</span><span class="brand-copy"><strong>ElectroBoutique</strong><small>Gestion de boutique</small></span></a><nav class="site-nav"><a href="#accueil">Accueil</a><a href="#clients">Clients</a><a href="#comptes" aria-current="page">Utilisateurs</a></nav><span class="account-name">Admin</span></div></header>
+                    <div class="prototype-main"><section class="panel"><div class="page-heading"><div><p class="eyebrow">Administration</p><h1>Comptes utilisateurs</h1><p class="muted">Gérez les rôles et l’accès aux comptes.</p></div><span class="record-count">12 comptes</span></div><div class="table-wrap" role="region" aria-label="Comptes utilisateurs" tabindex="0"><table><thead><tr><th>Nom</th><th>Adresse e-mail</th><th>État du compte</th><th>Rôle</th><th>Actions</th></tr></thead><tbody><tr><td><a href="#fiche-compte"><strong>Aina Ranaivo</strong></a></td><td>aina@example.mg</td><td><span class="status-badge is-active">Actif</span></td><td><span class="role-badge">Utilisateur</span></td><td><button class="button secondary" type="button">Modifier le rôle</button></td></tr><tr><td><a href="#fiche-compte"><strong>Lova Rakoto</strong></a></td><td>lova@example.mg</td><td><span class="status-badge is-inactive">Désactivé</span></td><td><span class="role-badge">Gestionnaire</span></td><td><button class="button secondary" type="button">Réactiver</button></td></tr></tbody></table></div><div class="empty-state"><h2>Aucun compte ne correspond au filtre</h2><p>Essayez une autre recherche ou retirez les filtres.</p></div></section></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="prototype-screen" id="fiche-compte">
+            <h2>7. Fiche d’un compte</h2>
+            <div class="prototype-canvas"><div class="prototype-window"><div class="prototype-main"><nav class="breadcrumbs"><a href="#comptes">Comptes utilisateurs</a><span>/</span><span aria-current="page">Fiche du compte</span></nav><section class="panel"><p class="eyebrow">Administration</p><h1>Fiche utilisateur</h1><dl class="detail-list"><dt>Prénom</dt><dd>Lova</dd><dt>Nom</dt><dd>Rakoto</dd><dt>Adresse e-mail</dt><dd>lova@example.mg</dd><dt>Rôle</dt><dd><span class="role-badge">Gestionnaire</span></dd><dt>État du compte</dt><dd><span class="status-badge is-inactive">Désactivé</span></dd><dt>Date de création</dt><dd>4 novembre 2026</dd></dl><a class="button secondary" href="#comptes">Retour à la liste</a></section></div></div></div>
+        </section>
+    </main>
+</body>
+</html>
