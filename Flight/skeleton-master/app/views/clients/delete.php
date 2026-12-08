@@ -18,21 +18,13 @@ $delete_token = $delete_token ?? '';
     <title>Confirmer la suppression — ElectroBoutique</title>
 </head>
 <body>
-    <header class="site-header">
-        <a class="brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>">ElectroBoutique</a>
-        <nav class="site-nav" aria-label="Navigation principale">
-            <?php foreach ($navigation as $item): ?>
-                <a href="<?= htmlspecialchars($item['url'] ?? '', ENT_QUOTES) ?>"<?= !empty($item['active']) ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($item['label'] ?? '', ENT_QUOTES) ?></a>
-            <?php endforeach; ?>
-            <?php if (is_array($user)): ?>
-                <form class="logout-form" action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>deconnexion" method="post">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
-                    <button class="logout-button" type="submit">Déconnexion</button>
-                </form>
-            <?php endif; ?>
+    <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
+    <main id="contenu">
+        <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+            <a href="<?= htmlspecialchars($detail_url, ENT_QUOTES) ?>">Fiche client</a>
+            <span class="breadcrumbs-separator" aria-hidden="true">/</span>
+            <span aria-current="page">Confirmation de suppression</span>
         </nav>
-    </header>
-    <main>
         <section class="panel confirmation-card">
             <p class="eyebrow">Action définitive</p>
             <h1>Supprimer ce client ?</h1>
@@ -56,5 +48,6 @@ $delete_token = $delete_token ?? '';
             <?php endif; ?>
         </section>
     </main>
+    <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
 </body>
 </html>

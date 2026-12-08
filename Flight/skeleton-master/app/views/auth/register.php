@@ -16,8 +16,10 @@ $csp_nonce = $csp_nonce ?? '';
     <title><?= htmlspecialchars($page_title, ENT_QUOTES) ?> — ElectroBoutique</title>
 </head>
 <body class="auth-page">
-    <main class="auth-card">
-        <a class="auth-brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>">ElectroBoutique</a>
+    <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
+    <main id="contenu">
+        <section class="auth-card">
+        <p class="eyebrow">Créer un accès</p>
         <h1>Votre espace boutique</h1>
         <p class="page-intro">Créez votre compte pour accéder aux outils de gestion ElectroBoutique.</p>
 
@@ -63,6 +65,8 @@ $csp_nonce = $csp_nonce ?? '';
         </form>
 
         <p class="auth-links">Vous avez déjà un compte ? <a href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion">Se connecter</a></p>
+        </section>
     </main>
+    <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
 </body>
 </html>

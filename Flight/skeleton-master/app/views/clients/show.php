@@ -20,21 +20,13 @@ $can_delete = $can_delete ?? false;
     <title>Fiche client — ElectroBoutique</title>
 </head>
 <body>
-    <header class="site-header">
-        <a class="brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>">ElectroBoutique</a>
-        <nav class="site-nav" aria-label="Navigation principale">
-            <?php foreach ($navigation as $item): ?>
-                <a href="<?= htmlspecialchars($item['url'] ?? '', ENT_QUOTES) ?>"<?= !empty($item['active']) ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($item['label'] ?? '', ENT_QUOTES) ?></a>
-            <?php endforeach; ?>
-            <?php if (is_array($user)): ?>
-                <form class="logout-form" action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>deconnexion" method="post">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
-                    <button class="logout-button" type="submit">Déconnexion</button>
-                </form>
-            <?php endif; ?>
+    <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
+    <main id="contenu">
+        <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+            <a href="<?= htmlspecialchars($list_url, ENT_QUOTES) ?>">Clients</a>
+            <span class="breadcrumbs-separator" aria-hidden="true">/</span>
+            <span aria-current="page">Fiche client</span>
         </nav>
-    </header>
-    <main>
         <?php if ($notice !== ''): ?><p class="form-notice" role="status"><?= htmlspecialchars($notice, ENT_QUOTES) ?></p><?php endif; ?>
         <section class="panel profile-card">
             <div class="section-heading">
@@ -57,7 +49,7 @@ $can_delete = $can_delete ?? false;
             <?php if (!$orders): ?>
                 <p class="empty-inline">Aucune commande n’est encore associée à ce client.</p>
             <?php else: ?>
-                <div class="table-wrap">
+                <div class="table-wrap" role="region" aria-label="Historique des commandes" tabindex="0">
                     <table>
                         <thead><tr><th>Numéro</th><th>Date</th><th>Statut</th><th>Total</th><th></th></tr></thead>
                         <tbody>
@@ -87,5 +79,6 @@ $can_delete = $can_delete ?? false;
             </section>
         <?php endif; ?>
     </main>
+    <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
 </body>
 </html>
