@@ -46,6 +46,7 @@
 
 - [x] Créer les opérations de création, liste, détail, modification et suppression des catégories.
 - [x] Créer la liste des produits avec pagination côté serveur, recherche, tri et filtres par catégorie et niveau de stock.
+- [ ] Ajouter un déclenchement temporisé à la recherche, qui s’effectue actuellement à la soumission du formulaire.
 - [x] Conserver les filtres et la page courante lorsqu’on revient d’une fiche produit à la liste.
 - [x] Créer la fiche détaillée d’un produit avec sa catégorie, sa référence, son prix et son stock ; répondre proprement si le produit n’existe pas.
 - [x] Créer les formulaires d’ajout et de modification d’un produit avec validation serveur : référence unique, prix positif ou nul, quantité et seuil valides, catégorie existante.
@@ -89,6 +90,8 @@
 - [x] Ajouter une confirmation avant l’annulation ou la suppression et préserver l’historique des ventes.
 - [x] Afficher les états liste vide, recherche sans résultat, chargement, succès et erreur.
 - [x] Vérifier côté serveur les droits sur la consultation, la création, la modification et l’annulation.
+- [ ] Limiter la consultation et les actions d’un utilisateur à ses propres commandes, si cette règle est exigée ; le bilan indique que le détail n’applique pas encore ce contrôle de propriété.
+- [ ] Si la modification des lignes de commande est ajoutée, recalculer le total côté serveur à partir des lignes mises à jour ; les lignes ne sont actuellement pas modifiables.
 
 ## 6. Tableau de bord
 
@@ -114,7 +117,6 @@
 
 ## 8. Interface utilisateur (frontend)
 
-Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. Les routes, règles métier et validations serveur sont suivies dans les sections précédentes.
 
 ### Mir — navigation, authentification, clients et comptes
 
@@ -168,14 +170,15 @@ Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. 
 ### kefla-yup
 
 - [ ] Vérifier les listes, formulaires, détails et suppressions de catégories et produits.
-- [ ] Vérifier stocks, filtres, pagination et tri du catalogue.
+- [ ] Vérifier stocks, filtres, pagination, tri et recherche du catalogue.
 - [ ] Vérifier la création, le détail, les statuts, le total et l’annulation des commandes.
 - [ ] Vérifier les indicateurs du tableau de bord avec les données réelles de la base.
 - [ ] Vérifier le profil, la validation de l’ancien mot de passe et la protection des données personnelles.
 
 ### Vérification finale — attribuée à mir515
 
-- [ ] Lancer les tests PHPUnit et PHPStan disponibles dans le squelette après intégration et corriger les erreurs.
+- [ ] Relancer les tests PHPUnit après intégration et analyser le résultat ; le bilan ne consigne pas encore cette vérification finale.
+- [ ] Lancer PHPStan et corriger ou documenter les erreurs.
 - [ ] Vérifier le parcours demandé : connexion, création d’un client, commande, filtre de liste, action interdite, suppression confirmée et tableau de bord.
 - [ ] Vérifier les cas d’erreur : champs invalides, identifiant inexistant, liste vide, recherche sans résultat et stock insuffisant.
 - [ ] Vérifier qu’aucun mot de passe n’est stocké en clair et qu’aucune donnée sensible n’est affichée à un rôle non autorisé.
@@ -187,3 +190,4 @@ Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. 
 - [ ] Journal des actions d’administration — mir515.
 - [ ] Historique détaillé des commandes — kefla-yup.
 - [ ] Corbeille et restauration — kefla-yup.
+- [ ] Clarifier avec l’enseignant si la suppression logique avec `deleted_at` est exigée pour les entités ; le projet utilise actuellement `actif` pour les produits et des règles de clés étrangères pour préserver les données liées.
