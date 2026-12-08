@@ -48,22 +48,15 @@ class AuthentificationMiddleware
         }
 
         $user = $this->db->fetchRow(
-            'SELECT u.id, u.prenom, u.nom, u.adresse_email, v.verifie_le, r.libelle AS role
+            'SELECT u.id, u.prenom, u.nom, u.adresse_email, r.libelle AS role
              FROM utilisateurs u
              INNER JOIN roles r ON r.id = u.role_id
-             LEFT JOIN verifications_email v ON v.utilisateur_id = u.id AND v.adresse_email = u.adresse_email
              WHERE u.id = ? AND u.actif = 1',
             [$userId]
         );
 
         if ($user === null) {
             $this->expireSession();
-            return false;
-        }
-
-        if (empty($user['verifie_le'])) {
-            $this->session->clear()->regenerate(true);
-            $this->app->redirect($this->config->baseUrl() . 'connexion?verification=requise');
             return false;
         }
 

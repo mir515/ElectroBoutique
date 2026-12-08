@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
-use App\Utils\EmailVerification;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -19,22 +18,22 @@ class ProfileController
     /** @var SimplePdo */ private $db;
     /** @var Session */ private $session;
     /** @var Config */ private $config;
-    /** @var EmailVerification */ private $emailVerification;
-
-    public function __construct(Engine $app, SimplePdo $db, Session $session, Config $config, EmailVerification $emailVerification)
+    public function __construct(Engine $app, SimplePdo $db, Session $session, Config $config)
     {
         $this->app = $app;
         $this->db = $db;
         $this->session = $session;
         $this->config = $config;
-        $this->emailVerification = $emailVerification;
     }
 
     public function show(): void
     {
         $account = $this->currentAccount();
         if (!$account) { $this->notFound(); return; }
-        $this->render($account, $this->accountValues($account), [], [], $this->takeFlash('profile_notice'), $this->takeFlash('password_notice'));
+        $profileNotice = $this->takeFlash('profile_notice');
+        $authNotice = $this->takeFlash('auth_notice');
+        if ($profileNotice === '') { $profileNotice = $authNotice; }
+        $this->render($account, $this->accountValues($account), [], [], $profileNotice, $this->takeFlash('password_notice'));
     }
 
     public function update(): void
@@ -50,20 +49,12 @@ class ProfileController
             $this->app->redirect($this->config->baseUrl() . 'profil');
             return;
         }
-        $emailChanged = strcasecmp((string) $account['adresse_email'], $values['adresse_email']) !== 0;
-        $verificationToken = $emailChanged ? bin2hex(random_bytes(32)) : '';
         try {
             $this->db->beginTransaction();
             $this->db->runQuery(
                 'UPDATE utilisateurs SET prenom=?,nom=?,adresse_email=? WHERE id=?',
                 [$values['prenom'], $values['nom'], $values['adresse_email'], (int) $account['id']]
             );
-            if ($emailChanged) {
-                $this->db->runQuery(
-                    'UPDATE verifications_email SET adresse_email=?, verifie_le=NULL, jeton_hash=?, expire_le=? WHERE utilisateur_id=?',
-                    [$values['adresse_email'], hash('sha256', $verificationToken), gmdate('Y-m-d H:i:s', time() + 86400), (int) $account['id']]
-                );
-            }
             $this->db->commit();
         } catch (PDOException $exception) {
             if ($this->db->inTransaction()) { $this->db->rollBack(); }
@@ -73,20 +64,6 @@ class ProfileController
             if ($this->db->inTransaction()) { $this->db->rollBack(); }
             if ($this->config->isDebug()) { error_log('[ElectroBoutique][Mise à jour du profil] ' . get_class($exception) . ': ' . $exception->getMessage()); }
             $this->render($account, $values, [], [], 'Impossible d’enregistrer les modifications pour le moment.', '');
-            return;
-        }
-        if ($emailChanged) {
-            $sent = $this->emailVerification->send($values['adresse_email'], $verificationToken);
-            $this->session->clear()->regenerate(true);
-            $this->session->set('auth_notice', $sent
-                ? 'Votre nouvelle adresse doit être confirmée avant de pouvoir accéder à nouveau à votre compte.'
-                : ($this->config->isDebug()
-                    ? 'Votre nouvelle adresse doit être confirmée. Utilisez le lien de test affiché ci-dessous.'
-                    : 'Votre nouvelle adresse doit être confirmée. L’envoi du lien a échoué ; contactez un administrateur.'));
-            if ($this->config->isDebug()) {
-                $this->session->set('auth_verification_url', $this->emailVerification->localUrl($verificationToken));
-            }
-            $this->app->redirect($this->config->baseUrl());
             return;
         }
         $user = $this->session->get('auth_user');
@@ -130,7 +107,7 @@ class ProfileController
         $user = $this->session->get('auth_user');
         $id = is_array($user) ? (int) ($user['id'] ?? 0) : 0;
         if ($id < 1) { return null; }
-        return $this->db->fetchRow('SELECT u.id,u.prenom,u.nom,u.adresse_email,u.mot_de_passe_hash,u.date_creation,v.verifie_le,r.libelle AS role FROM utilisateurs u JOIN roles r ON r.id=u.role_id LEFT JOIN verifications_email v ON v.utilisateur_id=u.id AND v.adresse_email=u.adresse_email WHERE u.id=? AND u.actif=1', [$id]);
+        return $this->db->fetchRow('SELECT u.id,u.prenom,u.nom,u.adresse_email,u.mot_de_passe_hash,u.date_creation,r.libelle AS role FROM utilisateurs u JOIN roles r ON r.id=u.role_id WHERE u.id=? AND u.actif=1', [$id]);
     }
 
     /** @return array<string,string> */

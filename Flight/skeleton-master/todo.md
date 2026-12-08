@@ -26,9 +26,9 @@
 
 - [x] Créer l’inscription avec prénom, nom, e-mail et mot de passe ; valider les champs côté serveur et afficher les erreurs à côté des champs concernés.
 - [x] Vérifier le format et l’unicité de l’adresse e-mail, hacher le mot de passe et ne jamais accepter un rôle fourni par le formulaire d’inscription.
-- [x] Créer des tables dédiées à la vérification d’adresse et aux futurs jetons de réinitialisation, avec empreinte, expiration et usage unique ; garder `utilisateurs` centré sur les données du compte.
+- [x] Prévoir une table dédiée aux futurs jetons de réinitialisation, avec empreinte, expiration et usage unique ; garder `utilisateurs` centré sur les données du compte.
 - [x] Attribuer le rôle initial `Utilisateur` depuis le serveur ; l’inscription ne doit pas permettre de créer un gestionnaire ou un administrateur.
-- [x] Vérifier l’adresse e-mail et empêcher l’accès aux fonctions privées avant sa validation.
+- [x] Connecter le nouvel utilisateur après l’inscription et l’orienter directement vers son profil.
 - [x] Créer la connexion avec vérification du mot de passe haché et message générique en cas d’échec.
 - [x] Après connexion, enregistrer dans la session `auth_user` avec au minimum `id`, `prenom` et le libellé `role`, pour alimenter la navigation ElectroBoutique.
 - [x] Limiter les tentatives répétées de connexion et gérer l’expiration de session.
@@ -121,7 +121,7 @@ Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. 
 - [ ] Préparer les maquettes des écrans d’authentification, d’accueil, de gestion des clients et des comptes, avec les principaux parcours et états d’écran.
 - [ ] Définir dans `public/css/app.css` les règles visuelles ElectroBoutique : couleurs, typographie, espacements, boutons, champs, tableaux, alertes et indicateurs de statut.
 - [ ] Finaliser le cadre commun des pages : navigation adaptée au rôle, page active, titre, fil d’Ariane lorsque nécessaire et pied de page cohérent.
-- [ ] Harmoniser les pages d’inscription, de connexion et de vérification d’adresse : champs lisibles, aide à la saisie, erreurs associées aux champs et retours après action.
+- [ ] Harmoniser les pages d’inscription et de connexion : champs lisibles, aide à la saisie, erreurs associées aux champs et retours après action.
 - [ ] Mettre en forme les listes, filtres, pagination, fiches et formulaires clients ; rendre les actions principales et les confirmations de suppression faciles à repérer.
 - [ ] Mettre en forme la liste et la fiche des comptes pour l’administrateur, en distinguant clairement rôle et état du compte.
 - [ ] Rendre les écrans attribués adaptés aux petits écrans, au clavier et aux lecteurs d’écran ; vérifier le contraste, le focus visible, les libellés et les tableaux défilants.
@@ -161,7 +161,6 @@ Ces tâches concernent la présentation et l’utilisation des écrans PHP/CSS. 
 ### mir515
 
 - [x] Vérifier par parcours HTTP l’inscription, la connexion et la déconnexion.
-- [x] Vérifier par parcours HTTP la confirmation d’adresse e-mail, son expiration, son usage unique et le blocage avant validation.
 - [ ] Vérifier la réinitialisation du mot de passe (fonctionnalité toujours différée).
 - [x] Vérifier les accès directs représentatifs : visiteur refusé, Utilisateur autorisé sur les clients mais interdit de suppression, Gestionnaire autorisé à gérer les clients mais interdit de gérer les comptes, Administrateur autorisé à gérer les comptes.
 - [x] Vérifier par parcours HTTP la liste, la validation des formulaires, la fiche, la modification, la suppression et le 404 client ; confirmer également le blocage des clients liés à une commande.

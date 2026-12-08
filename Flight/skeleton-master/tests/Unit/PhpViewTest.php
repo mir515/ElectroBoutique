@@ -119,4 +119,5 @@ class PhpViewTest extends TestCase
         $this->assertStringContainsString('type="password"', $html);
         $this->assertStringNotContainsString('value="Mot de passe', $html);
     }
+
 }
