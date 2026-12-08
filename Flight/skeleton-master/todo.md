@@ -26,9 +26,9 @@
 
 - [x] Créer l’inscription avec prénom, nom, e-mail et mot de passe ; valider les champs côté serveur et afficher les erreurs à côté des champs concernés.
 - [x] Vérifier le format et l’unicité de l’adresse e-mail, hacher le mot de passe et ne jamais accepter un rôle fourni par le formulaire d’inscription.
-- [ ] Ajouter les champs et jetons d’e-mail pour la vérification et la réinitialisation lorsque ces fonctions seront reprises.
+- [x] Créer des tables dédiées à la vérification d’adresse et aux futurs jetons de réinitialisation, avec empreinte, expiration et usage unique ; garder `utilisateurs` centré sur les données du compte.
 - [x] Attribuer le rôle initial `Utilisateur` depuis le serveur ; l’inscription ne doit pas permettre de créer un gestionnaire ou un administrateur.
-- [ ] Ajouter la vérification de l’adresse e-mail et empêcher l’accès aux fonctions privées avant sa validation.
+- [x] Vérifier l’adresse e-mail et empêcher l’accès aux fonctions privées avant sa validation.
 - [x] Créer la connexion avec vérification du mot de passe haché et message générique en cas d’échec.
 - [x] Après connexion, enregistrer dans la session `auth_user` avec au minimum `id`, `prenom` et le libellé `role`, pour alimenter la navigation ElectroBoutique.
 - [x] Limiter les tentatives répétées de connexion et gérer l’expiration de session.
@@ -130,9 +130,11 @@
 
 ### Mir
 
-- [ ] Vérifier inscription, vérification d’e-mail, connexion, déconnexion et réinitialisation du mot de passe.
-- [ ] Vérifier les rôles sur les pages et actions, y compris en saisissant directement les URL.
-- [ ] Vérifier les listes, formulaires, détails et suppressions de clients.
+- [x] Vérifier par parcours HTTP l’inscription, la connexion et la déconnexion.
+- [x] Vérifier par parcours HTTP la confirmation d’adresse e-mail, son expiration, son usage unique et le blocage avant validation.
+- [ ] Vérifier la réinitialisation du mot de passe (fonctionnalité toujours différée).
+- [x] Vérifier les accès directs représentatifs : visiteur refusé, Utilisateur autorisé sur les clients mais interdit de suppression, Gestionnaire autorisé à gérer les clients mais interdit de gérer les comptes, Administrateur autorisé à gérer les comptes.
+- [x] Vérifier par parcours HTTP la liste, la validation des formulaires, la fiche, la modification, la suppression et le 404 client ; confirmer également le blocage des clients liés à une commande.
 
 ### Itiela
 

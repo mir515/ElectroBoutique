@@ -19,7 +19,13 @@ return [
         // Trailing slash is normalized at runtime (Config::baseUrl()).
         // Use '/' for app root, or a subpath like '/myapp' / '/myapp/'.
         'base_url' => '/',
+        // Public origin used to build absolute links in verification emails.
+        'public_url' => '',
         'timezone' => 'UTC',
+    ],
+    'mail' => [
+        // Configure a real sender address in .env for production delivery.
+        'from' => '',
     ],
     'database' => [
         // sqlite (default — works after create-project with no MySQL)

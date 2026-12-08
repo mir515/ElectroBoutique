@@ -22,6 +22,7 @@ class StoreRoutesTest extends TestCase
             '/',
             '/connexion',
             '/inscription',
+            '/verifier-email',
             '/clients',
             '/clients/12',
             '/categories',
@@ -78,6 +79,7 @@ class StoreRoutesTest extends TestCase
         $expected = [
             '/connexion' => [Authentification::class, 'connexion'],
             '/inscription' => [Authentification::class, 'inscription'],
+            '/verifier-email' => [Authentification::class, 'verifierEmail'],
             '/deconnexion' => [Authentification::class, 'deconnexion'],
         ];
 

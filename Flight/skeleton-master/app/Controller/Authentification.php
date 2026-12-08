@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use App\Utils\EmailVerification;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -21,13 +22,16 @@ class Authentification
     private $db;
     /** @var Session */
     private $session;
+    /** @var EmailVerification */
+    private $emailVerification;
 
-    public function __construct(Engine $app, Config $config, SimplePdo $db, Session $session)
+    public function __construct(Engine $app, Config $config, SimplePdo $db, Session $session, EmailVerification $emailVerification)
     {
         $this->app = $app;
         $this->config = $config;
         $this->db = $db;
         $this->session = $session;
+        $this->emailVerification = $emailVerification;
     }
 
     public function inscription(): void
@@ -47,19 +51,38 @@ class Authentification
             }
             if ($errors) { $this->form('inscription', $data, $errors); return; }
 
+            $verificationToken = bin2hex(random_bytes(32));
             try {
                 $role = $this->db->fetchRow("SELECT id FROM roles WHERE libelle = 'Utilisateur' COLLATE NOCASE");
                 if (!$role) { throw new \RuntimeException('Rôle Utilisateur absent de la base.'); }
+                $this->db->beginTransaction();
                 $this->db->runQuery(
                     'INSERT INTO utilisateurs (role_id, prenom, nom, adresse_email, mot_de_passe_hash) VALUES (?, ?, ?, ?, ?)',
                     [(int) $role['id'], $data['prenom'], $data['nom'], $data['adresse_email'], password_hash($data['mot_de_passe'], PASSWORD_DEFAULT)]
                 );
+                $this->db->runQuery(
+                    'INSERT INTO verifications_email (utilisateur_id, adresse_email, jeton_hash, expire_le) VALUES (?, ?, ?, ?)',
+                    [(int) $this->db->lastInsertId(), $data['adresse_email'], hash('sha256', $verificationToken), gmdate('Y-m-d H:i:s', time() + 86400)]
+                );
+                $this->db->commit();
             } catch (Throwable $exception) {
+                if ($this->db->inTransaction()) { $this->db->rollBack(); }
                 $this->logTechnicalError('Inscription', $exception);
                 $this->form('inscription', $data, [], 'Impossible de créer le compte pour le moment. Réessayez dans quelques instants.');
                 return;
             }
-            $this->session->set('auth_notice', 'Votre compte a été créé. Vous pouvez maintenant utiliser ElectroBoutique.');
+            $sent = $this->emailVerification->send($data['adresse_email'], $verificationToken);
+            if (!$sent && $this->config->isDebug() === false) {
+                $this->logTechnicalError('Envoi du lien de vérification', new \RuntimeException('Configuration publique ou serveur de courrier indisponible.'));
+            }
+            $this->session->set('auth_notice', $sent
+                ? 'Votre compte est créé. Consultez votre boîte e-mail pour confirmer votre adresse.'
+                : ($this->config->isDebug()
+                    ? 'Votre compte est créé. Utilisez le lien de confirmation de test affiché ci-dessous.'
+                    : 'Votre compte est créé, mais le lien de confirmation n’a pas pu être envoyé. Contactez un administrateur.'));
+            if ($this->config->isDebug()) {
+                $this->session->set('auth_verification_url', $this->emailVerification->localUrl($verificationToken));
+            }
             $this->app->redirect($this->config->baseUrl());
             return;
         }
@@ -79,13 +102,17 @@ class Authentification
             $attempt = $this->db->fetchRow('SELECT nombre, fenetre_debut, bloque_jusqua FROM tentatives_connexion WHERE cle = ?', [$key]);
             if ($attempt && (int) ($attempt['bloque_jusqua'] ?? 0) > $now) { $this->form('connexion', ['adresse_email' => $email], [], 'Connexion temporairement indisponible. Réessayez plus tard.'); return; }
 
-            $user = $this->db->fetchRow('SELECT u.id, u.prenom, u.nom, u.adresse_email, u.mot_de_passe_hash, u.actif, r.libelle AS role FROM utilisateurs u JOIN roles r ON r.id = u.role_id WHERE u.adresse_email = ?', [$email]);
+            $user = $this->db->fetchRow('SELECT u.id, u.prenom, u.nom, u.adresse_email, u.mot_de_passe_hash, u.actif, v.verifie_le, r.libelle AS role FROM utilisateurs u JOIN roles r ON r.id = u.role_id LEFT JOIN verifications_email v ON v.utilisateur_id=u.id AND v.adresse_email=u.adresse_email WHERE u.adresse_email = ?', [$email]);
             if (!$user || !password_verify($data['mot_de_passe'], (string) $user['mot_de_passe_hash']) || (int) $user['actif'] !== 1) {
                 $window = !$attempt || $now - (int) $attempt['fenetre_debut'] > 900 ? $now : (int) $attempt['fenetre_debut'];
                 $count = !$attempt || $window === $now ? 1 : (int) $attempt['nombre'] + 1;
                 $blocked = $count >= 5 ? $now + 900 : null;
                 $this->db->runQuery('INSERT INTO tentatives_connexion (cle,nombre,fenetre_debut,bloque_jusqua) VALUES (?,?,?,?) ON CONFLICT(cle) DO UPDATE SET nombre=excluded.nombre,fenetre_debut=excluded.fenetre_debut,bloque_jusqua=excluded.bloque_jusqua', [$key, $count, $window, $blocked]);
                 $this->form('connexion', ['adresse_email' => $email], [], 'Adresse e-mail ou mot de passe incorrect.');
+                return;
+            }
+            if (empty($user['verifie_le'])) {
+                $this->form('connexion', ['adresse_email' => $email], [], 'Confirmez votre adresse e-mail avant de vous connecter.');
                 return;
             }
             $this->db->runQuery('DELETE FROM tentatives_connexion WHERE cle = ?', [$key]);
@@ -104,7 +131,88 @@ class Authentification
                 return;
             }
         }
-        $this->form('connexion');
+        $query = $this->app->request()->query->getData();
+        $notice = ($query['verification'] ?? '') === 'requise'
+            ? 'Confirmez votre adresse e-mail avant de vous connecter.'
+            : '';
+        $this->form('connexion', [], [], $notice);
+    }
+
+    public function verifierEmail(): void
+    {
+        $isPost = $this->app->request()->method === 'POST';
+        if ($isPost && !$this->csrfValid()) {
+            $this->app->response()->status(400);
+            $this->render('auth/email-verification.php', 'Vérification de l’adresse e-mail', 'verification', [
+                'verified' => false,
+                'pending' => false,
+                'message' => 'La session de confirmation a expiré. Ouvrez de nouveau le lien reçu.',
+            ]);
+            return;
+        }
+        $requestData = $isPost ? $this->app->request()->data->getData() : $this->app->request()->query->getData();
+        $token = $requestData['jeton'] ?? '';
+        if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
+            $this->app->response()->status(400);
+            $this->render('auth/email-verification.php', 'Vérification de l’adresse e-mail', 'verification', [
+                'verified' => false,
+                'pending' => false,
+                'message' => 'Ce lien de confirmation est invalide ou a expiré. Contactez un administrateur.',
+            ]);
+            return;
+        }
+
+        if (!$isPost) {
+            $account = $this->db->fetchRow(
+                "SELECT u.id FROM verifications_email v
+                 INNER JOIN utilisateurs u ON u.id = v.utilisateur_id AND u.adresse_email = v.adresse_email
+                 WHERE v.jeton_hash = ? AND v.verifie_le IS NULL AND v.expire_le > datetime('now')",
+                [hash('sha256', $token)]
+            );
+            if (!$account) {
+                $this->app->response()->status(400);
+            }
+            $this->render('auth/email-verification.php', 'Vérification de l’adresse e-mail', 'verification', [
+                'verified' => false,
+                'pending' => $account !== null,
+                'token' => $account ? $token : '',
+                'message' => $account
+                    ? 'Confirmez que vous souhaitez activer ce compte ElectroBoutique.'
+                    : 'Ce lien de confirmation est invalide ou a expiré. Contactez un administrateur.',
+            ]);
+            return;
+        }
+
+        $verified = false;
+        try {
+            $this->db->beginTransaction();
+            $account = $this->db->fetchRow(
+                "SELECT u.id, v.id AS verification_id FROM verifications_email v
+                 INNER JOIN utilisateurs u ON u.id = v.utilisateur_id AND u.adresse_email = v.adresse_email
+                 WHERE v.jeton_hash = ? AND v.verifie_le IS NULL AND v.expire_le > datetime('now')",
+                [hash('sha256', $token)]
+            );
+            if ($account) {
+                $updated = $this->db->runQuery('UPDATE verifications_email SET verifie_le = datetime(\'now\'), jeton_hash = NULL, expire_le = NULL WHERE id = ? AND verifie_le IS NULL', [(int) $account['verification_id']]);
+                if ($updated->rowCount() === 1) {
+                    $verified = true;
+                }
+            }
+            $this->db->commit();
+        } catch (Throwable $exception) {
+            if ($this->db->inTransaction()) { $this->db->rollBack(); }
+            $this->logTechnicalError('Confirmation d’adresse e-mail', $exception);
+        }
+        if (!$verified) {
+            $this->app->response()->status(400);
+        }
+        $this->render('auth/email-verification.php', 'Vérification de l’adresse e-mail', 'verification', [
+            'verified' => $verified,
+            'pending' => false,
+            'message' => $verified
+                ? 'Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter.'
+                : 'Ce lien de confirmation est invalide, déjà utilisé ou a expiré. Contactez un administrateur.',
+        ]);
     }
 
     public function deconnexion(): void

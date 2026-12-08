@@ -20,6 +20,8 @@ $router->group('', function (Router $router): void {
     $router->post('/connexion', [Authentification::class, 'connexion']);
     $router->get('/inscription', [Authentification::class, 'inscription']);
     $router->post('/inscription', [Authentification::class, 'inscription']);
+    $router->get('/verifier-email', [Authentification::class, 'verifierEmail']);
+    $router->post('/verifier-email', [Authentification::class, 'verifierEmail']);
     $router->post('/deconnexion', [Authentification::class, 'deconnexion']);
 
     $router->group('', function (Router $router): void {

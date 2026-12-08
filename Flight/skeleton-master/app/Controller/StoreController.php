@@ -43,7 +43,9 @@ class StoreController
         $user = $this->currentUser();
         $navigation = $this->navigation('accueil', $user);
         $notice = $this->session->get('auth_notice') ?? '';
+        $verificationUrl = $this->session->get('auth_verification_url') ?? '';
         $this->session->delete('auth_notice');
+        $this->session->delete('auth_verification_url');
 
         $this->app->render('store/home.php', [
             'navigation' => $navigation,
@@ -53,6 +55,8 @@ class StoreController
             'csp_nonce' => (string) $this->app->get('csp_nonce'),
             'quick_links' => $this->quickLinks($user),
             'notice' => $notice,
+            'verification_url' => $verificationUrl,
+            'debug' => $this->config->isDebug(),
         ]);
     }
 

@@ -6,6 +6,8 @@ $navigation = $navigation ?? [];
 $base_url = $base_url ?? '/';
 $csrf_token = $csrf_token ?? '';
 $notice = $notice ?? '';
+$verification_url = $verification_url ?? '';
+$debug = $debug ?? false;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -32,7 +34,8 @@ $notice = $notice ?? '';
     </header>
     <main>
         <section class="hero-panel">
-            <?php if ($notice !== ""): ?><p class="form-notice" role="status"><strong>Succès :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p><?php endif; ?>
+            <?php if ($notice !== ""): ?><p class="form-notice" role="status"><strong>Information :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p><?php endif; ?>
+            <?php if ($verification_url !== '' && $debug): ?><p class="form-notice" role="status">Mode développement : <a href="<?= htmlspecialchars($verification_url, ENT_QUOTES) ?>">confirmer l’adresse e-mail de test</a>.</p><?php endif; ?>
             <p class="eyebrow">Gestion de boutique</p>
             <?php if (is_array($user)): ?>
                 <h1>Bienvenue<?= isset($user['prenom']) ? ', ' . htmlspecialchars($user['prenom'], ENT_QUOTES) : '' ?></h1>
