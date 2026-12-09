@@ -5,6 +5,7 @@ $csrf_token = $csrf_token ?? '';
 $values = $values ?? [];
 $errors = $errors ?? [];
 $notice = $notice ?? '';
+$return_to = $return_to ?? '';
 $csp_nonce = $csp_nonce ?? '';
 ?>
 <!DOCTYPE html>
@@ -29,6 +30,7 @@ $csp_nonce = $csp_nonce ?? '';
 
         <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>inscription" method="post" class="auth-form">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
+            <input type="hidden" name="return_to" value="<?= htmlspecialchars($return_to, ENT_QUOTES) ?>">
 
             <div class="form-field">
                 <label for="prenom">Prénom</label>
@@ -64,7 +66,7 @@ $csp_nonce = $csp_nonce ?? '';
             <button class="auth-submit" type="submit">Créer mon compte</button>
         </form>
 
-        <p class="auth-links">Vous avez déjà un compte ? <a href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion">Se connecter</a></p>
+        <p class="auth-links">Vous avez déjà un compte ? <a href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion<?= $return_to !== '' ? '?' . htmlspecialchars(http_build_query(['retour' => $return_to]), ENT_QUOTES) : '' ?>">Se connecter</a></p>
         </section>
     </main>
     <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>

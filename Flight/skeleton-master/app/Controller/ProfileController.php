@@ -161,10 +161,13 @@ class ProfileController
     {
         $user=$this->session->get('auth_user'); $user=is_array($user)?$user:null;
         $role=strtolower((string)($user['role']??''));
-        $links=[['Accueil',''],['Clients','clients'],['Produits','produits'],['Commandes','commandes']];
-        if (in_array($role,['gestionnaire','administrateur'],true)) { $links[]=['Dashboard','dashboard']; $links[]=['Catégories','categories']; }
-        if ($role==='administrateur') { $links[]=['Utilisateurs','utilisateurs']; }
-        $links[]=['Mon profil','profil'];
+        if ($role === 'utilisateur') {
+            $links=[['Accueil',''],['Catalogue','#catalogue'],['Mon profil','profil']];
+        } else {
+            $links=[['Accueil',''],['Clients','clients'],['Produits','produits'],['Commandes','commandes'],['Dashboard','dashboard'],['Catégories','categories']];
+            if ($role==='administrateur') { $links[]=['Utilisateurs','utilisateurs']; }
+            $links[]=['Mon profil','profil'];
+        }
         $navigation=[]; foreach($links as $link){$navigation[]=['label'=>$link[0],'url'=>$this->config->baseUrl().$link[1],'active'=>$link[1]==='profil'];}
         $this->app->render($account?'profile/show.php':'errors/404.php',[
             'page_title'=>$account?'Mon profil':'Compte introuvable','account'=>$account,'values'=>$values,

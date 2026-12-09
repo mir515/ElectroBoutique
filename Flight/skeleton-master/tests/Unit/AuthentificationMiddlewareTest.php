@@ -30,7 +30,7 @@ class AuthentificationMiddlewareTest extends TestCase
         $db = $this->database();
         $session = new Session(['test_mode' => true]);
         $app = $this->appMock();
-        $app->expects($this->once())->method('redirect')->with('/connexion?expiree=1&retour=%2Fclients');
+        $app->expects($this->once())->method('redirect')->with('/connexion?retour=%2Fclients');
 
         $middleware = new AuthentificationMiddleware($app, $db, $session, new Config(['app' => ['base_url' => '/']]));
 

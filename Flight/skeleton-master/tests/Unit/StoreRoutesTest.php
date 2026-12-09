@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Controller\Authentification;
+use App\Middleware\AuthentificationMiddleware;
+use App\Middleware\GestionnaireMiddleware;
 use App\Utils\Config;
 use flight\net\Router;
 use PHPUnit\Framework\TestCase;
@@ -91,5 +93,26 @@ class StoreRoutesTest extends TestCase
             }
             $this->assertSame($callback, $matchedCallback);
         }
+    }
+
+    public function testProductDetailsRequireLoginButBackOfficeListsRequireManagerRole(): void
+    {
+        $router = new Router();
+        $config = new Config(['database' => ['driver' => 'sqlite']]);
+        require dirname(__DIR__, 2) . '/app/config/routes.php';
+
+        $productDetail = null;
+        $productList = null;
+        foreach ($router->getRoutes() as $route) {
+            if ($route->pattern === '/produits/@id:[0-9]+' && in_array('GET', $route->methods, true)) { $productDetail = $route; }
+            if ($route->pattern === '/produits' && in_array('GET', $route->methods, true)) { $productList = $route; }
+        }
+
+        $this->assertNotNull($productDetail);
+        $this->assertContains(AuthentificationMiddleware::class, $productDetail->middleware);
+        $this->assertNotContains(GestionnaireMiddleware::class, $productDetail->middleware);
+        $this->assertNotNull($productList);
+        $this->assertContains(AuthentificationMiddleware::class, $productList->middleware);
+        $this->assertContains(GestionnaireMiddleware::class, $productList->middleware);
     }
 }

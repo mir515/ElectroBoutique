@@ -42,7 +42,16 @@ class AuthentificationMiddleware
         $userId = is_array($sessionUser) ? (int) ($sessionUser['id'] ?? 0) : 0;
         $now = time();
 
-        if ($userId < 1 || !is_numeric($lastActivity) || ($now - (int) $lastActivity) > self::IDLE_TIMEOUT_SECONDS) {
+        if ($userId < 1) {
+            $this->session->clear()->regenerate(true);
+            $returnTo = (string) $this->app->request()->url;
+            $this->app->redirect(
+                $this->config->baseUrl() . 'connexion?retour=' . rawurlencode($returnTo)
+            );
+            return false;
+        }
+
+        if (!is_numeric($lastActivity) || ($now - (int) $lastActivity) > self::IDLE_TIMEOUT_SECONDS) {
             $this->expireSession();
             return false;
         }
