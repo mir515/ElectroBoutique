@@ -143,7 +143,7 @@ class PhpViewTest extends TestCase
         $this->assertStringContainsString('Nos produits', $html);
         $this->assertStringContainsString('Connexion', $html);
         $this->assertStringContainsString('Inscription', $html);
-        $this->assertStringContainsString('Se connecter pour voir le produit', $html);
+        $this->assertStringContainsString('class="product-card-link" href="/produits/4"', $html);
         $this->assertStringContainsString('Ampoule &lt;LED&gt;', $html);
         $this->assertStringNotContainsString('Ampoule <LED>', $html);
     }
