@@ -25,22 +25,10 @@ $password_form_token = $password_form_token ?? '';
     <title>Mon profil — ElectroBoutique</title>
 </head>
 <body>
-    <header class="site-header">
-        <a class="brand" href="<?= $h($base_url) ?>">ElectroBoutique</a>
-        <nav class="site-nav" aria-label="Navigation principale">
-            <?php foreach ($navigation as $item): ?>
-                <a href="<?= $h($item['url']) ?>"<?= $item['active'] ? ' aria-current="page"' : '' ?>><?= $h($item['label']) ?></a>
-            <?php endforeach; ?>
-            <?php if (is_array($user)): ?>
-                <form class="logout-form" action="<?= $h($base_url) ?>deconnexion" method="post">
-                    <input type="hidden" name="csrf_token" value="<?= $h($csrf_token) ?>">
-                    <button class="logout-button" type="submit">Déconnexion</button>
-                </form>
-            <?php endif; ?>
-        </nav>
-    </header>
+    <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
 
-    <main>
+    <main id="contenu">
+        <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="<?= $h($base_url) ?>">Accueil</a><span class="breadcrumbs-separator" aria-hidden="true">/</span><span aria-current="page">Mon profil</span></nav>
         <section class="panel profile-settings">
             <p class="eyebrow">Compte</p>
             <h1>Mon profil</h1>
@@ -50,7 +38,7 @@ $password_form_token = $password_form_token ?? '';
                 <p class="form-notice" role="status"><?= $h($profile_notice) ?></p>
             <?php endif; ?>
 
-                <section class="profile-section" aria-labelledby="personal-title">
+                <section class="profile-section profile-section-card" aria-labelledby="personal-title">
                     <h2 id="personal-title">Informations personnelles</h2>
                     <?php if ($profile_errors): ?><p class="field-error" role="alert">Corrigez les champs signalés.</p><?php endif; ?>
                     <form class="record-form" method="post" action="<?= $h($base_url) ?>profil" data-profile-form>
@@ -81,7 +69,7 @@ $password_form_token = $password_form_token ?? '';
                     </form>
                 </section>
 
-                <section class="profile-section" id="mot-de-passe" aria-labelledby="password-title">
+                <section class="profile-section profile-section-card danger-zone-card" id="mot-de-passe" aria-labelledby="password-title">
                     <h2 id="password-title">Changer le mot de passe</h2>
                     <p class="muted">Le nouveau mot de passe doit contenir au moins 12 caractères.</p>
                     <?php if ($password_notice !== ''): ?><p class="form-notice" role="status"><?= $h($password_notice) ?></p><?php endif; ?>
@@ -109,6 +97,7 @@ $password_form_token = $password_form_token ?? '';
                 </section>
         </section>
     </main>
+    <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
     <script nonce="<?= $h($csp_nonce) ?>">
             document.querySelectorAll('[data-profile-form]').forEach(function (form) {
                 form.addEventListener('submit', function () {
