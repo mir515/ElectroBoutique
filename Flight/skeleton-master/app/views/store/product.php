@@ -56,6 +56,7 @@ $available = (int) ($product['quantite_en_stock'] ?? 0) > 0;
                         <form method="post" action="<?= $h($base_url) ?>produits/<?= (int) ($product['id'] ?? 0) ?>/supprimer" data-single-submit data-confirm="Supprimer ce produit du catalogue ? Les informations enregistrées dans les commandes seront conservées.">
                             <input type="hidden" name="csrf_token" value="<?= $h($csrf_token) ?>">
                             <button class="button button-danger" type="submit">Supprimer le produit</button>
+                            <span class="visually-hidden" data-submit-status aria-live="polite"></span>
                         </form>
                     <?php endif; ?>
                 </div>
@@ -67,7 +68,13 @@ $available = (int) ($product['quantite_en_stock'] ?? 0) > 0;
         <script nonce="<?= $h($csp_nonce ?? '') ?>">
             document.querySelectorAll('[data-confirm]').forEach(function (form) {
                 form.addEventListener('submit', function (event) {
-                    if (!window.confirm(form.getAttribute('data-confirm'))) event.preventDefault();
+                    if (!window.confirm(form.getAttribute('data-confirm'))) { event.preventDefault(); return; }
+                    var button = form.querySelector('button[type="submit"]');
+                    var status = form.querySelector('[data-submit-status]');
+                    if (button.disabled) { event.preventDefault(); return; }
+                    button.disabled = true;
+                    button.textContent = 'Suppression…';
+                    if (status) status.textContent = 'Suppression du produit en cours…';
                 });
             });
         </script>

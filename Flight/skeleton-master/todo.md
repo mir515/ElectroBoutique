@@ -118,7 +118,7 @@
 ## 8. Interface utilisateur (frontend)
 
 
-### Mir — navigation, authentification, clients et comptes
+### mir515 — navigation, authentification, clients et comptes
 
 - [x] Préparer les maquettes des écrans d’authentification, d’accueil, de gestion des clients et des comptes, avec les principaux parcours et états d’écran.
 - [x] Définir dans `public/css/app.css` les règles visuelles ElectroBoutique : couleurs, typographie, espacements, boutons, champs, tableaux, alertes et indicateurs de statut.
@@ -128,15 +128,15 @@
 - [x] Mettre en forme la liste et la fiche des comptes pour l’administrateur, en distinguant clairement rôle et état du compte.
 - [x] Rendre les écrans attribués adaptés aux petits écrans, au clavier et aux lecteurs d’écran ; vérifier le contraste, le focus visible, les libellés et les tableaux défilants.
 
-### Itiela — catalogue, commandes, dashboard et profil
+### kefla-yup — catalogue, commandes, dashboard et profil
 
-- [ ] Préparer les maquettes des écrans catégories, produits, commandes, dashboard et profil, avec les principaux parcours et états d’écran.
-- [ ] Harmoniser les pages catégories et produits : liste, recherche, filtres, pagination, détail, formulaires et confirmation de suppression.
-- [ ] Harmoniser les pages de commandes : liste filtrable, création, détail, changement de statut et confirmation d’annulation ; rendre les lignes et le total faciles à lire.
-- [ ] Présenter le dashboard avec une hiérarchie claire entre période, indicateurs, graphique, alertes de stock et raccourcis d’action.
-- [ ] Mettre en forme le profil et le changement de mot de passe, avec une séparation claire des informations personnelles et des actions sensibles.
-- [ ] Prévoir sur chaque écran attribué des états distincts de chargement, succès, erreur, liste vide et recherche sans résultat ; fournir un texte explicatif et une action utile lorsque possible.
-- [ ] Rendre les écrans attribués adaptés aux petits écrans, au clavier et aux lecteurs d’écran ; vérifier le contraste, le focus visible, les libellés et les tableaux défilants.
+- [x] Préparer les maquettes des écrans catégories, produits, commandes, dashboard et profil, avec les principaux parcours et états d’écran (`maquette/kefla-yup-ecrans.html`).
+- [x] Harmoniser les pages catégories et produits : liste, recherche, filtres, pagination, détail, formulaires et confirmation de suppression.
+- [x] Harmoniser les pages de commandes : liste filtrable, création, détail, changement de statut et confirmation d’annulation ; rendre les lignes et le total faciles à lire.
+- [x] Présenter le dashboard avec une hiérarchie claire entre période, indicateurs, graphique, alertes de stock et raccourcis d’action.
+- [x] Mettre en forme le profil et le changement de mot de passe, avec une séparation claire des informations personnelles et des actions sensibles.
+- [x] Prévoir sur chaque écran attribué des états distincts de chargement, succès, erreur, liste vide et recherche sans résultat ; fournir un texte explicatif et une action utile lorsque possible.
+- [x] Rendre les écrans attribués adaptés aux petits écrans, au clavier et aux lecteurs d’écran ; ajouter les libellés, le focus visible et les régions de tableaux défilantes. Contraste mesuré : texte principal 14,35:1, texte secondaire 6,06:1, liens 6,72:1 et focus 4,77:1 sur fond blanc.
 
 ### Validation frontend — attribuée à Mir
 
