@@ -44,6 +44,15 @@ class StoreController
         $navigation = $this->navigation('accueil', $user);
         $notice = $this->session->get('auth_notice') ?? '';
         $this->session->delete('auth_notice');
+        $products = $this->db->fetchAll(
+            'SELECT p.id, p.nom, p.description, p.marque, p.prix, p.quantite_en_stock,
+                    c.nom AS categorie_nom
+             FROM produits p
+             LEFT JOIN categories c ON c.id = p.categorie_id
+             WHERE p.actif = 1
+             ORDER BY p.date_creation DESC, p.id DESC
+             LIMIT 8'
+        );
 
         $this->app->render('store/home.php', [
             'navigation' => $navigation,
@@ -51,7 +60,10 @@ class StoreController
             'csrf_token' => $this->csrfToken(),
             'base_url' => $this->config->baseUrl(),
             'csp_nonce' => (string) $this->app->get('csp_nonce'),
-            'quick_links' => $this->quickLinks($user),
+            'quick_links' => $user !== null && strtolower((string) ($user['role'] ?? '')) === 'utilisateur'
+                ? []
+                : $this->quickLinks($user),
+            'products' => $products,
             'notice' => $notice,
         ]);
     }
@@ -171,27 +183,26 @@ class StoreController
         ];
 
         if ($user === null) {
+            $links[] = ['label' => 'Produits', 'url' => '#catalogue', 'key' => 'catalogue'];
             $links[] = ['label' => 'Connexion', 'url' => 'connexion', 'key' => 'connexion'];
             $links[] = ['label' => 'Inscription', 'url' => 'inscription', 'key' => 'inscription'];
         } else {
             $role = strtolower((string) ($user['role'] ?? ''));
 
-            if (in_array($role, ['utilisateur', 'gestionnaire', 'administrateur'], true)) {
+            if ($role === 'utilisateur') {
+                $links[] = ['label' => 'Catalogue', 'url' => '#catalogue', 'key' => 'catalogue'];
+                $links[] = ['label' => 'Mon profil', 'url' => 'profil', 'key' => 'profil'];
+            } elseif (in_array($role, ['gestionnaire', 'administrateur'], true)) {
                 $links[] = ['label' => 'Clients', 'url' => 'clients', 'key' => 'clients'];
                 $links[] = ['label' => 'Produits', 'url' => 'produits', 'key' => 'produits'];
                 $links[] = ['label' => 'Commandes', 'url' => 'commandes', 'key' => 'commandes'];
-            }
-
-            if (in_array($role, ['gestionnaire', 'administrateur'], true)) {
                 $links[] = ['label' => 'Dashboard', 'url' => 'dashboard', 'key' => 'dashboard'];
                 $links[] = ['label' => 'Catégories', 'url' => 'categories', 'key' => 'categories'];
+                if ($role === 'administrateur') {
+                    $links[] = ['label' => 'Utilisateurs', 'url' => 'utilisateurs', 'key' => 'utilisateurs'];
+                }
+                $links[] = ['label' => 'Mon profil', 'url' => 'profil', 'key' => 'profil'];
             }
-
-            if ($role === 'administrateur') {
-                $links[] = ['label' => 'Utilisateurs', 'url' => 'utilisateurs', 'key' => 'utilisateurs'];
-            }
-
-            $links[] = ['label' => 'Mon profil', 'url' => 'profil', 'key' => 'profil'];
         }
 
         $navigation = [];

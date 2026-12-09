@@ -120,4 +120,57 @@ class PhpViewTest extends TestCase
         $this->assertStringNotContainsString('value="Mot de passe', $html);
     }
 
+    public function testPublicStorefrontRendersProductsAndAuthenticationNavigation(): void
+    {
+        $app = $this->createViewEngine();
+
+        ob_start();
+        $app->render('store/home.php', [
+            'base_url' => '/', 'csrf_token' => 'csrf-token', 'user' => null,
+            'navigation' => [
+                ['label' => 'Connexion', 'url' => '/connexion', 'active' => false],
+                ['label' => 'Inscription', 'url' => '/inscription', 'active' => false],
+            ],
+            'products' => [[
+                'id' => 4, 'nom' => 'Ampoule <LED>', 'description' => 'Éclairage doux',
+                'marque' => 'Lumina', 'prix' => 8500, 'quantite_en_stock' => 3,
+                'categorie_nom' => 'Éclairage',
+            ]],
+        ]);
+        $html = ob_get_clean();
+
+        $this->assertIsString($html);
+        $this->assertStringContainsString('Nos produits', $html);
+        $this->assertStringContainsString('Connexion', $html);
+        $this->assertStringContainsString('Inscription', $html);
+        $this->assertStringContainsString('Se connecter pour voir le produit', $html);
+        $this->assertStringContainsString('Ampoule &lt;LED&gt;', $html);
+        $this->assertStringNotContainsString('Ampoule <LED>', $html);
+    }
+
+    public function testCustomerProductPageDoesNotShowBackOfficeControls(): void
+    {
+        $app = $this->createViewEngine();
+
+        ob_start();
+        $app->render('store/product.php', [
+            'base_url' => '/', 'csrf_token' => 'csrf-token', 'return_url' => '/produits',
+            'user' => ['id' => 4, 'prenom' => 'Aina', 'role' => 'Utilisateur'],
+            'navigation' => [['label' => 'Catalogue', 'url' => '/#catalogue', 'active' => false]],
+            'product' => [
+                'id' => 4, 'nom' => 'Ampoule LED', 'description' => 'Éclairage doux',
+                'marque' => 'Lumina', 'prix' => 8500, 'quantite_en_stock' => 3,
+                'categorie_nom' => 'Éclairage', 'reference' => 'LED-09W', 'seuil_alerte_stock' => 5,
+            ],
+        ]);
+        $html = ob_get_clean();
+
+        $this->assertIsString($html);
+        $this->assertStringContainsString('Disponibilité', $html);
+        $this->assertStringContainsString('Retour au catalogue', $html);
+        $this->assertStringNotContainsString('Référence', $html);
+        $this->assertStringNotContainsString('Modifier le produit', $html);
+        $this->assertStringNotContainsString('Supprimer le produit', $html);
+    }
+
 }

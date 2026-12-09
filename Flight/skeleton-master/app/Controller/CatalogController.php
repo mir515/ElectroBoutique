@@ -258,9 +258,12 @@ class CatalogController
     {
         $user = $this->session->get('auth_user'); $user = is_array($user) ? $user : null;
         $role = strtolower((string) ($user['role'] ?? ''));
-        $links = [['Accueil', ''], ['Produits', 'produits'], ['Commandes', 'commandes']];
-        if (in_array($role, ['gestionnaire', 'administrateur'], true)) { $links[] = ['Dashboard', 'dashboard']; $links[] = ['Catégories', 'categories']; }
-        if ($role === 'administrateur') { $links[] = ['Utilisateurs', 'utilisateurs']; }
+        if ($role === 'utilisateur') {
+            $links = [['Accueil', ''], ['Catalogue', '#catalogue'], ['Mon profil', 'profil']];
+        } else {
+            $links = [['Accueil', ''], ['Clients', 'clients'], ['Produits', 'produits'], ['Commandes', 'commandes'], ['Dashboard', 'dashboard'], ['Catégories', 'categories'], ['Mon profil', 'profil']];
+            if ($role === 'administrateur') { $links[] = ['Utilisateurs', 'utilisateurs']; }
+        }
         $nav = []; foreach ($links as $link) { $nav[] = ['label' => $link[0], 'url' => $this->config->baseUrl() . $link[1], 'active' => ($link[1] === 'produits' && strpos($view, 'product') !== false) || ($link[1] === 'categories' && strpos($view, 'categor') !== false)]; }
         $this->app->render($view, array_merge($extra, ['page_title' => $title, 'navigation' => $nav, 'user' => $user, 'csrf_token' => $this->csrfToken(), 'base_url' => $this->config->baseUrl(), 'csp_nonce' => (string) $this->app->get('csp_nonce')]));
     }

@@ -23,6 +23,13 @@ $router->group('', function (Router $router): void {
     $router->post('/deconnexion', [Authentification::class, 'deconnexion']);
 
     $router->group('', function (Router $router): void {
+        $router->get('/produits/@id:[0-9]+', [CatalogController::class, 'product']);
+        $router->get('/profil', [ProfileController::class, 'show']);
+        $router->post('/profil', [ProfileController::class, 'update']);
+        $router->post('/profil/mot-de-passe', [ProfileController::class, 'changePassword']);
+    }, [AuthentificationMiddleware::class]);
+
+    $router->group('', function (Router $router): void {
         $router->get('/clients', [ClientController::class, 'index']);
         $router->get('/clients/nouveau', [ClientController::class, 'nouveau']);
         $router->post('/clients/nouveau', [ClientController::class, 'creer']);
@@ -30,15 +37,11 @@ $router->group('', function (Router $router): void {
         $router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'modifier']);
         $router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'mettreAJour']);
         $router->get('/produits', [CatalogController::class, 'products']);
-        $router->get('/produits/@id:[0-9]+', [CatalogController::class, 'product']);
         $router->get('/commandes', [OrderController::class, 'index']);
         $router->get('/commandes/nouvelle', [OrderController::class, 'newOrder']);
         $router->post('/commandes/nouvelle', [OrderController::class, 'createOrder']);
         $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show']);
-        $router->get('/profil', [ProfileController::class, 'show']);
-        $router->post('/profil', [ProfileController::class, 'update']);
-        $router->post('/profil/mot-de-passe', [ProfileController::class, 'changePassword']);
-    }, [AuthentificationMiddleware::class]);
+    }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
     $router->group('', function (Router $router): void {
         $router->get('/clients/@id:[0-9]+/supprimer', [ClientController::class, 'confirmerSuppression']);

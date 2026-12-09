@@ -27,7 +27,7 @@ class AuthentificationTest extends TestCase
             'mot_de_passe' => 'MotDePasse-Solide-2026',
             'mot_de_passe_confirmation' => 'MotDePasse-Solide-2026',
         ]);
-        $app->expects($this->once())->method('redirect')->with('/profil');
+        $app->expects($this->once())->method('redirect')->with('/');
 
         (new Authentification($app, new Config(['app' => ['base_url' => '/']]), $db, $session))->inscription();
 
@@ -55,13 +55,32 @@ class AuthentificationTest extends TestCase
             'csrf_token' => 'csrf-token',
             'adresse_email' => 'aina@example.test',
             'mot_de_passe' => 'MotDePasse-Solide-2026',
+            'return_to' => 'https://example.org/external',
         ]);
-        $app->expects($this->once())->method('redirect')->with('/profil');
+        $app->expects($this->once())->method('redirect')->with('/');
 
         (new Authentification($app, new Config(['app' => ['base_url' => '/']]), $db, $session))->connexion();
 
         $this->assertSame(1, $session->get('auth_user')['id']);
         $this->assertSame('Utilisateur', $session->get('auth_user')['role']);
+    }
+
+    public function testDemoAdministratorCanLogInWithAdminIdentifier(): void
+    {
+        $db = $this->database();
+        $db->runQuery(
+            'INSERT INTO utilisateurs (role_id, prenom, nom, adresse_email, mot_de_passe_hash) VALUES (2, ?, ?, ?, ?)',
+            ['Admin', 'ElectroBoutique', 'admin@electroboutique.local', password_hash('admin', PASSWORD_DEFAULT)]
+        );
+        $session = new Session(['test_mode' => true]);
+        $session->set('csrf_token', 'csrf-token');
+        $app = $this->appMock(['csrf_token' => 'csrf-token', 'identifiant' => 'admin', 'mot_de_passe' => 'admin']);
+        $app->expects($this->once())->method('redirect')->with('/dashboard');
+
+        (new Authentification($app, new Config(['app' => ['base_url' => '/']]), $db, $session))->connexion();
+
+        $this->assertSame('Administrateur', $session->get('auth_user')['role']);
+        $this->assertSame('admin@electroboutique.local', $session->get('auth_user')['adresse_email']);
     }
 
     private function database(): SimplePdo
@@ -70,6 +89,7 @@ class AuthentificationTest extends TestCase
         $db->runQuery('CREATE TABLE roles (id INTEGER PRIMARY KEY, libelle TEXT NOT NULL)');
         $db->runQuery('CREATE TABLE utilisateurs (id INTEGER PRIMARY KEY AUTOINCREMENT, role_id INTEGER NOT NULL, prenom TEXT NOT NULL, nom TEXT NOT NULL, adresse_email TEXT NOT NULL UNIQUE, mot_de_passe_hash TEXT NOT NULL, actif INTEGER NOT NULL DEFAULT 1, date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
         $db->runQuery("INSERT INTO roles (id, libelle) VALUES (1, 'Utilisateur')");
+        $db->runQuery("INSERT INTO roles (id, libelle) VALUES (2, 'Administrateur')");
         $db->runQuery('CREATE TABLE tentatives_connexion (cle TEXT PRIMARY KEY, nombre INTEGER, fenetre_debut INTEGER, bloque_jusqua INTEGER)');
         return $db;
     }
