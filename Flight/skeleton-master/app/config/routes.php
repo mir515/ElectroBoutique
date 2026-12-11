@@ -36,6 +36,7 @@ $router->group('', function (Router $router): void {
         $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show']);
         $router->get('/profil', [ProfileController::class, 'show']);
         $router->post('/profil', [ProfileController::class, 'update']);
+        $router->post('/profil/preferences', [ProfileController::class, 'updatePreferences']);
         $router->post('/profil/renvoyer-verification', [ProfileController::class, 'resendVerification']);
         $router->post('/profil/mot-de-passe', [ProfileController::class, 'changePassword']);
     }, [AuthentificationMiddleware::class]);

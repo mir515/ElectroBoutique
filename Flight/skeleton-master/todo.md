@@ -253,9 +253,9 @@ Les travaux ci-dessous correspondent aux fonctions encore manquantes dans `Avanc
 - [x] Journaliser la restauration d’un client, d’une catégorie ou d’un produit avec son type et son identifiant ; ne pas écrire de donnée personnelle dans le détail.
 - [x] Vérifier que suppression logique, restauration et suppression définitive apparaissent chacune dans `/admin/journal` avec l’auteur et la date.
 - [x] Ajouter des tests ciblés sur les événements du journal et confirmer qu’aucun mot de passe, jeton ou e-mail n’est enregistré.
-- [ ] Définir les champs persistés des préférences (`langue` et `notifications_actives`) et créer leur migration SQLite.
-- [ ] Fournir le contrat des préférences : table `preferences_utilisateur`, champs `utilisateur_id`, `langue`, `notifications_actives` et formulaire `POST /profil/preferences`.
-- [ ] Charger et enregistrer les préférences de l’utilisateur connecté côté serveur, sans permettre de lire ou modifier celles d’un autre compte.
+- [x] Définir les champs persistés des préférences (`langue` et `notifications_actives`) et créer leur migration SQLite.
+- [x] Fournir le contrat des préférences : table `preferences_utilisateur`, champs `utilisateur_id`, `langue`, `notifications_actives` et formulaire `POST /profil/preferences`.
+- [x] Charger et enregistrer les préférences de l’utilisateur connecté côté serveur, sans permettre de lire ou modifier celles d’un autre compte.
 - [ ] Ajouter une clé `cle_soumission` unique aux créations de commandes et de clients pour reconnaître un envoi rejoué.
 - [ ] Renvoyer le résultat de la première création lorsqu’une même clé est soumise à nouveau, sans créer de doublon.
 - [ ] Tester une soumission répétée avec la même clé, une création avec une nouvelle clé et deux requêtes concurrentes.

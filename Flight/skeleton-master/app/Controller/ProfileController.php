@@ -36,7 +36,46 @@ class ProfileController
         $profileNotice = $this->takeFlash('profile_notice');
         $authNotice = $this->takeFlash('auth_notice');
         if ($profileNotice === '') { $profileNotice = $authNotice; }
-        $this->render($account, $this->accountValues($account), [], [], $profileNotice, $this->takeFlash('password_notice'));
+        $this->render($account, $this->accountValues($account), [], [], $profileNotice, $this->takeFlash('password_notice'), $this->loadPreferences((int) $account['id']), $this->takeFlash('preferences_notice'));
+    }
+
+    public function updatePreferences(): void
+    {
+        $account = $this->currentAccount();
+        if (!$account) { $this->notFound(); return; }
+        $preferences = $this->loadPreferences((int) $account['id']);
+        if (!$this->validPost()) {
+            $this->render($account, $this->accountValues($account), [], [], '', '', $preferences, 'La session du formulaire a expiré. Réessayez.');
+            return;
+        }
+
+        $data = $this->postData();
+        $language = $this->scalar($data['langue'] ?? '');
+        $notifications = array_key_exists('notifications_actives', $data) ? $this->scalar($data['notifications_actives']) : '0';
+        $errors = [];
+        if (!in_array($language, ['fr', 'en'], true)) { $errors['langue'] = 'Choisissez le français ou l’anglais.'; }
+        if (!in_array($notifications, ['0', '1', 'on'], true)) { $errors['notifications_actives'] = 'Choisissez une valeur valide pour les notifications.'; }
+        if ($errors) {
+            $this->render($account, $this->accountValues($account), [], [], '', '', [
+                'langue' => $language,
+                'notifications_actives' => $notifications === '1' || $notifications === 'on' ? 1 : 0,
+            ], 'Vérifiez les préférences indiquées.', $errors);
+            return;
+        }
+
+        try {
+            $this->db->runQuery(
+                'INSERT INTO preferences_utilisateur (utilisateur_id,langue,notifications_actives) VALUES (?,?,?) ON CONFLICT(utilisateur_id) DO UPDATE SET langue=excluded.langue,notifications_actives=excluded.notifications_actives',
+                [(int) $account['id'], $language, $notifications === '1' || $notifications === 'on' ? 1 : 0]
+            );
+        } catch (\Throwable $exception) {
+            if ($this->config->isDebug()) { error_log('[ElectroBoutique][Préférences du profil] ' . get_class($exception) . ': ' . $exception->getMessage()); }
+            $this->render($account, $this->accountValues($account), [], [], '', '', $preferences, 'Impossible d’enregistrer les préférences pour le moment.');
+            return;
+        }
+
+        $this->flash('preferences_notice', 'Vos préférences ont été enregistrées.');
+        $this->app->redirect($this->config->baseUrl() . 'profil#preferences');
     }
 
     public function update(): void
@@ -233,8 +272,10 @@ class ProfileController
      * @param array<string,string> $values
      * @param array<string,string> $profileErrors
      * @param array<string,string> $passwordErrors
+     * @param array<string,int|string> $preferences
+     * @param array<string,string> $preferencesErrors
      */
-    private function render(?Collection $account, array $values, array $profileErrors, array $passwordErrors, string $profileNotice, string $passwordNotice): void
+    private function render(?Collection $account, array $values, array $profileErrors, array $passwordErrors, string $profileNotice, string $passwordNotice, array $preferences = [], string $preferencesNotice = '', array $preferencesErrors = []): void
     {
         $user=$this->session->get('auth_user'); $user=is_array($user)?$user:null;
         $role=strtolower((string)($user['role']??''));
@@ -249,6 +290,8 @@ class ProfileController
         $this->app->render($account?'profile/show.php':'errors/404.php',[
             'page_title'=>$account?'Mon profil':'Compte introuvable','account'=>$account,'values'=>$values,
             'profile_errors'=>$profileErrors,'password_errors'=>$passwordErrors,'profile_notice'=>$profileNotice,'password_notice'=>$passwordNotice,
+            'preferences'=>$account ? ($preferences ?: $this->loadPreferences((int) $account['id'])) : ['langue' => 'fr', 'notifications_actives' => 0],
+            'preferences_notice'=>$preferencesNotice,'preferences_errors'=>$preferencesErrors,
             'profile_form_token'=>$this->newToken('profile_form_token'),'password_form_token'=>$this->newToken('password_form_token'),
             'email_verified'=>$account !== null && $account['verifie_le'] !== null,'pending_email'=>$account ? (string)($account['nouvelle_adresse_email'] ?? '') : '',
             'navigation'=>$navigation,'user'=>$user,'csrf_token'=>$this->csrfToken(),'base_url'=>$this->config->baseUrl(),'csp_nonce'=>(string)$this->app->get('csp_nonce'),
@@ -256,4 +299,14 @@ class ProfileController
     }
 
     private function newToken(string $key): string { $token=bin2hex(random_bytes(32)); $this->session->set($key,$token); return $token; }
+
+    /** @return array{langue:string,notifications_actives:int} */
+    private function loadPreferences(int $userId): array
+    {
+        $row = $this->db->fetchRow('SELECT langue,notifications_actives FROM preferences_utilisateur WHERE utilisateur_id=?', [$userId]);
+        return [
+            'langue' => $row ? (string) $row['langue'] : 'fr',
+            'notifications_actives' => $row ? (int) $row['notifications_actives'] : 0,
+        ];
+    }
 }
