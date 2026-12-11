@@ -10,3 +10,7 @@ parameters:
         - app/config/config.php
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true
+    ignoreErrors:
+        # Flight's Engine::render() injects these variables into native PHP views.
+        - message: '#^Variable \$[A-Za-z_][A-Za-z0-9_]* might not be defined\.$#'
+          path: app/views/**

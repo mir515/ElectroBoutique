@@ -53,7 +53,7 @@ $available = (int) ($product['quantite_en_stock'] ?? 0) > 0;
                     <a class="button secondary" href="<?= $h($return_url) ?>">Retour aux produits</a>
                     <?php if ($can_manage): ?>
                         <a class="button" href="<?= $h($base_url) ?>produits/<?= (int) ($product['id'] ?? 0) ?>/modifier">Modifier le produit</a>
-                        <form method="post" action="<?= $h($base_url) ?>produits/<?= (int) ($product['id'] ?? 0) ?>/supprimer" data-single-submit data-confirm="Supprimer ce produit du catalogue ? Les informations enregistrées dans les commandes seront conservées.">
+                        <form method="post" action="<?= $h($base_url) ?>produits/<?= (int) ($product['id'] ?? 0) ?>/supprimer" data-single-submit data-confirm="Placer ce produit dans la corbeille ? Son historique de commande sera conservé.">
                             <input type="hidden" name="csrf_token" value="<?= $h($csrf_token) ?>">
                             <button class="button button-danger" type="submit">Supprimer le produit</button>
                             <span class="visually-hidden" data-submit-status aria-live="polite"></span>
