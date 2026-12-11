@@ -28,7 +28,9 @@ $csp_nonce = $csp_nonce ?? '';
             <p class="form-error" role="alert"><strong>Erreur :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p>
         <?php endif; ?>
 
-        <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>inscription" method="post" class="auth-form">
+        <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>inscription" method="post" class="auth-form" data-offline-form>
+            <p class="form-notice" role="status" aria-live="polite" data-offline-status hidden></p>
+            <button class="button secondary" type="button" data-offline-retry hidden>Réessayer l’envoi</button>
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
             <input type="hidden" name="return_to" value="<?= htmlspecialchars($return_to, ENT_QUOTES) ?>">
 

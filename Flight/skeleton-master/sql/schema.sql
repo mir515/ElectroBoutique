@@ -1,3 +1,5 @@
+-- Schéma SQLite complet d'ElectroBoutique.
+-- Charger ensuite sql/seed.sql pour créer les rôles, comptes et données de démonstration.
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS roles (

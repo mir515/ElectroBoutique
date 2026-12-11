@@ -43,6 +43,5 @@ $language = is_array($user ?? null) && ($user['langue'] ?? 'fr') === 'en' ? 'en'
         </section>
     </main>
     <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
-    <script src="<?= $h($base_url) ?>js/offline-forms.js" defer></script>
 </body>
 </html>

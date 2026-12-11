@@ -362,7 +362,10 @@ class OrderController
         $this->app->redirect($this->config->baseUrl() . 'commandes/' . (int) $id);
     }
 
-    /** @param array<int,array<string,string>> $lines @return array<string,string> */
+    /**
+     * @param array<int,array<string,string>> $lines
+     * @return array<string,string>
+     */
     private function validateEditedLines(array $lines): array
     {
         $errors = []; $quantities = [];

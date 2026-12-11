@@ -10,7 +10,7 @@ use flight\Engine;
 
 /**
  * Example CRUD-ish controller using ActiveRecord + SimplePdo.
- * Run `php runway migrate` first so the posts table exists.
+ * Legacy skeleton example; ElectroBoutique's SQL snapshot does not define a posts table.
  */
 class PostController
 {

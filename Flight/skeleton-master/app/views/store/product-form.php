@@ -14,7 +14,8 @@ $fields = ['reference' => 'Référence', 'nom' => 'Nom', 'marque' => 'Marque', '
         <section class="panel form-panel"><p class="eyebrow">Catalogue</p><h1><?= $h($page_title) ?></h1><p class="muted">Les champs signalés sont vérifiés avant l’enregistrement.</p>
             <?php if ($message): ?><p class="form-error" role="alert"><?= $h($message) ?></p><?php endif; ?>
             <?php if ($errors): ?><p class="form-error" role="alert">Le produit n’a pas été enregistré. Corrigez les champs signalés.</p><?php endif; ?>
-            <form class="record-form" method="post" data-single-submit>
+            <form class="record-form" method="post" data-single-submit data-offline-form>
+                <p class="form-notice" role="status" aria-live="polite" data-offline-status hidden></p><button class="button secondary" type="button" data-offline-retry hidden>Réessayer l’envoi</button>
                 <input type="hidden" name="csrf_token" value="<?= $h($csrf_token) ?>">
                 <div class="form-grid">
                     <?php foreach ($fields as $key => $label): ?>

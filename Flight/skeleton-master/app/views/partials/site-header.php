@@ -7,6 +7,7 @@ $language = is_array($user) && ($user['langue'] ?? 'fr') === 'en' ? 'en' : 'fr';
 $english_navigation = ['Accueil' => 'Home', 'Produits' => 'Products', 'Catalogue' => 'Catalog', 'Connexion' => 'Sign in', 'Inscription' => 'Register', 'Clients' => 'Customers', 'Commandes' => 'Orders', 'Dashboard' => 'Dashboard', 'Catégories' => 'Categories', 'Utilisateurs' => 'Accounts', 'Corbeille' => 'Trash', 'Mon profil' => 'My profile', 'Mes commandes' => 'My orders'];
 ?>
 <a class="skip-link" href="#contenu"><?= $language === 'en' ? 'Skip to main content' : 'Aller au contenu principal' ?></a>
+<p class="network-status" role="status" aria-live="polite" data-connection-status><?= $language === 'en' ? 'Checking network status…' : 'Vérification de l’état du réseau…' ?></p>
 <header class="site-header">
     <div class="site-header-inner">
         <a class="brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" aria-label="ElectroBoutique, accueil">

@@ -29,7 +29,9 @@ $csp_nonce = $csp_nonce ?? '';
             <p class="form-error" role="alert"><strong>Erreur :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p>
         <?php endif; ?>
 
-        <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion" method="post" class="auth-form">
+        <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion" method="post" class="auth-form" data-offline-form>
+            <p class="form-notice" role="status" aria-live="polite" data-offline-status hidden></p>
+            <button class="button secondary" type="button" data-offline-retry hidden>Réessayer la connexion</button>
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
 
             <input type="hidden" name="return_to" value="<?= htmlspecialchars($return_to, ENT_QUOTES) ?>">
@@ -53,9 +55,10 @@ $csp_nonce = $csp_nonce ?? '';
 
         <?php if ($demo_credentials): ?>
             <aside class="demo-access" aria-label="Accès de démonstration pour l’enseignant">
-                <strong>Compte administrateur de démonstration</strong>
-                <span>Identifiant : <code>admin</code></span>
-                <span>Mot de passe : <code>admin</code></span>
+                <strong>Comptes de test</strong>
+                <span>Administrateur — identifiant : <code>admin</code> · mot de passe : <code>admin</code></span>
+                <span>Gestionnaire — identifiant : <code>gestionnaire</code> · mot de passe : <code>Gestionnaire123!</code></span>
+                <small>Ces comptes sont réservés aux essais locaux. L’aperçu n’est affiché qu’en mode debug.</small>
             </aside>
         <?php endif; ?>
 

@@ -23,7 +23,9 @@ $valid = $valid ?? false;
             <?php if ($notice !== ''): ?><p class="form-error" role="alert"><?= htmlspecialchars($notice, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p><?php endif; ?>
             <?php if ($valid): ?>
                 <p class="page-intro">Choisissez un mot de passe d’au moins 12 caractères.</p>
-                <form action="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>reinitialiser-mot-de-passe" method="post" class="auth-form">
+                <form action="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>reinitialiser-mot-de-passe" method="post" class="auth-form" data-offline-form>
+                    <p class="form-notice" role="status" aria-live="polite" data-offline-status hidden></p>
+                    <button class="button secondary" type="button" data-offline-retry hidden>Réessayer l’envoi</button>
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                     <input type="hidden" name="jeton" value="<?= htmlspecialchars($token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                     <div class="form-field">

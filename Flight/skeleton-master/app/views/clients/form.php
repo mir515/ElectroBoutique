@@ -89,6 +89,5 @@ $displayTitle = $language === 'en' ? ($pageTitle === 'Nouveau client' ? 'New cus
         </section>
     </main>
     <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
-    <script src="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>js/offline-forms.js" defer></script>
 </body>
 </html>
