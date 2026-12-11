@@ -20,6 +20,10 @@ $router->group('', function (Router $router): void {
     $router->post('/connexion', [Authentification::class, 'connexion']);
     $router->get('/inscription', [Authentification::class, 'inscription']);
     $router->post('/inscription', [Authentification::class, 'inscription']);
+    $router->get('/mot-de-passe-oublie', [Authentification::class, 'demanderReinitialisation']);
+    $router->post('/mot-de-passe-oublie', [Authentification::class, 'demanderReinitialisation']);
+    $router->get('/reinitialiser-mot-de-passe', [Authentification::class, 'reinitialiserMotDePasse']);
+    $router->post('/reinitialiser-mot-de-passe', [Authentification::class, 'reinitialiserMotDePasse']);
     $router->post('/deconnexion', [Authentification::class, 'deconnexion']);
 
     $router->group('', function (Router $router): void {

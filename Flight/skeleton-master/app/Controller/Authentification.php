@@ -116,8 +116,164 @@ class Authentification
             }
         }
         $query = $this->app->request()->query->getData();
-        $notice = isset($query['expiree']) ? 'Votre session a expiré. Veuillez vous reconnecter.' : '';
+        $notice = isset($query['expiree'])
+            ? 'Votre session a expiré. Veuillez vous reconnecter.'
+            : (isset($query['reinitialisation']) && $query['reinitialisation'] === 'ok'
+                ? 'Votre mot de passe a été modifié. Vous pouvez vous connecter.'
+                : '');
         $this->form('connexion', [], [], $notice, $this->safeReturnTarget((string) ($query['retour'] ?? '')));
+    }
+
+    public function demanderReinitialisation(): void
+    {
+        $data = $this->app->request()->data->getData();
+        $email = strtolower(trim(is_scalar($data['adresse_email'] ?? null) ? (string) $data['adresse_email'] : ''));
+        if ($this->app->request()->method !== 'POST') {
+            $this->render('auth/password-reset-request.php', 'Mot de passe oublié', 'connexion', ['email' => '', 'notice' => '', 'success' => false]);
+            return;
+        }
+
+        if (!$this->csrfValid()) {
+            $this->app->response()->status(400);
+            $this->render('auth/password-reset-request.php', 'Mot de passe oublié', 'connexion', [
+                'email' => $email,
+                'notice' => 'La session du formulaire a expiré. Réessayez.',
+                'success' => false,
+            ]);
+            return;
+        }
+
+        $genericNotice = 'Si un compte actif correspond à cette adresse, un lien de réinitialisation va être envoyé.';
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) && strlen($email) <= 254) {
+            try {
+                $ip = (string) $this->app->request()->ip;
+                $this->db->beginTransaction();
+                $limited = $this->resetRequestIsLimited($email, $ip, time());
+                $this->db->commit();
+
+                if (!$limited) {
+                    $account = $this->db->fetchRow(
+                        'SELECT id,adresse_email FROM utilisateurs WHERE adresse_email=? COLLATE NOCASE AND actif=1',
+                        [$email]
+                    );
+                    if ($account) {
+                        $token = bin2hex(random_bytes(32));
+                        $tokenHash = hash('sha256', $token);
+                        $expiresAt = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))
+                            ->modify('+30 minutes')
+                            ->format('Y-m-d H:i:s');
+                        $userId = (int) $account['id'];
+
+                        $this->db->beginTransaction();
+                        $this->db->runQuery('DELETE FROM reinitialisations_mot_de_passe WHERE utilisateur_id=?', [$userId]);
+                        $this->db->runQuery(
+                            'INSERT INTO reinitialisations_mot_de_passe (utilisateur_id,jeton_hash,expire_le) VALUES (?,?,?)',
+                            [$userId, $tokenHash, $expiresAt]
+                        );
+                        $this->db->commit();
+
+                        $resetUrl = $this->config->baseUrl() . 'reinitialiser-mot-de-passe?jeton=' . rawurlencode($token);
+                        try {
+                            $this->writeSimulatedResetEmail((string) $account['adresse_email'], $resetUrl);
+                        } catch (Throwable $exception) {
+                            $this->db->runQuery('DELETE FROM reinitialisations_mot_de_passe WHERE utilisateur_id=? AND jeton_hash=?', [$userId, $tokenHash]);
+                            $this->logResetError('Envoi simulé', $exception);
+                        }
+                    }
+                }
+            } catch (Throwable $exception) {
+                if ($this->db->inTransaction()) { $this->db->rollBack(); }
+                $this->logResetError('Demande', $exception);
+            }
+        } else {
+            // Invalid addresses still count against the source IP to limit abuse.
+            try {
+                $ip = (string) $this->app->request()->ip;
+                $this->db->beginTransaction();
+                $this->resetRequestIsLimited('', $ip, time());
+                $this->db->commit();
+            } catch (Throwable $exception) {
+                if ($this->db->inTransaction()) { $this->db->rollBack(); }
+                $this->logResetError('Limitation des demandes', $exception);
+            }
+        }
+
+        $this->render('auth/password-reset-request.php', 'Mot de passe oublié', 'connexion', [
+            'email' => $email,
+            'notice' => $genericNotice,
+            'success' => true,
+        ]);
+    }
+
+    public function reinitialiserMotDePasse(): void
+    {
+        $request = $this->app->request();
+        $data = $request->data->getData();
+        $query = $request->query->getData();
+        $tokenValue = $request->method === 'POST'
+            ? (is_scalar($data['jeton'] ?? null) ? (string) $data['jeton'] : '')
+            : (is_scalar($query['jeton'] ?? null) ? (string) $query['jeton'] : '');
+        $token = preg_match('/^[a-f0-9]{64}$/D', $tokenValue) === 1 ? $tokenValue : '';
+
+        if ($request->method === 'POST' && !$this->csrfValid()) {
+            $this->app->response()->status(400);
+            $this->renderResetForm($token, [], 'La session du formulaire a expiré. Réessayez.');
+            return;
+        }
+
+        $reset = $this->findValidReset($token);
+        if (!$reset) {
+            $this->app->response()->status(410);
+            $this->renderResetForm('', [], 'Ce lien est invalide, expiré ou déjà utilisé. Demandez un nouveau lien.');
+            return;
+        }
+
+        if ($request->method !== 'POST') {
+            $this->renderResetForm($token, [], '');
+            return;
+        }
+
+        $password = is_scalar($data['nouveau_mot_de_passe'] ?? null) ? (string) $data['nouveau_mot_de_passe'] : '';
+        $confirmation = is_scalar($data['confirmation_mot_de_passe'] ?? null) ? (string) $data['confirmation_mot_de_passe'] : '';
+        $errors = [];
+        if (strlen($password) < 12) { $errors['nouveau_mot_de_passe'] = 'Choisissez au moins 12 caractères.'; }
+        if ($confirmation !== $password) { $errors['confirmation_mot_de_passe'] = 'Les mots de passe ne correspondent pas.'; }
+        if ($errors) {
+            $this->renderResetForm($token, $errors, '');
+            return;
+        }
+
+        try {
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+            $tokenHash = hash('sha256', $token);
+            $this->db->beginTransaction();
+            $current = $this->findValidReset($token);
+            if (!$current) {
+                $this->db->rollBack();
+                $this->app->response()->status(410);
+                $this->renderResetForm('', [], 'Ce lien est invalide, expiré ou déjà utilisé. Demandez un nouveau lien.');
+                return;
+            }
+            $updated = $this->db->runQuery(
+                'UPDATE utilisateurs SET mot_de_passe_hash=? WHERE id=? AND actif=1',
+                [$passwordHash, (int) $current['utilisateur_id']]
+            );
+            $deleted = $this->db->runQuery(
+                'DELETE FROM reinitialisations_mot_de_passe WHERE utilisateur_id=? AND jeton_hash=?',
+                [(int) $current['utilisateur_id'], $tokenHash]
+            );
+            if ($updated->rowCount() !== 1 || $deleted->rowCount() !== 1) {
+                throw new \RuntimeException('Jeton déjà consommé ou compte indisponible.');
+            }
+            $this->db->commit();
+            $this->app->redirect($this->config->baseUrl() . 'connexion?reinitialisation=ok');
+            return;
+        } catch (Throwable $exception) {
+            if ($this->db->inTransaction()) { $this->db->rollBack(); }
+            $this->logResetError('Validation du jeton', $exception);
+            $this->app->response()->status(500);
+            $this->renderResetForm($token, [], 'La modification du mot de passe a échoué. Réessayez avec ce lien.');
+        }
     }
 
     public function deconnexion(): void
@@ -214,6 +370,123 @@ class Authentification
         $basePath = rtrim($this->config->baseUrl(), '/');
         if ($basePath !== '' && $path !== $basePath && strpos($path, $basePath . '/') !== 0) { return ''; }
         return $target;
+    }
+
+    private function resetRequestIsLimited(string $email, string $ip, int $now): bool
+    {
+        $this->db->runQuery('DELETE FROM limites_reinitialisation WHERE fenetre_debut < ?', [$now - 86400]);
+        $subjects = [];
+        if ($email !== '') {
+            $subjects[] = ['hash' => hash('sha256', "email\0" . strtolower($email)), 'limit' => 3];
+        }
+        $subjects[] = ['hash' => hash('sha256', "ip\0" . $ip), 'limit' => 10];
+        $next = [];
+
+        foreach ($subjects as $subject) {
+            $row = $this->db->fetchRow('SELECT nombre,fenetre_debut,dernier_envoi,bloque_jusqua FROM limites_reinitialisation WHERE cle_hash=?', [$subject['hash']]);
+            $windowStart = $row ? (int) $row['fenetre_debut'] : $now;
+            $count = $row ? (int) $row['nombre'] : 0;
+            $lastSent = $row ? (int) $row['dernier_envoi'] : 0;
+            if (!$row || $now - $windowStart >= 3600) {
+                $windowStart = $now;
+                $count = 0;
+                $lastSent = 0;
+            } elseif ((int) ($row['bloque_jusqua'] ?? 0) > $now) {
+                return true;
+            }
+
+            if ($lastSent > 0 && $now - $lastSent < 60) {
+                $this->db->runQuery('UPDATE limites_reinitialisation SET bloque_jusqua=? WHERE cle_hash=?', [$lastSent + 60, $subject['hash']]);
+                return true;
+            }
+            if ($count >= $subject['limit']) {
+                $this->db->runQuery('UPDATE limites_reinitialisation SET bloque_jusqua=? WHERE cle_hash=?', [$windowStart + 3600, $subject['hash']]);
+                return true;
+            }
+            $next[] = ['hash' => $subject['hash'], 'count' => $count + 1, 'window' => $windowStart, 'exists' => $row !== null];
+        }
+
+        foreach ($next as $entry) {
+            if ($entry['exists']) {
+                $this->db->runQuery(
+                    'UPDATE limites_reinitialisation SET nombre=?,fenetre_debut=?,dernier_envoi=?,bloque_jusqua=NULL WHERE cle_hash=?',
+                    [$entry['count'], $entry['window'], $now, $entry['hash']]
+                );
+            } else {
+                $this->db->runQuery(
+                    'INSERT INTO limites_reinitialisation (cle_hash,nombre,fenetre_debut,dernier_envoi,bloque_jusqua) VALUES (?,?,?,?,NULL)',
+                    [$entry['hash'], $entry['count'], $entry['window'], $now]
+                );
+            }
+        }
+        return false;
+    }
+
+    private function findValidReset(string $token): ?Collection
+    {
+        if ($token === '') { return null; }
+        return $this->db->fetchRow(
+            'SELECT r.utilisateur_id FROM reinitialisations_mot_de_passe r
+             JOIN utilisateurs u ON u.id=r.utilisateur_id
+             WHERE r.jeton_hash=? AND r.expire_le>? AND u.actif=1',
+            [hash('sha256', $token), gmdate('Y-m-d H:i:s')]
+        );
+    }
+
+    private function renderResetForm(string $token, array $errors, string $notice): void
+    {
+        $this->render('auth/password-reset-form.php', 'Choisir un nouveau mot de passe', 'connexion', [
+            'token' => $token,
+            'errors' => $errors,
+            'notice' => $notice,
+            'valid' => $token !== '' && $this->findValidReset($token) !== null,
+        ]);
+    }
+
+    private function writeSimulatedResetEmail(string $email, string $url): void
+    {
+        if (!in_array(strtolower($this->config->env()), ['development', 'testing', 'local'], true) || !$this->config->isDebug()) {
+            throw new \RuntimeException('Envoi simulé désactivé hors développement.');
+        }
+
+        $root = $this->app->get('app.project_root');
+        if (!is_string($root) || $root === '') { $root = dirname(__DIR__, 2); }
+        $directory = rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'log';
+        if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
+            throw new \RuntimeException('Répertoire privé de simulation indisponible.');
+        }
+        $path = $directory . DIRECTORY_SEPARATOR . 'password-reset-links.log';
+        if (is_link($path)) { throw new \RuntimeException('Fichier de simulation invalide.'); }
+
+        $previousUmask = umask(0077);
+        try {
+            $handle = @fopen($path, 'ab');
+        } finally {
+            umask($previousUmask);
+        }
+        if ($handle === false) { throw new \RuntimeException('Fichier privé de simulation inaccessible.'); }
+
+        try {
+            if (!@chmod($path, 0600) || !flock($handle, LOCK_EX)) {
+                throw new \RuntimeException('Fichier privé de simulation non sécurisable.');
+            }
+            $line = gmdate('Y-m-d H:i:s') . " UTC\t" . $email . "\t" . $url . PHP_EOL;
+            if (fwrite($handle, $line) !== strlen($line)) {
+                throw new \RuntimeException('Écriture du message simulé incomplète.');
+            }
+            fflush($handle);
+            flock($handle, LOCK_UN);
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    private function logResetError(string $context, Throwable $exception): void
+    {
+        if ($this->config->isDebug()) {
+            // Do not write the email address, token, or database error message to logs.
+            error_log('[ElectroBoutique][Réinitialisation][' . $context . '] ' . get_class($exception));
+        }
     }
 
     /** @param array<string,mixed> $extra */

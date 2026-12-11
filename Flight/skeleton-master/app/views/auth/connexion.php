@@ -49,6 +49,8 @@ $csp_nonce = $csp_nonce ?? '';
             <button class="auth-submit" type="submit">Se connecter</button>
         </form>
 
+        <p class="auth-links"><a href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>mot-de-passe-oublie">Mot de passe oublié ?</a></p>
+
         <?php if ($demo_credentials): ?>
             <aside class="demo-access" aria-label="Accès de démonstration pour l’enseignant">
                 <strong>Compte administrateur de démonstration</strong>

@@ -33,6 +33,14 @@ CREATE TABLE IF NOT EXISTS reinitialisations_mot_de_passe (
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS limites_reinitialisation (
+    cle_hash TEXT PRIMARY KEY,
+    nombre INTEGER NOT NULL DEFAULT 0,
+    fenetre_debut INTEGER NOT NULL,
+    dernier_envoi INTEGER NOT NULL,
+    bloque_jusqua INTEGER
+);
+
 CREATE TABLE IF NOT EXISTS clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     prenom TEXT NOT NULL,
@@ -124,3 +132,4 @@ CREATE INDEX IF NOT EXISTS idx_commandes_client_date ON commandes(client_id, dat
 CREATE INDEX IF NOT EXISTS idx_commandes_statut_date ON commandes(statut_id, date_commande DESC);
 CREATE INDEX IF NOT EXISTS idx_lignes_commande_commande ON lignes_commande(commande_id);
 CREATE INDEX IF NOT EXISTS idx_journal_entite_date ON journal_actions(type_entite, entite_id, date_creation DESC);
+CREATE INDEX IF NOT EXISTS idx_limites_reinitialisation_fenetre ON limites_reinitialisation(fenetre_debut);
