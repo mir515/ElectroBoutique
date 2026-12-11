@@ -194,7 +194,7 @@
 À réaliser après les fonctions principales, chacune par son responsable, et à signaler comme non résolue si elle n’est pas terminée.
 
 - [x] Journal des actions d’administration — mir515.
-- [ ] Historique détaillé des commandes — kefla-yup.
+- [x] Historique détaillé des commandes — kefla-yup.
 - [x] Corbeille, restauration et suppression définitive réservée à l’administrateur — kefla-yup.
 - [x] Suppression logique avec `deleted_at` pour les clients, catégories et produits ; les commandes conservent leur historique.
 
@@ -242,6 +242,7 @@
 - [x] Ajouter et exécuter les tests de sécurité de la partie 1 ; noter les résultats constatés (7 tests, 34 assertions, succès).
 - [x] Garder le README, `sql/schema.sql` et `sql/seed.sql` à jour avec les fonctions déjà livrées.
 - [x] Préparer une démonstration des trois fonctions du jalon : réinitialisation, vérification d’e-mail et journal (procédure dans le README).
+
 ## 13. Niveau 3 — Partie 2 : confort et robustesse
 
 Cette liste reprend les 20 fonctions des étapes 1 à 4 de `Avancement_binome_niveau3_partie2.md` : dix tâches attribuées à chaque membre. Les cases suivent l’état indiqué dans ce document.
@@ -268,6 +269,6 @@ Cette liste reprend les 20 fonctions des étapes 1 à 4 de `Avancement_binome_ni
 - [x] Afficher l’alerte de stock bas à partir du seuil du produit.
 - [x] Afficher les alertes avec un texte et une icône, pas seulement une couleur.
 - [x] Calculer les alertes côté base de données.
-- [ ] Afficher un message clair lorsqu’une requête échoue faute de réseau.
-- [ ] Conserver les valeurs du formulaire après l’échec.
-- [ ] Détecter et afficher l’état en ligne ou hors ligne.
+- [x] Afficher un message clair lorsqu’une requête échoue faute de réseau.
+- [x] Conserver les valeurs du formulaire après l’échec.
+- [x] Détecter et afficher l’état en ligne ou hors ligne.

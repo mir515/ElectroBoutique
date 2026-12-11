@@ -12,7 +12,8 @@ $errors = $errors ?? [];
         <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="<?= $h($base_url) ?>categories">Catégories</a><span class="breadcrumbs-separator" aria-hidden="true">/</span><span aria-current="page"><?= $h($page_title) ?></span></nav>
         <section class="panel form-panel"><p class="eyebrow">Catalogue</p><h1><?= $h($page_title) ?></h1><p class="muted">Le nom est obligatoire. La description est facultative.</p>
             <?php if ($message): ?><p class="form-error" role="alert"><?= $h($message) ?></p><?php endif; ?>
-            <form class="record-form" method="post" data-single-submit>
+            <form class="record-form" method="post" data-single-submit data-offline-form>
+                <p class="form-notice" role="status" aria-live="polite" data-offline-status hidden></p><button class="button secondary" type="button" data-offline-retry hidden>Réessayer l’envoi</button>
                 <input type="hidden" name="csrf_token" value="<?= $h($csrf_token) ?>">
                 <div class="form-field"><label for="nom">Nom</label><input id="nom" name="nom" required maxlength="100" value="<?= $h($values['nom'] ?? '') ?>" aria-invalid="<?= isset($errors['nom']) ? 'true' : 'false' ?>"<?= isset($errors['nom']) ? ' aria-describedby="nom-error"' : '' ?>><?php if (isset($errors['nom'])): ?><span class="field-error" id="nom-error" role="alert"><?= $h($errors['nom']) ?></span><?php endif; ?></div>
                 <div class="form-field"><label for="description">Description <span class="field-help">(facultatif)</span></label><textarea id="description" name="description" rows="4"><?= $h($values['description'] ?? '') ?></textarea></div>

@@ -5,11 +5,28 @@
         return language === 'en' ? english : french;
     }
 
+    var language = document.documentElement.lang === 'en' ? 'en' : 'fr';
+    var connection = document.querySelector('[data-connection-status]');
+
+    function updateConnection() {
+        if (!connection) return;
+        var online = navigator.onLine;
+        connection.textContent = online
+            ? copy(language, 'État réseau : en ligne (selon le navigateur).', 'Network status: online (according to your browser).')
+            : copy(language, 'État réseau : hors ligne. Les formulaires restent disponibles, mais ne peuvent pas être envoyés.', 'Network status: offline. Forms remain available, but cannot be submitted.');
+        connection.classList.toggle('is-offline', !online);
+        connection.classList.toggle('is-online', online);
+        connection.setAttribute('data-network-state', online ? 'online' : 'offline');
+    }
+
+    window.addEventListener('online', updateConnection);
+    window.addEventListener('offline', updateConnection);
+    updateConnection();
+
     function install(form) {
         var status = form.querySelector('[data-offline-status]');
         var retry = form.querySelector('[data-offline-retry]');
         var submit = form.querySelector('button[type="submit"]');
-        var language = document.documentElement.lang === 'en' ? 'en' : 'fr';
         var originalSubmit = submit ? submit.textContent : '';
         var sending = false;
 
@@ -52,7 +69,14 @@
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             }).then(function (response) {
                 if (!response.ok) {
-                    throw new Error('http');
+                    sending = false;
+                    restoreSubmit();
+                    var serverMessage = response.status >= 500
+                        ? copy(language, 'Le serveur rencontre un problème. Vos saisies sont conservées ici ; réessayez plus tard.', 'The server is having a problem. Your entries are still here; try again later.')
+                        : copy(language, 'La demande a été refusée par le serveur. Vos saisies sont conservées ; vérifiez les champs et réessayez.', 'The server rejected the request. Your entries are still here; check the fields and try again.');
+                    announce(serverMessage, true);
+                    setRetry(true);
+                    return;
                 }
                 return response.text().then(function (html) {
                     if (response.redirected) {
@@ -66,7 +90,7 @@
             }).catch(function () {
                 sending = false;
                 restoreSubmit();
-                announce(copy(language, 'Envoi non confirmé. Vos saisies sont conservées. Réessayez sans fermer cette page.', 'Submission not confirmed. Your entries are still here. Retry without closing this page.'), true);
+                announce(copy(language, 'La requête n’a pas pu joindre le serveur. Vos saisies sont conservées sur cette page. Vérifiez que l’action n’a pas déjà été enregistrée avant de réessayer.', 'The request could not reach the server. Your entries are still on this page. Check whether the action was already completed before retrying.'), true);
                 setRetry(true);
             });
         }

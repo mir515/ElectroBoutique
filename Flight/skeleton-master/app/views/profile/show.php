@@ -57,7 +57,8 @@ $language = ($language ?? $preferences['langue'] ?? 'fr') === 'en' ? 'en' : 'fr'
                 <section class="profile-section profile-section-card" aria-labelledby="personal-title">
                     <h2 id="personal-title"><?= $language === 'en' ? 'Personal information' : 'Informations personnelles' ?></h2>
                     <?php if ($profile_errors): ?><p class="field-error" role="alert">Corrigez les champs signalés.</p><?php endif; ?>
-                    <form class="record-form" method="post" action="<?= $h($base_url) ?>profil" data-profile-form>
+                    <form class="record-form" method="post" action="<?= $h($base_url) ?>profil" data-profile-form data-offline-form>
+                        <p class="form-notice" role="status" aria-live="polite" data-offline-status hidden></p><button class="button secondary" type="button" data-offline-retry hidden>Réessayer l’envoi</button>
                         <input type="hidden" name="csrf_token" value="<?= $h($csrf_token) ?>">
                         <input type="hidden" name="form_token" value="<?= $h($profile_form_token) ?>">
                         <div class="form-grid">
@@ -113,7 +114,8 @@ $language = ($language ?? $preferences['langue'] ?? 'fr') === 'en' ? 'en' : 'fr'
                     <p class="muted"><?= $language === 'en' ? 'Your new password must contain at least 12 characters.' : 'Le nouveau mot de passe doit contenir au moins 12 caractères.' ?></p>
                     <?php if ($password_notice !== ''): ?><p class="form-notice" role="status"><?= $h($password_notice) ?></p><?php endif; ?>
                     <?php if ($password_errors): ?><p class="field-error" role="alert">Le mot de passe n’a pas été modifié. Vérifiez les champs signalés.</p><?php endif; ?>
-                    <form class="record-form" method="post" action="<?= $h($base_url) ?>profil/mot-de-passe" data-profile-form>
+                    <form class="record-form" method="post" action="<?= $h($base_url) ?>profil/mot-de-passe" data-profile-form data-offline-form>
+                        <p class="form-notice" role="status" aria-live="polite" data-offline-status hidden></p><button class="button secondary" type="button" data-offline-retry hidden>Réessayer l’envoi</button>
                         <input type="hidden" name="csrf_token" value="<?= $h($csrf_token) ?>">
                         <input type="hidden" name="form_token" value="<?= $h($password_form_token) ?>">
                         <div class="form-field">

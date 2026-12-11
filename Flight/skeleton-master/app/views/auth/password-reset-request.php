@@ -23,7 +23,9 @@ $success = $success ?? false;
             <?php if ($notice !== ''): ?>
                 <p class="<?= $success ? 'form-notice' : 'form-error' ?>" role="<?= $success ? 'status' : 'alert' ?>"><?= htmlspecialchars($notice, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
             <?php endif; ?>
-            <form action="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>mot-de-passe-oublie" method="post" class="auth-form">
+            <form action="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>mot-de-passe-oublie" method="post" class="auth-form" data-offline-form>
+                <p class="form-notice" role="status" aria-live="polite" data-offline-status hidden></p>
+                <button class="button secondary" type="button" data-offline-retry hidden>Réessayer l’envoi</button>
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                 <div class="form-field">
                     <label for="adresse_email">Adresse e-mail</label>

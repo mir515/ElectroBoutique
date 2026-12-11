@@ -60,6 +60,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     background: var(--surface);
     box-shadow: var(--shadow-sm);
 }
+.network-status { position: fixed; z-index: 50; top: .5rem; right: .75rem; max-width: min(26rem, calc(100vw - 1.5rem)); margin: 0; padding: .4rem .7rem; border: 1px solid #9bbca7; border-radius: 999px; background: #eef8f0; color: #174d2a; box-shadow: 0 2px 8px rgb(20 40 30 / 12%); font-size: .8rem; }
+.network-status.is-offline { border-color: #c98b8b; background: #fff0f0; color: #752424; }
 
 .site-header-inner { display: flex; width: min(100%, 88rem); align-items: center; gap: 1.4rem; margin: 0 auto; }
 .brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .65rem; color: var(--text); text-decoration: none; }
