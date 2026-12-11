@@ -226,8 +226,8 @@
 
 - [x] Prévoir la table `journal_actions` dans les migrations et `sql/schema.sql`.
 - [ ] Enregistrer les connexions échouées, suppressions et changements de rôle sans consigner de mot de passe ou de jeton.
-- [ ] Créer `/admin/journal`, réservé à l’administrateur, avec pagination et filtres par action, utilisateur et date.
-- [ ] Justifier les actions journalisées et vérifier qu’aucune donnée sensible n’est enregistrée.
+- [x] Créer `/admin/journal`, réservé à l’administrateur, avec pagination et filtres par action, utilisateur et date.
+- [x] Justifier les actions journalisées et vérifier qu’aucune donnée sensible n’est enregistrée.
 
 ### mir515 - Historique des statuts de commande
 
@@ -237,8 +237,8 @@
 
 ### kefla-yup - Tests de sécurité et jalon
 
-- [ ] Tester les jetons expirés et réutilisés, le message générique et la limitation des demandes.
-- [ ] Vérifier qu’un non-administrateur reçoit un refus en ouvrant le journal et qu’un utilisateur ne peut pas changer un statut.
-- [ ] Ajouter et exécuter les tests de sécurité de la partie 1 ; noter les résultats constatés.
+- [x] Tester les jetons expirés et réutilisés, le message générique et la limitation des demandes.
+- [x] Vérifier qu’un non-administrateur reçoit un refus en ouvrant le journal et qu’un utilisateur ne peut pas changer un statut.
+- [x] Ajouter et exécuter les tests de sécurité de la partie 1 ; noter les résultats constatés (7 tests, 34 assertions, succès).
 - [x] Garder le README, `sql/schema.sql` et `sql/seed.sql` à jour avec les fonctions déjà livrées.
-- [ ] Préparer une démonstration des trois fonctions du jalon : réinitialisation, vérification d’e-mail et journal.
+- [x] Préparer une démonstration des trois fonctions du jalon : réinitialisation, vérification d’e-mail et journal (procédure dans le README).

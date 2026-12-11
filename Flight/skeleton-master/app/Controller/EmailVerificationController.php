@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use App\Utils\AuditLogger;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -17,10 +18,11 @@ class EmailVerificationController
     /** @var Config */ private $config;
     /** @var SimplePdo */ private $db;
     /** @var Session */ private $session;
+    /** @var AuditLogger */ private $auditLogger;
 
-    public function __construct(Engine $app, Config $config, SimplePdo $db, Session $session)
+    public function __construct(Engine $app, Config $config, SimplePdo $db, Session $session, AuditLogger $auditLogger)
     {
-        $this->app = $app; $this->config = $config; $this->db = $db; $this->session = $session;
+        $this->app = $app; $this->config = $config; $this->db = $db; $this->session = $session; $this->auditLogger = $auditLogger;
     }
 
     public function confirm(): void
@@ -53,6 +55,7 @@ class EmailVerificationController
             );
             if ($done->rowCount() !== 1) { throw new \RuntimeException('Le jeton a déjà été consommé.'); }
             $this->db->commit();
+            $this->auditLogger->record($userId, 'security.email_verified', 'utilisateur', $userId, 'Adresse e-mail confirmée');
             $this->app->redirect($this->config->baseUrl() . 'connexion?adresse-verifiee=1');
         } catch (Throwable $exception) {
             if ($this->db->inTransaction()) { $this->db->rollBack(); }

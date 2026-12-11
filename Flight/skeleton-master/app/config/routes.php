@@ -9,6 +9,7 @@ use App\Controller\OrderController;
 use App\Controller\DashboardController;
 use App\Controller\ProfileController;
 use App\Controller\EmailVerificationController;
+use App\Controller\AdminJournalController;
 use App\Middleware\AdministrateurMiddleware;
 use App\Middleware\AuthentificationMiddleware;
 use App\Middleware\GestionnaireMiddleware;
@@ -88,6 +89,10 @@ $router->group('', function (Router $router): void {
         $router->get('/utilisateurs', [Authentification::class, 'utilisateurs']);
         $router->get('/utilisateurs/@id:[0-9]+', [Authentification::class, 'utilisateur']);
         $router->post('/utilisateurs', [Authentification::class, 'utilisateurs']);
+    }, [AuthentificationMiddleware::class, AdministrateurMiddleware::class]);
+
+    $router->group('/admin', function (Router $router): void {
+        $router->get('/journal', [AdminJournalController::class, 'index']);
     }, [AuthentificationMiddleware::class, AdministrateurMiddleware::class]);
 
     $router->get('*', [StoreController::class, 'notFound']);

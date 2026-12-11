@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Utils\Config;
 use App\Utils\EmailLinkOutbox;
+use App\Utils\AuditLogger;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -24,13 +25,15 @@ class Authentification
     /** @var Session */
     private $session;
     /** @var EmailLinkOutbox */ private $emailOutbox;
-    public function __construct(Engine $app, Config $config, SimplePdo $db, Session $session, EmailLinkOutbox $emailOutbox)
+    /** @var AuditLogger */ private $auditLogger;
+    public function __construct(Engine $app, Config $config, SimplePdo $db, Session $session, EmailLinkOutbox $emailOutbox, AuditLogger $auditLogger)
     {
         $this->app = $app;
         $this->config = $config;
         $this->db = $db;
         $this->session = $session;
         $this->emailOutbox = $emailOutbox;
+        $this->auditLogger = $auditLogger;
     }
 
     public function inscription(): void
@@ -285,6 +288,7 @@ class Authentification
                 throw new \RuntimeException('Jeton déjà consommé ou compte indisponible.');
             }
             $this->db->commit();
+            $this->auditLogger->record((int) $current['utilisateur_id'], 'security.password_reset', 'utilisateur', (int) $current['utilisateur_id'], 'Mot de passe réinitialisé');
             $this->app->redirect($this->config->baseUrl() . 'connexion?reinitialisation=ok');
             return;
         } catch (Throwable $exception) {
@@ -456,6 +460,7 @@ class Authentification
         );
     }
 
+    /** @param array<string,string> $errors */
     private function renderResetForm(string $token, array $errors, string $notice): void
     {
         $this->render('auth/password-reset-form.php', 'Choisir un nouveau mot de passe', 'connexion', [
