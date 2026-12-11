@@ -218,7 +218,16 @@ class CatalogController
                 return;
             }
         }
-        $this->db->runQuery('UPDATE ' . $tables[$type] . ' SET deleted_at=NULL WHERE id=? AND deleted_at IS NOT NULL', [(int) $id]);
+        $restored = $this->db->runQuery('UPDATE ' . $tables[$type] . ' SET deleted_at=NULL WHERE id=? AND deleted_at IS NOT NULL', [(int) $id]);
+        if ($restored && $restored->rowCount() === 1) {
+            $actor = $this->session->get('auth_user');
+            $details = [
+                'clients' => 'Client restauré depuis la corbeille',
+                'categories' => 'Catégorie restaurée depuis la corbeille',
+                'produits' => 'Produit restauré depuis la corbeille',
+            ];
+            $this->auditLogger->record(is_array($actor) ? (int) ($actor['id'] ?? 0) : null, 'record.restored', $type, (int) $id, $details[$type]);
+        }
         $this->flash('L’élément a été restauré.');
         $this->app->redirect($this->config->baseUrl() . 'corbeille');
     }
