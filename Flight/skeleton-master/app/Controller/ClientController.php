@@ -48,7 +48,7 @@ class ClientController
             $where[] = 'ville LIKE ?';
             $params[] = '%' . $state['ville'] . '%';
         }
-        $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+        $whereSql = ' WHERE deleted_at IS NULL' . ($where ? ' AND ' . implode(' AND ', $where) : '');
         $count = $this->db->fetchRow('SELECT COUNT(*) AS total FROM clients' . $whereSql, $params);
         $total = (int) ($count['total'] ?? 0);
         $perPage = 10;
@@ -221,14 +221,14 @@ class ClientController
             return;
         }
         try {
-            $this->db->runQuery('DELETE FROM clients WHERE id=?', [(int) $id]);
+            $this->db->runQuery("UPDATE clients SET deleted_at=datetime('now') WHERE id=? AND deleted_at IS NULL", [(int) $id]);
         } catch (PDOException $exception) {
             $this->logTechnicalError('Suppression client', $exception);
             $this->flash('Impossible de supprimer ce client pour le moment. Il a été conservé.');
             $this->app->redirect($this->urlWithState('clients/' . (int) $id, $state));
             return;
         }
-        $this->flash('Le client a été supprimé.');
+        $this->flash('Le client a été placé dans la corbeille.');
         $this->app->redirect($this->listUrl($state));
     }
 
@@ -359,7 +359,7 @@ class ClientController
         return $urls;
     }
 
-    private function findClient(int $id): ?Collection { return $id > 0 ? $this->db->fetchRow('SELECT * FROM clients WHERE id=?', [$id]) : null; }
+    private function findClient(int $id): ?Collection { return $id > 0 ? $this->db->fetchRow('SELECT * FROM clients WHERE id=? AND deleted_at IS NULL', [$id]) : null; }
     private function hasOrders(int $id): bool { return $this->db->fetchRow('SELECT id FROM commandes WHERE client_id=? LIMIT 1', [$id]) !== null; }
     private function canDelete(): bool { $user = $this->session->get('auth_user'); return is_array($user) && in_array(strtolower((string) ($user['role'] ?? '')), ['gestionnaire', 'administrateur'], true); }
     private function notFound(): void { $this->app->response()->status(404); $this->render('errors/404.php', 'Client introuvable', []); }
@@ -395,7 +395,7 @@ class ClientController
         if ($user !== null) {
             $links[] = ['Clients', 'clients']; $links[] = ['Produits', 'produits']; $links[] = ['Commandes', 'commandes'];
             if (in_array($role, ['gestionnaire', 'administrateur'], true)) { $links[] = ['Dashboard', 'dashboard']; $links[] = ['Catégories', 'categories']; }
-            if ($role === 'administrateur') { $links[] = ['Utilisateurs', 'utilisateurs']; }
+            if ($role === 'administrateur') { $links[] = ['Corbeille', 'corbeille']; $links[] = ['Utilisateurs', 'utilisateurs']; }
             $links[] = ['Mon profil', 'profil'];
         }
         $navigation = [];

@@ -26,14 +26,14 @@ $delete_token = $delete_token ?? '';
             <span aria-current="page">Confirmation de suppression</span>
         </nav>
         <section class="panel confirmation-card">
-            <p class="eyebrow">Action définitive</p>
-            <h1>Supprimer ce client ?</h1>
+            <p class="eyebrow">Confirmation</p>
+            <h1>Placer ce client dans la corbeille ?</h1>
             <p>Vous êtes sur le point de supprimer <strong><?= htmlspecialchars($client['prenom'] . ' ' . $client['nom'], ENT_QUOTES) ?></strong>.</p>
             <?php if ($has_orders): ?>
                 <p class="form-error" role="alert">Cette suppression est impossible : une ou plusieurs commandes sont associées à ce client. L’historique commercial doit être conservé.</p>
                 <a class="button" href="<?= htmlspecialchars($detail_url, ENT_QUOTES) ?>">Retour à la fiche</a>
             <?php else: ?>
-                <p class="muted">Les coordonnées du client seront supprimées. Cette action ne peut pas être annulée.</p>
+                <p class="muted">Le client sera masqué des listes. Un administrateur pourra le restaurer ou le supprimer définitivement depuis la corbeille.</p>
                 <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>clients/<?= (int) $client['id'] ?>/supprimer" method="post" class="actions">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
                     <input type="hidden" name="form_token" value="<?= htmlspecialchars($delete_token, ENT_QUOTES) ?>">
@@ -42,7 +42,7 @@ $delete_token = $delete_token ?? '';
                     <input type="hidden" name="retour_tri" value="<?= htmlspecialchars($return['tri'] ?? 'nom', ENT_QUOTES) ?>">
                     <input type="hidden" name="retour_sens" value="<?= htmlspecialchars($return['sens'] ?? 'asc', ENT_QUOTES) ?>">
                     <input type="hidden" name="retour_page" value="<?= (int) ($return['page'] ?? 1) ?>">
-                    <button class="button button-danger" type="submit">Confirmer la suppression</button>
+                    <button class="button button-danger" type="submit">Confirmer le déplacement</button>
                     <a class="button secondary" href="<?= htmlspecialchars($detail_url, ENT_QUOTES) ?>">Annuler</a>
                 </form>
             <?php endif; ?>

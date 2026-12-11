@@ -45,6 +45,7 @@ class DashboardController
         $toDate = $to->format('Y-m-d');
 
         $orders = $this->db->fetchRow('SELECT COUNT(*) AS total FROM commandes WHERE date(date_commande) BETWEEN date(?) AND date(?)', [$fromDate, $toDate]);
+        $ordersToday = $this->db->fetchRow('SELECT COUNT(*) AS total FROM commandes WHERE date(date_commande)=date(?)', [$today->format('Y-m-d')]);
         $sales = $this->db->fetchRow(
             "SELECT COALESCE(SUM(l.quantite*l.prix_unitaire),0) AS total
              FROM commandes c JOIN statuts_commande s ON s.id=c.statut_id
@@ -53,7 +54,7 @@ class DashboardController
                AND s.libelle IN ('Confirmée','Expédiée','Terminée')",
             [$fromDate, $toDate]
         );
-        $lowStock = $this->db->fetchRow('SELECT COUNT(*) AS total FROM produits WHERE actif=1 AND quantite_en_stock<=seuil_alerte_stock');
+        $lowStock = $this->db->fetchRow('SELECT COUNT(*) AS total FROM produits WHERE actif=1 AND deleted_at IS NULL AND quantite_en_stock<=seuil_alerte_stock');
         $pendingStatus = $this->db->fetchRow("SELECT id FROM statuts_commande WHERE libelle='En attente' COLLATE NOCASE");
         $pending = $pendingStatus ? $this->db->fetchRow('SELECT COUNT(*) AS total FROM commandes WHERE statut_id=?', [(int) $pendingStatus['id']]) : null;
 
@@ -87,6 +88,7 @@ class DashboardController
             'period_label' => $from->format('d/m/Y') . ' – ' . $to->format('d/m/Y'),
             'message' => $message,
             'order_count' => (int) ($orders['total'] ?? 0),
+            'orders_today' => (int) ($ordersToday['total'] ?? 0),
             'sales_total' => (int) ($sales['total'] ?? 0),
             'low_stock_count' => $lowStockCount,
             'pending_count' => $pendingCount,
@@ -112,7 +114,7 @@ class DashboardController
         $user = $this->session->get('auth_user'); $user = is_array($user) ? $user : null;
         $role = strtolower((string) ($user['role'] ?? ''));
         $links = [['Accueil',''],['Clients','clients'],['Produits','produits'],['Commandes','commandes'],['Dashboard','dashboard'],['Catégories','categories']];
-        if ($role === 'administrateur') { $links[]=['Utilisateurs','utilisateurs']; }
+        if ($role === 'administrateur') { $links[]=['Corbeille','corbeille']; $links[]=['Utilisateurs','utilisateurs']; }
         $navigation=[]; foreach ($links as $link) { $navigation[]=['label'=>$link[0],'url'=>$this->config->baseUrl().$link[1],'active'=>$link[1]==='dashboard']; }
         $this->app->render('dashboard/index.php', array_merge($data,[
             'page_title'=>'Tableau de bord', 'navigation'=>$navigation, 'user'=>$user,

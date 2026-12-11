@@ -5,6 +5,12 @@ INSERT OR IGNORE INTO roles (libelle) VALUES
     ('Gestionnaire'),
     ('Administrateur');
 
+-- Compte de démonstration local : admin / admin (hachage bcrypt).
+INSERT OR IGNORE INTO utilisateurs (role_id, prenom, nom, adresse_email, mot_de_passe_hash, actif)
+SELECT id, 'Admin', 'ElectroBoutique', 'admin@electroboutique.local',
+       '$2y$12$VoZ.SfO/M4M4O1xcaoSqSedT1K0JIlpRlzDPTMyKX3Ke1DqPWjEFu', 1
+FROM roles WHERE libelle = 'Administrateur' COLLATE NOCASE;
+
 INSERT OR IGNORE INTO statuts_commande (libelle) VALUES
     ('En attente'),
     ('Confirmée'),

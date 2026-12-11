@@ -49,7 +49,7 @@ class StoreController
                     c.nom AS categorie_nom
              FROM produits p
              LEFT JOIN categories c ON c.id = p.categorie_id
-             WHERE p.actif = 1
+             WHERE p.actif = 1 AND p.deleted_at IS NULL
              ORDER BY p.date_creation DESC, p.id DESC
              LIMIT 8'
         );

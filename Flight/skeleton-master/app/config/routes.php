@@ -74,6 +74,9 @@ $router->group('', function (Router $router): void {
     }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
     $router->group('', function (Router $router): void {
+        $router->get('/corbeille', [CatalogController::class, 'trash']);
+        $router->post('/corbeille/@type:(clients|categories|produits)/@id:[0-9]+/restaurer', [CatalogController::class, 'restoreTrash']);
+        $router->post('/corbeille/@type:(clients|categories|produits)/@id:[0-9]+/supprimer-definitivement', [CatalogController::class, 'purgeTrash']);
         $router->get('/utilisateurs', [Authentification::class, 'utilisateurs']);
         $router->get('/utilisateurs/@id:[0-9]+', [Authentification::class, 'utilisateur']);
         $router->post('/utilisateurs', [Authentification::class, 'utilisateurs']);

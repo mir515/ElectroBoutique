@@ -24,17 +24,6 @@ CREATE TABLE IF NOT EXISTS tentatives_connexion (
     bloque_jusqua INTEGER
 );
 
-CREATE TABLE IF NOT EXISTS verifications_email (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    utilisateur_id INTEGER NOT NULL UNIQUE,
-    adresse_email TEXT NOT NULL COLLATE NOCASE,
-    verifie_le TEXT,
-    jeton_hash TEXT UNIQUE,
-    expire_le TEXT,
-    date_creation TEXT NOT NULL DEFAULT (datetime('now')),
-    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
-);
-
 CREATE TABLE IF NOT EXISTS reinitialisations_mot_de_passe (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     utilisateur_id INTEGER NOT NULL UNIQUE,
@@ -52,14 +41,16 @@ CREATE TABLE IF NOT EXISTS clients (
     telephone TEXT,
     adresse TEXT,
     ville TEXT,
-    date_creation TEXT NOT NULL DEFAULT (datetime('now'))
+    date_creation TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL COLLATE NOCASE UNIQUE,
     description TEXT,
-    date_creation TEXT NOT NULL DEFAULT (datetime('now'))
+    date_creation TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS produits (
@@ -75,6 +66,7 @@ CREATE TABLE IF NOT EXISTS produits (
     seuil_alerte_stock INTEGER NOT NULL DEFAULT 0 CHECK (seuil_alerte_stock >= 0),
     actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1)),
     date_creation TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at TEXT,
     FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE SET NULL
 );
 
@@ -123,6 +115,9 @@ CREATE TABLE IF NOT EXISTS journal_actions (
 
 CREATE INDEX IF NOT EXISTS idx_utilisateurs_role ON utilisateurs(role_id);
 CREATE INDEX IF NOT EXISTS idx_clients_nom ON clients(nom, prenom);
+CREATE INDEX IF NOT EXISTS idx_clients_deleted_at ON clients(deleted_at);
+CREATE INDEX IF NOT EXISTS idx_categories_deleted_at ON categories(deleted_at);
+CREATE INDEX IF NOT EXISTS idx_produits_deleted_at ON produits(deleted_at);
 CREATE INDEX IF NOT EXISTS idx_produits_categorie ON produits(categorie_id);
 CREATE INDEX IF NOT EXISTS idx_produits_actifs_nom ON produits(actif, nom);
 CREATE INDEX IF NOT EXISTS idx_commandes_client_date ON commandes(client_id, date_commande DESC);

@@ -57,7 +57,7 @@ class OrderController
         $this->render('orders/index.php', 'Commandes', [
             'orders' => $orders, 'filters' => $state, 'total' => $total, 'pages' => $pages,
             'can_manage' => $this->canManage(),
-            'clients' => $this->db->fetchAll('SELECT id,prenom,nom FROM clients ORDER BY nom,prenom'),
+            'clients' => $this->db->fetchAll('SELECT id,prenom,nom FROM clients WHERE deleted_at IS NULL ORDER BY nom,prenom'),
             'statuses' => $this->db->fetchAll('SELECT id,libelle FROM statuts_commande ORDER BY id'),
             'notice' => $this->takeFlash(), 'list_url' => $this->listUrl($state), 'page_urls' => $this->pageUrls($state, $pages),
         ]);
@@ -92,9 +92,9 @@ class OrderController
             foreach ($data['lines'] as $line) {
                 $productId = (int) $line['product_id'];
                 $quantity = (int) $line['quantity'];
-                $product = $this->db->fetchRow('SELECT id,reference,nom,prix,quantite_en_stock FROM produits WHERE id=? AND actif=1', [$productId]);
+                $product = $this->db->fetchRow('SELECT id,reference,nom,prix,quantite_en_stock FROM produits WHERE id=? AND actif=1 AND deleted_at IS NULL', [$productId]);
                 if (!$product || (int) $product['quantite_en_stock'] < $quantity) { throw new \DomainException('Stock insuffisant pour le produit sélectionné.'); }
-                $updated = $this->db->runQuery('UPDATE produits SET quantite_en_stock=quantite_en_stock-? WHERE id=? AND actif=1 AND quantite_en_stock>=?', [$quantity, $productId, $quantity]);
+                $updated = $this->db->runQuery('UPDATE produits SET quantite_en_stock=quantite_en_stock-? WHERE id=? AND actif=1 AND deleted_at IS NULL AND quantite_en_stock>=?', [$quantity, $productId, $quantity]);
                 if ($updated->rowCount() !== 1) { throw new \DomainException('Le stock a changé pendant la commande. Réessayez.'); }
                 $this->db->runQuery('INSERT INTO lignes_commande (commande_id,produit_id,reference_produit,nom_produit,quantite,prix_unitaire) VALUES (?,?,?,?,?,?)', [$orderId, $productId, (string) $product['reference'], (string) $product['nom'], $quantity, (int) $product['prix']]);
             }
@@ -225,8 +225,8 @@ class OrderController
         $this->session->set('order_form_token', $token);
         $this->render('orders/form.php', 'Nouvelle commande', [
             'values' => $values, 'errors' => $errors, 'message' => $message, 'form_token' => $token,
-            'clients' => $this->db->fetchAll('SELECT id,prenom,nom FROM clients ORDER BY nom,prenom'),
-            'products' => $this->db->fetchAll('SELECT id,reference,nom,prix,quantite_en_stock FROM produits WHERE actif=1 ORDER BY nom'),
+            'clients' => $this->db->fetchAll('SELECT id,prenom,nom FROM clients WHERE deleted_at IS NULL ORDER BY nom,prenom'),
+            'products' => $this->db->fetchAll('SELECT id,reference,nom,prix,quantite_en_stock FROM produits WHERE actif=1 AND deleted_at IS NULL ORDER BY nom'),
         ]);
     }
 
@@ -250,7 +250,7 @@ class OrderController
     private function validateOrder(array $data): array
     {
         $errors = [];
-        if (!ctype_digit((string) $data['client_id']) || !$this->db->fetchRow('SELECT id FROM clients WHERE id=?', [(int) $data['client_id']])) { $errors['client_id'] = 'Sélectionnez un client existant.'; }
+        if (!ctype_digit((string) $data['client_id']) || !$this->db->fetchRow('SELECT id FROM clients WHERE id=? AND deleted_at IS NULL', [(int) $data['client_id']])) { $errors['client_id'] = 'Sélectionnez un client existant.'; }
         if (strlen((string) $data['notes']) > 2000) { $errors['notes'] = 'Les notes ne peuvent pas dépasser 2 000 caractères.'; }
         $lines = $data['lines'] ?? [];
         $validLines = [];
@@ -265,7 +265,7 @@ class OrderController
         }
         if (!$validLines) { $errors['lines'] = 'Ajoutez au moins un produit à la commande.'; }
         foreach ($quantities as $productId => $quantity) {
-            $product = $this->db->fetchRow('SELECT id,quantite_en_stock FROM produits WHERE id=? AND actif=1', [$productId]);
+            $product = $this->db->fetchRow('SELECT id,quantite_en_stock FROM produits WHERE id=? AND actif=1 AND deleted_at IS NULL', [$productId]);
             if (!$product) { $errors['lines'] = 'Un des produits sélectionnés n’est plus disponible.'; }
             elseif ((int) $product['quantite_en_stock'] < $quantity) { $errors['lines'] = 'Stock insuffisant pour un des produits sélectionnés.'; }
         }
@@ -343,7 +343,7 @@ class OrderController
             $links = [['Accueil',''],['Clients','clients'],['Produits','produits'],['Commandes','commandes']];
         }
         if (in_array($role,['gestionnaire','administrateur'],true)) { $links[]=['Dashboard','dashboard']; $links[]=['Catégories','categories']; }
-        if ($role==='administrateur') { $links[]=['Utilisateurs','utilisateurs']; }
+        if ($role==='administrateur') { $links[]=['Corbeille','corbeille']; $links[]=['Utilisateurs','utilisateurs']; }
         $navigation=[]; foreach ($links as $item) { $navigation[]=['label'=>$item[0],'url'=>$this->config->baseUrl().$item[1],'active'=>$item[1]==='commandes']; }
         $this->app->render($view,array_merge($extra,['page_title'=>$title,'navigation'=>$navigation,'user'=>$user,'csrf_token'=>$this->csrfToken(),'base_url'=>$this->config->baseUrl(),'csp_nonce'=>(string)$this->app->get('csp_nonce')]));
     }
