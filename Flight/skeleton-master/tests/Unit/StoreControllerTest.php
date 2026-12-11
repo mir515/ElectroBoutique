@@ -47,6 +47,7 @@ class StoreControllerTest extends TestCase
                 $this->callback(static function (array $data): bool {
                     $labels = array_column($data['navigation'], 'label');
                     return in_array('Catalogue', $labels, true)
+                        && in_array('Mes commandes', $labels, true)
                         && in_array('Mon profil', $labels, true)
                         && !in_array('Clients', $labels, true)
                         && !in_array('Commandes', $labels, true)

@@ -115,4 +115,32 @@ class StoreRoutesTest extends TestCase
         $this->assertContains(AuthentificationMiddleware::class, $productList->middleware);
         $this->assertContains(GestionnaireMiddleware::class, $productList->middleware);
     }
+
+    public function testCustomersMayReadOrdersButOrderManagementRemainsManagerOnly(): void
+    {
+        $router = new Router();
+        $config = new Config(['database' => ['driver' => 'sqlite']]);
+        require dirname(__DIR__, 2) . '/app/config/routes.php';
+
+        $routes = $router->getRoutes();
+        $findRoute = static function (string $pattern, string $method) use ($routes) {
+            foreach ($routes as $route) {
+                if ($route->pattern === $pattern && in_array($method, $route->methods, true)) { return $route; }
+            }
+            return null;
+        };
+
+        foreach ([['/commandes', 'GET'], ['/commandes/@id:[0-9]+', 'GET']] as [$pattern, $method]) {
+            $route = $findRoute($pattern, $method);
+            $this->assertNotNull($route);
+            $this->assertContains(AuthentificationMiddleware::class, $route->middleware);
+            $this->assertNotContains(GestionnaireMiddleware::class, $route->middleware);
+        }
+
+        foreach ([['/commandes/nouvelle', 'POST'], ['/commandes/@id:[0-9]+/statut', 'POST'], ['/commandes/@id:[0-9]+/annuler', 'POST']] as [$pattern, $method]) {
+            $route = $findRoute($pattern, $method);
+            $this->assertNotNull($route);
+            $this->assertContains(GestionnaireMiddleware::class, $route->middleware);
+        }
+    }
 }

@@ -24,6 +24,8 @@ $router->group('', function (Router $router): void {
 
     $router->group('', function (Router $router): void {
         $router->get('/produits/@id:[0-9]+', [CatalogController::class, 'product']);
+        $router->get('/commandes', [OrderController::class, 'index']);
+        $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show']);
         $router->get('/profil', [ProfileController::class, 'show']);
         $router->post('/profil', [ProfileController::class, 'update']);
         $router->post('/profil/mot-de-passe', [ProfileController::class, 'changePassword']);
@@ -37,10 +39,8 @@ $router->group('', function (Router $router): void {
         $router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'modifier']);
         $router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'mettreAJour']);
         $router->get('/produits', [CatalogController::class, 'products']);
-        $router->get('/commandes', [OrderController::class, 'index']);
         $router->get('/commandes/nouvelle', [OrderController::class, 'newOrder']);
         $router->post('/commandes/nouvelle', [OrderController::class, 'createOrder']);
-        $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show']);
     }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
     $router->group('', function (Router $router): void {
