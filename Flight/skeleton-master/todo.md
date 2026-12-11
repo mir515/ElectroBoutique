@@ -40,8 +40,8 @@
 - [x] Ajouter la réinitialisation du mot de passe par e-mail simulé, avec jeton à usage unique et durée limitée.
 - [x] Ajouter la demande, l’envoi simulé, la saisie du nouveau mot de passe et le message générique qui ne révèle pas si le compte existe.
 - [x] Limiter le nombre de demandes de réinitialisation et vérifier l’expiration ainsi que l’usage unique du jeton.
-- [ ] Ajouter la vérification de l’adresse e-mail à l’inscription, le renvoi du lien et la confirmation avant tout changement d’adresse.
-- [ ] Définir et appliquer les fonctions accessibles avant la vérification de l’adresse e-mail.
+- [x] Ajouter la vérification de l’adresse e-mail à l’inscription, le renvoi du lien et la confirmation avant tout changement d’adresse.
+- [x] Définir et appliquer les fonctions accessibles avant la vérification de l’adresse e-mail.
 - [ ] Vérifier les parcours visiteur, utilisateur, gestionnaire et administrateur, y compris les tentatives d’accès direct à une route interdite.
 
 ## 3. Catégories et catalogue de produits
@@ -144,7 +144,7 @@
 - [x] Prévoir sur chaque écran attribué des états distincts de chargement, succès, erreur, liste vide et recherche sans résultat ; fournir un texte explicatif et une action utile lorsque possible.
 - [x] Rendre les écrans attribués adaptés aux petits écrans, au clavier et aux lecteurs d’écran ; ajouter les libellés, le focus visible et les régions de tableaux défilantes. Contraste mesuré : texte principal 14,35:1, texte secondaire 6,06:1, liens 6,72:1 et focus 4,77:1 sur fond blanc.
 
-### Validation frontend — attribuée à Mir
+### Validation frontend — attribuée à Mir515
 
 - [ ] Parcourir les écrans dans un navigateur avec les rôles Visiteur, Utilisateur, Gestionnaire et Administrateur ; vérifier que navigation, actions visibles et réponses d’accès refusé sont cohérentes.
 - [ ] Vérifier les principaux écrans sur ordinateur et téléphone, avec clavier seul ; corriger les débordements, contrôles difficiles à atteindre et messages peu lisibles.
@@ -218,9 +218,9 @@
 
 ### kefla-yup - Vérification de l’adresse e-mail
 
-- [ ] Ajouter l’état de vérification et le jeton associé.
-- [ ] Envoyer et permettre de renvoyer le lien de vérification.
-- [ ] Définir les accès avant vérification et vérifier la nouvelle adresse avant de remplacer l’ancienne.
+- [x] Ajouter l’état de vérification et le jeton associé.
+- [x] Envoyer et permettre de renvoyer le lien de vérification.
+- [x] Définir les accès avant vérification et vérifier la nouvelle adresse avant de remplacer l’ancienne.
 
 ### mir515 - Journal des actions sensibles
 

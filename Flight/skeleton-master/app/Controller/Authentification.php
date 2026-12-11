@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use App\Utils\EmailLinkOutbox;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -22,12 +23,14 @@ class Authentification
     private $db;
     /** @var Session */
     private $session;
-    public function __construct(Engine $app, Config $config, SimplePdo $db, Session $session)
+    /** @var EmailLinkOutbox */ private $emailOutbox;
+    public function __construct(Engine $app, Config $config, SimplePdo $db, Session $session, EmailLinkOutbox $emailOutbox)
     {
         $this->app = $app;
         $this->config = $config;
         $this->db = $db;
         $this->session = $session;
+        $this->emailOutbox = $emailOutbox;
     }
 
     public function inscription(): void
@@ -58,6 +61,12 @@ class Authentification
                     [(int) $role['id'], $data['prenom'], $data['nom'], $data['adresse_email'], password_hash($data['mot_de_passe'], PASSWORD_DEFAULT)]
                 );
                 $createdUserId = (int) $this->db->lastInsertId();
+                $verificationToken = bin2hex(random_bytes(32));
+                $verificationExpiry = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->modify('+24 hours')->format('Y-m-d H:i:s');
+                $this->db->runQuery(
+                    'INSERT INTO verifications_email (utilisateur_id,adresse_email,verifie_le,jeton_hash,expire_le) VALUES (?,?,NULL,?,?)',
+                    [$createdUserId, $data['adresse_email'], hash('sha256', $verificationToken), $verificationExpiry]
+                );
                 $this->db->commit();
             } catch (Throwable $exception) {
                 if ($this->db->inTransaction()) { $this->db->rollBack(); }
@@ -65,8 +74,16 @@ class Authentification
                 $this->form('inscription', $data, [], 'Impossible de créer le compte pour le moment. Réessayez dans quelques instants.', $returnTo);
                 return;
             }
+            try {
+                $verifyUrl = $this->config->baseUrl() . 'verifier-adresse?jeton=' . rawurlencode($verificationToken);
+                $this->emailOutbox->write('verification', $data['adresse_email'], $verifyUrl);
+                $notice = 'Votre compte est créé. Confirmez votre adresse e-mail depuis le lien envoyé avant d’accéder à votre espace.';
+            } catch (Throwable $exception) {
+                $this->logTechnicalError('Envoi vérification e-mail', $exception);
+                $notice = 'Votre compte est créé, mais le lien n’a pas pu être préparé. Connectez-vous puis renvoyez-le depuis votre profil.';
+            }
             $this->session->regenerate(true);
-            $this->session->set('auth_notice', 'Votre compte est créé. Vous êtes connecté à votre espace ElectroBoutique.');
+            $this->session->set('auth_notice', $notice);
             $this->session->set('auth_user', [
                 'id' => $createdUserId,
                 'prenom' => $data['prenom'],
@@ -75,7 +92,7 @@ class Authentification
                 'role' => 'Utilisateur',
             ]);
             $this->session->set('auth_last_activity', time());
-            $this->app->redirect($returnTo !== '' ? $returnTo : $this->config->baseUrl());
+            $this->app->redirect($this->config->baseUrl() . 'profil');
             return;
         }
         $query = $this->app->request()->query->getData();
@@ -97,7 +114,7 @@ class Authentification
             $attempt = $this->db->fetchRow('SELECT nombre, fenetre_debut, bloque_jusqua FROM tentatives_connexion WHERE cle = ?', [$key]);
             if ($attempt && (int) ($attempt['bloque_jusqua'] ?? 0) > $now) { $this->form('connexion', ['identifiant' => $login], [], 'Connexion temporairement indisponible. Réessayez plus tard.', $returnTo); return; }
 
-            $user = $this->db->fetchRow('SELECT u.id, u.prenom, u.nom, u.adresse_email, u.mot_de_passe_hash, u.actif, r.libelle AS role FROM utilisateurs u JOIN roles r ON r.id = u.role_id WHERE u.adresse_email = ?', [$email]);
+            $user = $this->db->fetchRow('SELECT u.id, u.prenom, u.nom, u.adresse_email, u.mot_de_passe_hash, u.actif, r.libelle AS role, v.verifie_le FROM utilisateurs u JOIN roles r ON r.id = u.role_id LEFT JOIN verifications_email v ON v.utilisateur_id=u.id WHERE u.adresse_email = ?', [$email]);
             if (!$user || !password_verify($data['mot_de_passe'], (string) $user['mot_de_passe_hash']) || (int) $user['actif'] !== 1) {
                 $window = !$attempt || $now - (int) $attempt['fenetre_debut'] > 900 ? $now : (int) $attempt['fenetre_debut'];
                 $count = !$attempt || $window === $now ? 1 : (int) $attempt['nombre'] + 1;
@@ -118,9 +135,11 @@ class Authentification
         $query = $this->app->request()->query->getData();
         $notice = isset($query['expiree'])
             ? 'Votre session a expiré. Veuillez vous reconnecter.'
-            : (isset($query['reinitialisation']) && $query['reinitialisation'] === 'ok'
+            : (isset($query['adresse-verifiee'])
+                ? 'Votre adresse e-mail a été vérifiée. Vous pouvez vous connecter.'
+                : (isset($query['reinitialisation']) && $query['reinitialisation'] === 'ok'
                 ? 'Votre mot de passe a été modifié. Vous pouvez vous connecter.'
-                : '');
+                : ''));
         $this->form('connexion', [], [], $notice, $this->safeReturnTarget((string) ($query['retour'] ?? '')));
     }
 
@@ -174,7 +193,7 @@ class Authentification
 
                         $resetUrl = $this->config->baseUrl() . 'reinitialiser-mot-de-passe?jeton=' . rawurlencode($token);
                         try {
-                            $this->writeSimulatedResetEmail((string) $account['adresse_email'], $resetUrl);
+                            $this->emailOutbox->write('reinitialisation', (string) $account['adresse_email'], $resetUrl);
                         } catch (Throwable $exception) {
                             $this->db->runQuery('DELETE FROM reinitialisations_mot_de_passe WHERE utilisateur_id=? AND jeton_hash=?', [$userId, $tokenHash]);
                             $this->logResetError('Envoi simulé', $exception);
@@ -353,7 +372,11 @@ class Authentification
         $this->session->regenerate(true);
         $this->session->set('auth_user', ['id' => (int) $user['id'], 'prenom' => (string) $user['prenom'], 'nom' => (string) $user['nom'], 'adresse_email' => (string) $user['adresse_email'], 'role' => (string) $user['role']]);
         $this->session->set('auth_last_activity', time());
-        $this->session->set('auth_notice', 'Connexion réussie. Bienvenue dans votre espace ElectroBoutique.');
+        $verified = isset($user['verifie_le']) && $user['verifie_le'] !== null;
+        $this->session->set('auth_notice', $verified
+            ? 'Connexion réussie. Bienvenue dans votre espace ElectroBoutique.'
+            : 'Confirmez votre adresse e-mail depuis votre profil pour accéder aux fonctions privées.');
+        if (!$verified) { $this->app->redirect($this->config->baseUrl() . 'profil'); return; }
         $destination = $returnTo !== '' ? $returnTo : (in_array(strtolower((string) $user['role']), ['gestionnaire', 'administrateur'], true)
             ? $this->config->baseUrl() . 'dashboard'
             : $this->config->baseUrl());
@@ -441,44 +464,6 @@ class Authentification
             'notice' => $notice,
             'valid' => $token !== '' && $this->findValidReset($token) !== null,
         ]);
-    }
-
-    private function writeSimulatedResetEmail(string $email, string $url): void
-    {
-        if (!in_array(strtolower($this->config->env()), ['development', 'testing', 'local'], true) || !$this->config->isDebug()) {
-            throw new \RuntimeException('Envoi simulé désactivé hors développement.');
-        }
-
-        $root = $this->app->get('app.project_root');
-        if (!is_string($root) || $root === '') { $root = dirname(__DIR__, 2); }
-        $directory = rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'log';
-        if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
-            throw new \RuntimeException('Répertoire privé de simulation indisponible.');
-        }
-        $path = $directory . DIRECTORY_SEPARATOR . 'password-reset-links.log';
-        if (is_link($path)) { throw new \RuntimeException('Fichier de simulation invalide.'); }
-
-        $previousUmask = umask(0077);
-        try {
-            $handle = @fopen($path, 'ab');
-        } finally {
-            umask($previousUmask);
-        }
-        if ($handle === false) { throw new \RuntimeException('Fichier privé de simulation inaccessible.'); }
-
-        try {
-            if (!@chmod($path, 0600) || !flock($handle, LOCK_EX)) {
-                throw new \RuntimeException('Fichier privé de simulation non sécurisable.');
-            }
-            $line = gmdate('Y-m-d H:i:s') . " UTC\t" . $email . "\t" . $url . PHP_EOL;
-            if (fwrite($handle, $line) !== strlen($line)) {
-                throw new \RuntimeException('Écriture du message simulé incomplète.');
-            }
-            fflush($handle);
-            flock($handle, LOCK_UN);
-        } finally {
-            fclose($handle);
-        }
     }
 
     private function logResetError(string $context, Throwable $exception): void

@@ -34,11 +34,13 @@ Les migrations créent et mettent à jour la base SQLite. Pour repartir d’une 
 
 Compte administrateur de démonstration : **admin / admin**. Il est réservé à une base locale de démonstration ; changez son mot de passe avant tout déploiement.
 
-Un compte Utilisateur peut être créé depuis la page **Inscription**. La page **Mot de passe oublié** permet de demander un lien de réinitialisation : il expire au bout de 30 minutes, ne peut être utilisé qu’une fois et le nouveau mot de passe doit faire au moins 12 caractères. L’expiration réduit le risque si le lien est découvert tardivement ; l’usage unique empêche de le réutiliser après le changement. Les demandes sont limitées à une toutes les 60 secondes, avec un maximum de 3 par adresse et par heure et de 10 par adresse IP et par heure. La réponse affichée est la même qu’un compte existe ou non.
+Un compte Utilisateur peut être créé depuis la page **Inscription**. Les comptes nouvellement créés doivent vérifier leur adresse e-mail avant de consulter les commandes ou d’utiliser les fonctions privées ; le profil, le renvoi du lien et la déconnexion restent accessibles. Le lien expire au bout de 24 heures. Changer l’adresse dans le profil ne remplace pas l’adresse actuelle avant la confirmation de la nouvelle. Les comptes présents avant cette fonctionnalité sont considérés comme vérifiés par la migration.
 
-### Envoi local simulé du lien de réinitialisation
+La page **Mot de passe oublié** permet de demander un lien de réinitialisation : il expire au bout de 30 minutes, ne peut être utilisé qu’une fois et le nouveau mot de passe doit faire au moins 12 caractères. Les demandes sont limitées à une toutes les 60 secondes, avec un maximum de 3 par adresse et par heure et de 10 par adresse IP et par heure. La réponse affichée est la même qu’un compte existe ou non.
 
-Aucun serveur de messagerie n’est configuré. En environnement `development`, avec `APP_DEBUG=true`, le lien est écrit dans `app/log/password-reset-links.log`. Après une demande faite avec un compte actif, ouvrez ce fichier et utilisez le chemin du lien sur l’origine locale de l’application (par exemple `http://localhost:8000`). Le fichier contient l’adresse destinataire et un jeton permettant de changer le mot de passe : il est ignoré par Git, créé avec des permissions privées et situé hors du dossier public. Supprimez-le après vos essais. L’envoi simulé est désactivé hors des environnements locaux ; configurez un véritable service d’e-mail avant de proposer cette fonction en production.
+### Envoi local simulé des liens de sécurité
+
+Aucun serveur de messagerie n’est configuré. En environnement `development`, avec `APP_DEBUG=true`, les liens de vérification et de réinitialisation sont inscrits dans `app/log/email-links.log`. Ouvrez ce fichier et utilisez le lien sur l’origine locale de l’application (par exemple `http://localhost:8000`). Le fichier contient des jetons de sécurité : il est ignoré par Git, créé avec des permissions privées et situé hors du dossier public. Supprimez-le après vos essais. L’envoi simulé est désactivé hors des environnements locaux ; configurez un véritable service d’e-mail avant de proposer ces fonctions en production.
 
 ## Base de données
 

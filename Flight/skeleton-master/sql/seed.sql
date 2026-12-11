@@ -11,6 +11,9 @@ SELECT id, 'Admin', 'ElectroBoutique', 'admin@electroboutique.local',
        '$2y$12$VoZ.SfO/M4M4O1xcaoSqSedT1K0JIlpRlzDPTMyKX3Ke1DqPWjEFu', 1
 FROM roles WHERE libelle = 'Administrateur' COLLATE NOCASE;
 
+INSERT OR IGNORE INTO verifications_email (utilisateur_id, adresse_email, verifie_le)
+SELECT id, adresse_email, datetime('now') FROM utilisateurs;
+
 INSERT OR IGNORE INTO statuts_commande (libelle) VALUES
     ('En attente'),
     ('Confirmée'),

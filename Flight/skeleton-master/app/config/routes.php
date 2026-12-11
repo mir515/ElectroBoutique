@@ -8,6 +8,7 @@ use App\Controller\StoreController;
 use App\Controller\OrderController;
 use App\Controller\DashboardController;
 use App\Controller\ProfileController;
+use App\Controller\EmailVerificationController;
 use App\Middleware\AdministrateurMiddleware;
 use App\Middleware\AuthentificationMiddleware;
 use App\Middleware\GestionnaireMiddleware;
@@ -24,6 +25,8 @@ $router->group('', function (Router $router): void {
     $router->post('/mot-de-passe-oublie', [Authentification::class, 'demanderReinitialisation']);
     $router->get('/reinitialiser-mot-de-passe', [Authentification::class, 'reinitialiserMotDePasse']);
     $router->post('/reinitialiser-mot-de-passe', [Authentification::class, 'reinitialiserMotDePasse']);
+    $router->get('/verifier-adresse', [EmailVerificationController::class, 'confirm']);
+    $router->post('/verifier-adresse', [EmailVerificationController::class, 'confirm']);
     $router->post('/deconnexion', [Authentification::class, 'deconnexion']);
 
     $router->group('', function (Router $router): void {
@@ -32,6 +35,7 @@ $router->group('', function (Router $router): void {
         $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show']);
         $router->get('/profil', [ProfileController::class, 'show']);
         $router->post('/profil', [ProfileController::class, 'update']);
+        $router->post('/profil/renvoyer-verification', [ProfileController::class, 'resendVerification']);
         $router->post('/profil/mot-de-passe', [ProfileController::class, 'changePassword']);
     }, [AuthentificationMiddleware::class]);
 
