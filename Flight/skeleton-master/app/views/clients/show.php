@@ -10,6 +10,7 @@ $list_url = $list_url ?? ($base_url . 'clients');
 $edit_url = $edit_url ?? ($base_url . 'clients');
 $delete_url = $delete_url ?? ($base_url . 'clients');
 $can_delete = $can_delete ?? false;
+$new_order_url = $new_order_url ?? ($base_url . 'commandes/nouvelle');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -34,6 +35,7 @@ $can_delete = $can_delete ?? false;
                 <div class="actions compact-actions">
                     <a class="button secondary" href="<?= htmlspecialchars($list_url, ENT_QUOTES) ?>">Retour à la liste</a>
                     <a class="button" href="<?= htmlspecialchars($edit_url, ENT_QUOTES) ?>">Modifier</a>
+                    <a class="button" href="<?= htmlspecialchars($new_order_url, ENT_QUOTES) ?>">Créer une commande pour ce client</a>
                 </div>
             </div>
             <dl class="detail-list">
