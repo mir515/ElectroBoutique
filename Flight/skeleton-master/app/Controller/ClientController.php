@@ -136,6 +136,7 @@ class ClientController
             'edit_url' => $this->urlWithState('clients/' . (int) $id . '/modifier', $state),
             'delete_url' => $this->urlWithState('clients/' . (int) $id . '/supprimer', $state),
             'can_delete' => $this->canDelete(),
+            'new_order_url' => $this->config->baseUrl() . 'commandes/nouvelle?client=' . (int) $id,
             'notice' => $this->takeFlash(),
         ]);
     }

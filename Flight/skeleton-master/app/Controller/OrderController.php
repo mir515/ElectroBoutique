@@ -65,7 +65,17 @@ class OrderController
 
     public function newOrder(): void
     {
-        $this->form($this->emptyOrder(), [], null);
+        $values = $this->emptyOrder();
+        $query = $this->queryData();
+        $clientId = $this->scalar($query['client'] ?? '');
+        if (ctype_digit($clientId) && $this->db->fetchRow('SELECT id FROM clients WHERE id=? AND deleted_at IS NULL', [(int) $clientId])) {
+            $values['client_id'] = $clientId;
+        }
+        $productId = $this->scalar($query['produit'] ?? '');
+        if (ctype_digit($productId) && $this->db->fetchRow('SELECT id FROM produits WHERE id=? AND actif=1 AND deleted_at IS NULL AND quantite_en_stock>0', [(int) $productId])) {
+            $values['lines'][0]['product_id'] = $productId;
+        }
+        $this->form($values, [], null);
     }
 
     public function createOrder(): void
