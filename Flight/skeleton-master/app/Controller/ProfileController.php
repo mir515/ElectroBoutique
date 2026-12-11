@@ -36,7 +36,9 @@ class ProfileController
         $profileNotice = $this->takeFlash('profile_notice');
         $authNotice = $this->takeFlash('auth_notice');
         if ($profileNotice === '') { $profileNotice = $authNotice; }
-        $this->render($account, $this->accountValues($account), [], [], $profileNotice, $this->takeFlash('password_notice'), $this->loadPreferences((int) $account['id']), $this->takeFlash('preferences_notice'));
+        $preferences = $this->loadPreferences((int) $account['id']);
+        $this->storePreferencesInSession($preferences);
+        $this->render($account, $this->accountValues($account), [], [], $profileNotice, $this->takeFlash('password_notice'), $preferences, $this->takeFlash('preferences_notice'));
     }
 
     public function updatePreferences(): void
@@ -73,6 +75,11 @@ class ProfileController
             $this->render($account, $this->accountValues($account), [], [], '', '', $preferences, 'Impossible d’enregistrer les préférences pour le moment.');
             return;
         }
+
+        $this->storePreferencesInSession([
+            'langue' => $language,
+            'notifications_actives' => $notifications === '1' || $notifications === 'on' ? 1 : 0,
+        ]);
 
         $this->flash('preferences_notice', 'Vos préférences ont été enregistrées.');
         $this->app->redirect($this->config->baseUrl() . 'profil#preferences');
@@ -291,6 +298,7 @@ class ProfileController
             'page_title'=>$account?'Mon profil':'Compte introuvable','account'=>$account,'values'=>$values,
             'profile_errors'=>$profileErrors,'password_errors'=>$passwordErrors,'profile_notice'=>$profileNotice,'password_notice'=>$passwordNotice,
             'preferences'=>$account ? ($preferences ?: $this->loadPreferences((int) $account['id'])) : ['langue' => 'fr', 'notifications_actives' => 0],
+            'language'=>$preferences['langue'] ?? 'fr',
             'preferences_notice'=>$preferencesNotice,'preferences_errors'=>$preferencesErrors,
             'profile_form_token'=>$this->newToken('profile_form_token'),'password_form_token'=>$this->newToken('password_form_token'),
             'email_verified'=>$account !== null && $account['verifie_le'] !== null,'pending_email'=>$account ? (string)($account['nouvelle_adresse_email'] ?? '') : '',
@@ -308,5 +316,15 @@ class ProfileController
             'langue' => $row ? (string) $row['langue'] : 'fr',
             'notifications_actives' => $row ? (int) $row['notifications_actives'] : 0,
         ];
+    }
+
+    /** @param array{langue:string,notifications_actives:int|string} $preferences */
+    private function storePreferencesInSession(array $preferences): void
+    {
+        $user = $this->session->get('auth_user');
+        if (!is_array($user)) { return; }
+        $user['langue'] = $preferences['langue'];
+        $user['notifications_actives'] = (int) $preferences['notifications_actives'];
+        $this->session->set('auth_user', $user);
     }
 }

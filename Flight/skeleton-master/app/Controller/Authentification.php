@@ -93,6 +93,8 @@ class Authentification
                 'nom' => $data['nom'],
                 'adresse_email' => $data['adresse_email'],
                 'role' => 'Utilisateur',
+                'langue' => 'fr',
+                'notifications_actives' => 0,
             ]);
             $this->session->set('auth_last_activity', time());
             $this->app->redirect($this->config->baseUrl() . 'profil');
@@ -384,7 +386,12 @@ class Authentification
     private function signIn(Collection $user, string $returnTo = ''): void
     {
         $this->session->regenerate(true);
-        $this->session->set('auth_user', ['id' => (int) $user['id'], 'prenom' => (string) $user['prenom'], 'nom' => (string) $user['nom'], 'adresse_email' => (string) $user['adresse_email'], 'role' => (string) $user['role']]);
+        try {
+            $preferences = $this->db->fetchRow('SELECT langue,notifications_actives FROM preferences_utilisateur WHERE utilisateur_id=?', [(int) $user['id']]);
+        } catch (Throwable $exception) {
+            $preferences = null;
+        }
+        $this->session->set('auth_user', ['id' => (int) $user['id'], 'prenom' => (string) $user['prenom'], 'nom' => (string) $user['nom'], 'adresse_email' => (string) $user['adresse_email'], 'role' => (string) $user['role'], 'langue' => (string) ($preferences['langue'] ?? 'fr'), 'notifications_actives' => (int) ($preferences['notifications_actives'] ?? 0)]);
         $this->session->set('auth_last_activity', time());
         $verified = isset($user['verifie_le']) && $user['verifie_le'] !== null;
         $this->session->set('auth_notice', $verified

@@ -42,7 +42,7 @@
 - [x] Limiter le nombre de demandes de réinitialisation et vérifier l’expiration ainsi que l’usage unique du jeton.
 - [x] Ajouter la vérification de l’adresse e-mail à l’inscription, le renvoi du lien et la confirmation avant tout changement d’adresse.
 - [x] Définir et appliquer les fonctions accessibles avant la vérification de l’adresse e-mail.
-- [ ] Vérifier les parcours visiteur, utilisateur, gestionnaire et administrateur, y compris les tentatives d’accès direct à une route interdite.
+- [x] Vérifier les parcours visiteur, utilisateur, gestionnaire et administrateur, y compris les tentatives d’accès direct à une route interdite.
 
 ## 3. Catégories et catalogue de produits
 
@@ -242,41 +242,32 @@
 - [x] Ajouter et exécuter les tests de sécurité de la partie 1 ; noter les résultats constatés (7 tests, 34 assertions, succès).
 - [x] Garder le README, `sql/schema.sql` et `sql/seed.sql` à jour avec les fonctions déjà livrées.
 - [x] Préparer une démonstration des trois fonctions du jalon : réinitialisation, vérification d’e-mail et journal (procédure dans le README).
-j
 ## 13. Niveau 3 — Partie 2 : confort et robustesse
 
-Les travaux ci-dessous correspondent aux fonctions encore manquantes dans `Avancement_binome_niveau3_partie2.md`. Chaque membre peut avancer sur son module sans attendre la fin de l’autre ; pour les formulaires hors ligne, le champ serveur partagé sera `cle_soumission`.
+Cette liste reprend les 20 fonctions des étapes 1 à 4 de `Avancement_binome_niveau3_partie2.md` : dix tâches attribuées à chaque membre. Les cases suivent l’état indiqué dans ce document.
 
-### mir515 — ETU 1 (3927) : traçabilité, préférences serveur et fiabilité des formulaires
+### mir515 — ETU 1 (3927)
 
-- [ ] Fixer une durée de conservation pour les éléments de la corbeille et l'écrire dans le README.
-- [x] Journaliser la restauration d’un client, d’une catégorie ou d’un produit avec son type et son identifiant ; ne pas écrire de donnée personnelle dans le détail.
-- [x] Vérifier que suppression logique, restauration et suppression définitive apparaissent chacune dans `/admin/journal` avec l’auteur et la date.
-- [x] Ajouter des tests ciblés sur les événements du journal et confirmer qu’aucun mot de passe, jeton ou e-mail n’est enregistré.
-- [x] Définir les champs persistés des préférences (`langue` et `notifications_actives`) et créer leur migration SQLite.
-- [x] Fournir le contrat des préférences : table `preferences_utilisateur`, champs `utilisateur_id`, `langue`, `notifications_actives` et formulaire `POST /profil/preferences`.
-- [x] Charger et enregistrer les préférences de l’utilisateur connecté côté serveur, sans permettre de lire ou modifier celles d’un autre compte.
-- [ ] Ajouter une clé `cle_soumission` unique aux créations de commandes et de clients pour reconnaître un envoi rejoué.
-- [ ] Renvoyer le résultat de la première création lorsqu’une même clé est soumise à nouveau, sans créer de doublon.
-- [ ] Tester une soumission répétée avec la même clé, une création avec une nouvelle clé et deux requêtes concurrentes.
-- [ ] Rafraîchir le rôle affiché sur la page d’accueil après une modification de rôle, afin que les liens visibles correspondent au rôle actuel.
-- [ ] Vérifier les secrets suivis par Git et s'assurer que seules des données de démonstration figurent dans le dépôt.
-- [ ] Rejouer les contrôles de droits sur les nouvelles routes par accès direct et préparer la démonstration des parcours de sécurité.
-- [ ] Relire l'historique Git, retirer les fichiers temporaires et préparer des commits clairs après les validations.
+- [x] Journaliser la restauration et la suppression définitive depuis la corbeille.
+- [x] Afficher l’alerte des commandes en retard sur le dashboard.
+- [x] Relier chaque alerte à sa liste filtrée.
+- [x] Ajouter la table des préférences au schéma.
+- [x] Ajouter le choix de langue et les libellés français et anglais.
+- [x] Permettre d’activer et de désactiver les notifications.
+- [x] Enregistrer les préférences côté serveur.
+- [x] Vérifier que les préférences persistent après reconnexion depuis un autre navigateur.
+- [x] Ajouter le bouton de nouvel essai après une erreur réseau.
+- [x] Empêcher les doublons lorsqu’un formulaire est renvoyé.
 
-### kefla-yup — ETU 2 (3877) : alertes, préférences visibles et parcours hors ligne
+### kefla-yup — ETU 2 (3877)
 
-- [ ] Ajouter une date d’échéance aux commandes, la valider dans les formulaires et la faire apparaître dans leur détail.
-- [ ] Définir les statuts concernés par une commande en retard et exclure les commandes terminées ou annulées.
-- [ ] Calculer les commandes en retard côté serveur et ajouter le filtre correspondant à la liste des commandes.
-- [ ] Afficher l’alerte des retards sur le dashboard avec un libellé explicite et un lien vers la liste déjà filtrée.
-- [ ] Ajouter au profil le choix de langue (français et anglais) et l’activation des notifications, avec conservation après reconnexion.
-- [ ] Préparer les libellés français et anglais pendant la création du contrat serveur, puis relier le formulaire au `POST /profil/preferences`.
-- [ ] Traduire les libellés principaux de la navigation, du profil, des formulaires et des retours utilisateur dans les deux langues.
-- [ ] Signaler clairement l’état hors ligne et le retour de connexion, avec un message lisible et non fondé uniquement sur la couleur.
-- [ ] Permettre de réessayer un formulaire sans perdre les valeurs saisies et réutiliser `cle_soumission` pour éviter une création en double.
-- [ ] Vérifier les formulaires hors ligne et les préférences sur téléphone et ordinateur, avec clavier seul.
-- [ ] Mettre à jour le README et `sql/schema.sql` / `sql/seed.sql` pour les nouvelles fonctions livrées.
-- [ ] Ajouter au README la liste des fonctions non terminées et leurs états ; compléter la note de recherche avec ses sources.
-- [ ] Rejouer le scénario de démonstration du suivi, mettre à jour ses cases avec les résultats observés et vérifier les formulaires au clavier sur ordinateur et téléphone.
-- [ ] Corriger ou expliquer les deux erreurs PHPStan restantes dans `OrderController.php` et `orders/show.php`.
+- [x] Créer l’écran de la corbeille.
+- [x] Permettre la restauration d’un élément.
+- [x] Permettre à l’administrateur la suppression définitive depuis la corbeille.
+- [x] Appliquer les règles convenues aux données liées lors d’une restauration.
+- [x] Afficher l’alerte de stock bas à partir du seuil du produit.
+- [x] Afficher les alertes avec un texte et une icône, pas seulement une couleur.
+- [x] Calculer les alertes côté base de données.
+- [ ] Afficher un message clair lorsqu’une requête échoue faute de réseau.
+- [ ] Conserver les valeurs du formulaire après l’échec.
+- [ ] Détecter et afficher l’état en ligne ou hors ligne.

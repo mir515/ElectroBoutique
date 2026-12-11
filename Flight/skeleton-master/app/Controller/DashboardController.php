@@ -55,6 +55,13 @@ class DashboardController
             [$fromDate, $toDate]
         );
         $lowStock = $this->db->fetchRow('SELECT COUNT(*) AS total FROM produits WHERE actif=1 AND deleted_at IS NULL AND quantite_en_stock<=seuil_alerte_stock');
+        $overdue = $this->db->fetchRow(
+            "SELECT COUNT(*) AS total
+             FROM commandes c JOIN statuts_commande s ON s.id=c.statut_id
+             WHERE c.date_echeance IS NOT NULL AND date(c.date_echeance)<date(?)
+               AND s.libelle NOT IN (?,?)",
+            [$today->format('Y-m-d'), 'Terminée', 'Annulée']
+        );
         $pendingStatus = $this->db->fetchRow("SELECT id FROM statuts_commande WHERE libelle='En attente' COLLATE NOCASE");
         $pending = $pendingStatus ? $this->db->fetchRow('SELECT COUNT(*) AS total FROM commandes WHERE statut_id=?', [(int) $pendingStatus['id']]) : null;
 
@@ -91,9 +98,11 @@ class DashboardController
             'orders_today' => (int) ($ordersToday['total'] ?? 0),
             'sales_total' => (int) ($sales['total'] ?? 0),
             'low_stock_count' => $lowStockCount,
+            'overdue_count' => (int) ($overdue['total'] ?? 0),
             'pending_count' => $pendingCount,
             'pending_url' => $this->config->baseUrl() . 'commandes' . ($pendingStatus ? '?statut=' . (int) $pendingStatus['id'] : ''),
             'low_stock_url' => $this->config->baseUrl() . 'produits?stock=alerte',
+            'overdue_url' => $this->config->baseUrl() . 'commandes?retard=1',
             'chart' => $chart, 'chart_max' => $maxSales,
         ]);
     }
@@ -112,12 +121,14 @@ class DashboardController
     private function render(array $data): void
     {
         $user = $this->session->get('auth_user'); $user = is_array($user) ? $user : null;
+        if ($user !== null && !in_array($user['langue'] ?? 'fr', ['fr', 'en'], true)) { $user['langue'] = 'fr'; }
         $role = strtolower((string) ($user['role'] ?? ''));
         $links = [['Accueil',''],['Clients','clients'],['Produits','produits'],['Commandes','commandes'],['Dashboard','dashboard'],['Catégories','categories']];
         if ($role === 'administrateur') { $links[]=['Corbeille','corbeille']; $links[]=['Utilisateurs','utilisateurs']; }
         $navigation=[]; foreach ($links as $link) { $navigation[]=['label'=>$link[0],'url'=>$this->config->baseUrl().$link[1],'active'=>$link[1]==='dashboard']; }
         $this->app->render('dashboard/index.php', array_merge($data,[
             'page_title'=>'Tableau de bord', 'navigation'=>$navigation, 'user'=>$user,
+            'language' => $user['langue'] ?? 'fr',
             'csrf_token'=>$this->csrfToken(), 'base_url'=>$this->config->baseUrl(), 'csp_nonce'=>(string)$this->app->get('csp_nonce'),
         ]));
     }

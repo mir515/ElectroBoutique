@@ -8,9 +8,9 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | Nom à renseigner (compte Git : `mir515`) |
+| Membre 1 (nom, prénom) | mir515 |
 | ETU 1 (numéro étudiant du membre 1) | 3927 |
-| Membre 2 (nom, prénom) | Nom à renseigner (compte Git : `kefla-yup`) |
+| Membre 2 (nom, prénom) | kefla-yup |
 | ETU 2 (numéro étudiant du membre 2) | 3877 |
 | Contexte choisi (gargote, papeterie, autre) | Autre : boutique de matériel électrique |
 | Nom du projet | ElectroBoutique |
@@ -28,7 +28,7 @@
 - [x] Historique des changements de statut visible dans le détail d'une commande
 - [x] Les tests de sécurité de la partie 1 sont réussis (7 tests, 34 assertions)
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** les suppressions et purges sont journalisées, mais pas encore les restaurations. PHPStan signale également deux erreurs à corriger ou à expliquer dans le bilan.
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** PHPStan signale encore deux erreurs à corriger ou à expliquer dans le bilan.
 
 ---
 
@@ -37,9 +37,9 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | En cours | — |
-| 2 | Alertes du tableau de bord | En cours | — |
-| 3 | Préférences de l'utilisateur | À faire | — |
-| 4 | Gestion de la perte de connexion | À faire | — |
+| 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
+| 3 | Préférences de l'utilisateur | Terminé | 11/12/2026 |
+| 4 | Gestion de la perte de connexion | En cours | — |
 | 5 | Contrôle qualité final | En cours | — |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | — |
 
@@ -52,7 +52,7 @@
 | Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 11/12/2026 | ETU 2 |
 | Restauration d'un élément | [x] | 11/12/2026 | ETU 2 |
 | Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 11/12/2026 | ETU 2 |
-| Restauration et suppression définitive écrites dans le journal | [ ] | — | — |
+| Restauration et suppression définitive écrites dans le journal | [x] | 11/12/2026 | ETU 1 |
 | Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/2026 | ETU 2 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
@@ -70,15 +70,15 @@ Pour le moment, aucune suppression automatique n'est configurée. La durée de c
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Alerte de stock bas, avec un seuil défini | [x] | 11/12/2026 | ETU 2 |
-| Alerte de commandes en retard | [ ] | — | — |
+| Alerte de commandes en retard | [x] | 11/12/2026 | ETU 1 |
 | Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/2026 | ETU 2 |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | — | — |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | ETU 1 |
 | Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | ETU 2 |
 
 **Définitions retenues :**
 
 - Seuil de stock bas (valeur fixe ou propre à chaque produit) : propre à chaque produit, dans `seuil_alerte_stock` ; une alerte apparaît quand la quantité est inférieure ou égale à ce seuil.
-- Critère d'une commande en retard : à définir ; les commandes n'ont pas encore de date d'échéance.
+- Critère d'une commande en retard : échéance passée et statut différent de « Terminée » ou « Annulée » ; les commandes sans échéance ne sont pas comptées.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
@@ -96,15 +96,15 @@ WHERE actif = 1
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | — | — |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | — | — |
-| Activation et désactivation des notifications | [ ] | — | — |
-| Préférences enregistrées côté serveur | [ ] | — | — |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | — | — |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 11/12/2026 | ETU 1 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 11/12/2026 | ETU 1 |
+| Activation et désactivation des notifications | [x] | 11/12/2026 | ETU 1 |
+| Préférences enregistrées côté serveur | [x] | 11/12/2026 | ETU 1 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 11/12/2026 | ETU 1 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-Ces préférences ne sont pas encore présentes dans l'application. Le binôme doit choisir les libellés à traduire et les notifications à proposer avant de commencer leur intégration.
+Les préférences sont enregistrées dans `preferences_utilisateur`, rattachées au compte connecté. Le profil permet de choisir le français ou l'anglais et d'activer les notifications ; la navigation et les libellés principaux du profil et du dashboard suivent la langue choisie.
 
 ---
 
@@ -112,11 +112,11 @@ Ces préférences ne sont pas encore présentes dans l'application. Le binôme d
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | — | — |
-| Saisie du formulaire conservée après l'échec | [ ] | — | — |
-| Bouton pour réessayer | [ ] | — | — |
-| Détection de l'état en ligne ou hors ligne | [ ] | — | — |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | — | — |
+| Message clair lorsqu'une requête échoue faute de réseau | [ ] | — | ETU 2 |
+| Saisie du formulaire conservée après l'échec | [ ] | — | ETU 2 |
+| Bouton pour réessayer | [x] | 11/12/2026 | ETU 1 |
+| Détection de l'état en ligne ou hors ligne | [ ] | — | ETU 2 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 11/12/2026 | ETU 1 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
@@ -135,9 +135,9 @@ Après une perte de réseau, le navigateur peut ne pas savoir si le serveur a re
 - [x] Base SQLite recréée de zéro à partir de `sql/schema.sql` et `sql/seed.sql` en mémoire, sans erreur (3 rôles, 3 catégories et 3 produits)
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
 - [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [x] (Optionnel) Tests automatisés sur les parcours critiques (7 tests, 34 assertions)
+- [x] (Optionnel) Tests automatisés sur les parcours critiques (10 tests, 93 assertions)
 
-**Faiblesses connues du projet, expliquées honnêtement :** les préférences, les alertes de retard et le fonctionnement hors ligne restent à développer. La restauration n'est pas encore inscrite au journal. Les vérifications visuelles sur appareil et au clavier restent à faire ; PHPStan relève deux erreurs dans la validation des lignes de commande et l'affichage d'une date.
+**Faiblesses connues du projet, expliquées honnêtement :** les alertes de retard, les préférences et les messages de perte de connexion sont en place. Le parcours hors ligne doit encore être éprouvé dans un navigateur ; les vérifications sur téléphone et au clavier restent à faire. PHPStan relève deux erreurs dans la validation des lignes de commande et l'affichage d'une date.
 
 ---
 
@@ -150,7 +150,7 @@ Après une perte de réseau, le navigateur peut ne pas savoir si le serveur a re
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-Le scénario complet reste à rejouer ; les préférences et le parcours hors ligne ne sont pas encore développés.
+Le scénario complet reste à rejouer, notamment la perte de connexion pendant un envoi et le nouvel essai du formulaire.
 
 - [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
 - [ ] Vérifier une adresse e-mail à l'inscription
@@ -197,16 +197,16 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | Routes, authentification, clients et journal. Il commence cette partie en terminant la traçabilité des restaurations ; les préférences côté serveur et la protection contre les envois en double viendront ensuite. |
+| Membre 1 (ETU 1) | Routes, authentification, clients et journal. Pour cette partie, il a ajouté au journal la restauration des éléments et mis en place le stockage serveur des préférences du compte. La protection contre les envois en double  |
 | Membre 2 (ETU 2) | Catalogue, commandes et tableau de bord. Pour cette partie, il prend l'alerte de retard, l'interface des préférences et les retours hors ligne. |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** les suppressions logiques et la corbeille sont en place, le stock bas est déjà signalé sur le dashboard et les scripts de base se chargent correctement.
+**Points réussis :** les suppressions logiques et la corbeille sont en place, les restaurations et purges apparaissent dans le journal, les alertes de stock bas et de commandes en retard sont accessibles depuis le dashboard, et les préférences sont enregistrées par compte.
 
-**Difficultés principales du projet :** cette partie demande de nouveaux choix de données pour les échéances et les préférences. Le mode hors ligne devra aussi empêcher les doublons au moment d'un nouvel essai.
+**Difficultés principales du projet :** il reste à rejouer les parcours hors ligne dans un navigateur et à vérifier l'affichage sur téléphone et au clavier. Deux erreurs PHPStan restent également à traiter.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** les routes protègent les actions selon le rôle, les formulaires transmettent les changements au serveur et les migrations font évoluer les tables à mesure que l'application grandit.
 
