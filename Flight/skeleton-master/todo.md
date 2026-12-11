@@ -46,7 +46,7 @@
 
 - [x] Créer les opérations de création, liste, détail, modification et suppression des catégories.
 - [x] Créer la liste des produits avec pagination côté serveur, recherche, tri et filtres par catégorie et niveau de stock.
-- [ ] Ajouter un déclenchement temporisé à la recherche, qui s’effectue actuellement à la soumission du formulaire.
+- [x] Ajouter un déclenchement temporisé à la recherche, qui s’effectue actuellement à la soumission du formulaire.
 - [x] Conserver les filtres et la page courante lorsqu’on revient d’une fiche produit à la liste.
 - [x] Créer la fiche détaillée d’un produit avec sa catégorie, sa référence, son prix et son stock ; répondre proprement si le produit n’existe pas.
 - [x] Créer les formulaires d’ajout et de modification d’un produit avec validation serveur : référence unique, prix positif ou nul, quantité et seuil valides, catégorie existante.
@@ -90,7 +90,7 @@
 - [x] Ajouter une confirmation avant l’annulation ou la suppression et préserver l’historique des ventes.
 - [x] Afficher les états liste vide, recherche sans résultat, chargement, succès et erreur.
 - [x] Vérifier côté serveur les droits sur la consultation, la création, la modification et l’annulation.
-- [ ] Limiter la consultation et les actions d’un utilisateur à ses propres commandes, si cette règle est exigée ; le bilan indique que le détail n’applique pas encore ce contrôle de propriété.
+- [x] Limiter la consultation et les actions d’un utilisateur à ses propres commandes, si cette règle est exigée ; le bilan indique que le détail n’applique pas encore ce contrôle de propriété.
 - [ ] Si la modification des lignes de commande est ajoutée, recalculer le total côté serveur à partir des lignes mises à jour ; les lignes ne sont actuellement pas modifiables.
 
 ## 6. Tableau de bord
@@ -169,11 +169,11 @@
 
 ### kefla-yup
 
-- [ ] Vérifier les listes, formulaires, détails et suppressions de catégories et produits.
-- [ ] Vérifier stocks, filtres, pagination, tri et recherche du catalogue.
-- [ ] Vérifier la création, le détail, les statuts, le total et l’annulation des commandes.
-- [ ] Vérifier les indicateurs du tableau de bord avec les données réelles de la base.
-- [ ] Vérifier le profil, la validation de l’ancien mot de passe et la protection des données personnelles.
+- [x] Vérifier les listes, formulaires, détails et suppressions de catégories et produits.
+- [x] Vérifier stocks, filtres, pagination, tri et recherche du catalogue.
+- [x] Vérifier la création, le détail, les statuts, le total et l’annulation des commandes.
+- [x] Vérifier les indicateurs du tableau de bord avec les données de démonstration du schéma SQL.
+- [x] Vérifier le profil, la validation de l’ancien mot de passe et la protection des données personnelles.
 
 ### Vérification finale — attribuée à mir515
 

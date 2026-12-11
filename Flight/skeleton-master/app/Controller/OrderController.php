@@ -36,6 +36,7 @@ class OrderController
         if ($state['status'] > 0) { $where[] = 'c.statut_id=?'; $params[] = $state['status']; }
         if ($state['from'] !== '') { $where[] = 'date(c.date_commande)>=date(?)'; $params[] = $state['from']; }
         if ($state['to'] !== '') { $where[] = 'date(c.date_commande)<=date(?)'; $params[] = $state['to']; }
+        if (!$this->canManage()) { $where[] = 'c.utilisateur_id=?'; $params[] = $this->currentUserId(); }
         $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
         $count = $this->db->fetchRow('SELECT COUNT(*) AS total FROM commandes c JOIN clients cl ON cl.id=c.client_id' . $whereSql, $params);
         $total = (int) ($count['total'] ?? 0);
@@ -55,6 +56,7 @@ class OrderController
         );
         $this->render('orders/index.php', 'Commandes', [
             'orders' => $orders, 'filters' => $state, 'total' => $total, 'pages' => $pages,
+            'can_manage' => $this->canManage(),
             'clients' => $this->db->fetchAll('SELECT id,prenom,nom FROM clients ORDER BY nom,prenom'),
             'statuses' => $this->db->fetchAll('SELECT id,libelle FROM statuts_commande ORDER BY id'),
             'notice' => $this->takeFlash(), 'list_url' => $this->listUrl($state), 'page_urls' => $this->pageUrls($state, $pages),
@@ -110,7 +112,7 @@ class OrderController
     /** @param string|int $id */
     public function show($id): void
     {
-        $order = $this->findOrder((int) $id);
+        $order = $this->findVisibleOrder((int) $id);
         if (!$order) { $this->notFound(); return; }
         $lines = $this->db->fetchAll('SELECT * FROM lignes_commande WHERE commande_id=? ORDER BY id', [(int) $id]);
         $total = 0;
@@ -213,7 +215,10 @@ class OrderController
         $this->app->redirect($this->config->baseUrl() . 'commandes/' . (int) $id);
     }
 
-    /** @param array<string,mixed> $values @param array<string,string> $errors */
+    /**
+     * @param array<string,mixed> $values
+     * @param array<string,string> $errors
+     */
     private function form(array $values, array $errors, ?string $message): void
     {
         $token = bin2hex(random_bytes(32));
@@ -238,7 +243,10 @@ class OrderController
         return ['client_id' => trim($this->scalar($data['client_id'] ?? '')), 'notes' => trim($this->scalar($data['notes'] ?? '')), 'lines' => $lines, 'form_token' => $this->scalar($data['form_token'] ?? '')];
     }
 
-    /** @param array<string,mixed> $data @return array<string,string> */
+    /**
+     * @param array<string,mixed> $data
+     * @return array<string,string>
+     */
     private function validateOrder(array $data): array
     {
         $errors = [];
@@ -285,19 +293,43 @@ class OrderController
     private function validDate(string $value): bool { $date = \DateTime::createFromFormat('!Y-m-d', $value); return $date !== false && $date->format('Y-m-d') === $value; }
     /** @return array<string,mixed> */ private function queryData(): array { return $this->app->request()->query->getData(); }
     /** @return array<string,mixed> */ private function postData(): array { return $this->app->request()->data->getData(); }
+    /** @param mixed $value */
     private function scalar($value): string { return is_scalar($value) ? (string) $value : ''; }
     private function validPost(): bool { $data = $this->postData(); $known = $this->session->get('csrf_token'); $sent = $this->scalar($data['csrf_token'] ?? ''); return $this->app->request()->method === 'POST' && is_string($known) && $sent !== '' && hash_equals($known, $sent); }
     private function csrfToken(): string { $token = $this->session->get('csrf_token'); if (!is_string($token) || $token === '') { $token = bin2hex(random_bytes(32)); $this->session->set('csrf_token', $token); } return $token; }
     private function consumeToken(string $key, string $sent): bool { $known = $this->session->get($key); if (!is_string($known) || $sent === '' || !hash_equals($known, $sent)) { return false; } $this->session->delete($key); return true; }
     private function status(string $label): ?Collection { return $this->db->fetchRow('SELECT id,libelle FROM statuts_commande WHERE libelle=? COLLATE NOCASE', [$label]); }
     private function findOrder(int $id): ?Collection { return $id > 0 ? $this->db->fetchRow('SELECT c.*,cl.prenom AS client_prenom,cl.nom AS client_nom,cl.adresse_email AS client_email,s.libelle AS statut FROM commandes c JOIN clients cl ON cl.id=c.client_id JOIN statuts_commande s ON s.id=c.statut_id WHERE c.id=?', [$id]) : null; }
+    private function findVisibleOrder(int $id): ?Collection
+    {
+        if ($id < 1) { return null; }
+        if ($this->canManage()) { return $this->findOrder($id); }
+        return $this->db->fetchRow(
+            'SELECT c.*,cl.prenom AS client_prenom,cl.nom AS client_nom,cl.adresse_email AS client_email,s.libelle AS statut FROM commandes c JOIN clients cl ON cl.id=c.client_id JOIN statuts_commande s ON s.id=c.statut_id WHERE c.id=? AND c.utilisateur_id=?',
+            [$id, $this->currentUserId()]
+        );
+    }
+    private function currentUserId(): int
+    {
+        $user = $this->session->get('auth_user');
+        return is_array($user) ? max(0, (int) ($user['id'] ?? 0)) : 0;
+    }
     private function canManage(): bool { $user = $this->session->get('auth_user'); return is_array($user) && in_array(strtolower((string) ($user['role'] ?? '')), ['gestionnaire','administrateur'], true); }
     /** @return array<int,string> */ private function transitions(string $status): array { if ($status === 'En attente') { return ['Confirmée','Annulée']; } if ($status === 'Confirmée') { return ['Expédiée','Annulée']; } if ($status === 'Expédiée') { return ['Terminée']; } return []; }
     private function flash(string $message): void { $this->session->set('order_notice', $message); }
     private function takeFlash(): string { $message = $this->session->get('order_notice'); $this->session->delete('order_notice'); return is_string($message) ? $message : ''; }
-    /** @param array<string,mixed> $state */ private function listUrl(array $state): string { return $this->config->baseUrl() . 'commandes' . ($this->queryFromState($state) ? '?' . http_build_query($this->queryFromState($state)) : ''); }
-    /** @param array<string,mixed> $state @return array<string,mixed> */ private function queryFromState(array $state): array { $query=[]; foreach (['q'=>'q','client'=>'client','status'=>'statut','from'=>'du','to'=>'au','tri'=>'tri','sens'=>'sens','page'=>'page'] as $key=>$name) { $value=$state[$key]??''; if ($value!=='' && $value!==0 && !($key==='page' && $value===1) && !(($key==='tri' && $value==='date') || ($key==='sens' && $value==='desc'))) { $query[$name]=$value; } } return $query; }
-    /** @param array<string,mixed> $state @return array<int,string> */ private function pageUrls(array $state, int $pages): array { $urls=[]; for ($i=1;$i<=$pages;$i++) { $state['page']=$i; $urls[$i]=$this->listUrl($state); } return $urls; }
+    /** @param array<string,mixed> $state */
+    private function listUrl(array $state): string { return $this->config->baseUrl() . 'commandes' . ($this->queryFromState($state) ? '?' . http_build_query($this->queryFromState($state)) : ''); }
+    /**
+     * @param array<string,mixed> $state
+     * @return array<string,mixed>
+     */
+    private function queryFromState(array $state): array { $query=[]; foreach (['q'=>'q','client'=>'client','status'=>'statut','from'=>'du','to'=>'au','tri'=>'tri','sens'=>'sens','page'=>'page'] as $key=>$name) { $value=$state[$key]??''; if ($value!=='' && $value!==0 && !($key==='page' && $value===1) && !(($key==='tri' && $value==='date') || ($key==='sens' && $value==='desc'))) { $query[$name]=$value; } } return $query; }
+    /**
+     * @param array<string,mixed> $state
+     * @return array<int,string>
+     */
+    private function pageUrls(array $state, int $pages): array { $urls=[]; for ($i=1;$i<=$pages;$i++) { $state['page']=$i; $urls[$i]=$this->listUrl($state); } return $urls; }
     private function notFound(): void { $this->app->response()->status(404); $this->render('errors/404.php','Commande introuvable',[]); }
 
     /** @param array<string,mixed> $extra */
@@ -305,7 +337,11 @@ class OrderController
     {
         $user = $this->session->get('auth_user'); $user = is_array($user) ? $user : null;
         $role = strtolower((string) ($user['role'] ?? ''));
-        $links = [['Accueil',''],['Clients','clients'],['Produits','produits'],['Commandes','commandes']];
+        if ($role === 'utilisateur') {
+            $links = [['Accueil',''],['Catalogue','#catalogue'],['Mes commandes','commandes'],['Mon profil','profil']];
+        } else {
+            $links = [['Accueil',''],['Clients','clients'],['Produits','produits'],['Commandes','commandes']];
+        }
         if (in_array($role,['gestionnaire','administrateur'],true)) { $links[]=['Dashboard','dashboard']; $links[]=['Catégories','categories']; }
         if ($role==='administrateur') { $links[]=['Utilisateurs','utilisateurs']; }
         $navigation=[]; foreach ($links as $item) { $navigation[]=['label'=>$item[0],'url'=>$this->config->baseUrl().$item[1],'active'=>$item[1]==='commandes']; }

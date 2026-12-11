@@ -191,6 +191,7 @@ class StoreController
 
             if ($role === 'utilisateur') {
                 $links[] = ['label' => 'Catalogue', 'url' => '#catalogue', 'key' => 'catalogue'];
+                $links[] = ['label' => 'Mes commandes', 'url' => 'commandes', 'key' => 'commandes'];
                 $links[] = ['label' => 'Mon profil', 'url' => 'profil', 'key' => 'profil'];
             } elseif (in_array($role, ['gestionnaire', 'administrateur'], true)) {
                 $links[] = ['label' => 'Clients', 'url' => 'clients', 'key' => 'clients'];

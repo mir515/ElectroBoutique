@@ -162,7 +162,7 @@ class ProfileController
         $user=$this->session->get('auth_user'); $user=is_array($user)?$user:null;
         $role=strtolower((string)($user['role']??''));
         if ($role === 'utilisateur') {
-            $links=[['Accueil',''],['Catalogue','#catalogue'],['Mon profil','profil']];
+            $links=[['Accueil',''],['Catalogue','#catalogue'],['Mes commandes','commandes'],['Mon profil','profil']];
         } else {
             $links=[['Accueil',''],['Clients','clients'],['Produits','produits'],['Commandes','commandes'],['Dashboard','dashboard'],['Catégories','categories']];
             if ($role==='administrateur') { $links[]=['Utilisateurs','utilisateurs']; }

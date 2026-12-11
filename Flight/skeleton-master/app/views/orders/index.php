@@ -2,6 +2,7 @@
 $h = static function ($value): string { return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
 $filters = $filters ?? [];
 $page_urls = $page_urls ?? [];
+$can_manage = $can_manage ?? false;
 $params = [];
 foreach (['q' => 'q', 'client' => 'client', 'status' => 'statut', 'from' => 'du', 'to' => 'au', 'tri' => 'tri', 'sens' => 'sens', 'page' => 'page'] as $key => $name) {
     $value = $filters[$key] ?? '';
@@ -17,7 +18,7 @@ $hasFilters = ($filters['q'] ?? '') !== '' || !empty($filters['client']) || !emp
     <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
     <main id="contenu">
         <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="<?= $h($base_url) ?>">Accueil</a><span class="breadcrumbs-separator" aria-hidden="true">/</span><span aria-current="page">Commandes</span></nav>
-        <section class="panel"><div class="page-heading"><div><p class="eyebrow">Ventes</p><h1>Commandes</h1><p class="muted" role="status" aria-live="polite"><?= (int) $total ?> résultat(s)</p></div><a class="button" href="<?= $h($base_url) ?>commandes/nouvelle">Créer une commande</a></div>
+        <section class="panel"><div class="page-heading"><div><p class="eyebrow"><?= $can_manage ? 'Ventes' : 'Historique' ?></p><h1><?= $can_manage ? 'Commandes' : 'Mes commandes' ?></h1><p class="muted" role="status" aria-live="polite"><?= (int) $total ?> résultat(s)</p></div><?php if ($can_manage): ?><a class="button" href="<?= $h($base_url) ?>commandes/nouvelle">Créer une commande</a><?php endif; ?></div>
             <?php if ($notice): ?><p class="form-notice" role="status"><?= $h($notice) ?></p><?php endif; ?>
             <form class="filter-form" method="get" action="<?= $h($base_url) ?>commandes" data-loading-form>
                 <div class="filter-field filter-search"><label for="q">Recherche</label><input id="q" name="q" type="search" value="<?= $h($filters['q']) ?>" placeholder="Numéro ou client"></div>
@@ -28,13 +29,36 @@ $hasFilters = ($filters['q'] ?? '') !== '' || !empty($filters['client']) || !emp
                 <div class="filter-field"><label for="sens">Ordre</label><select id="sens" name="sens"><option value="desc"<?= $filters['sens'] === 'desc' ? ' selected' : '' ?>>Décroissant</option><option value="asc"<?= $filters['sens'] === 'asc' ? ' selected' : '' ?>>Croissant</option></select></div>
                 <div class="filter-actions"><button class="button" type="submit">Appliquer les filtres</button><span class="visually-hidden" data-loading-message aria-live="polite"></span><a class="button secondary" href="<?= $h($base_url) ?>commandes">Effacer</a></div>
             </form>
-            <?php if (!$orders): ?><div class="empty-state" role="status"><h2><?= $hasFilters ? 'Aucune commande ne correspond aux critères' : 'Aucune commande pour le moment' ?></h2><p><?= $hasFilters ? 'Modifiez votre recherche ou retirez les filtres pour afficher les commandes.' : 'Créez une commande pour commencer à suivre les ventes.' ?></p><?php if ($hasFilters): ?><a class="button secondary" href="<?= $h($base_url) ?>commandes">Effacer les filtres</a><?php else: ?><a class="button" href="<?= $h($base_url) ?>commandes/nouvelle">Créer une commande</a><?php endif; ?></div>
+            <?php if (!$orders): ?><div class="empty-state" role="status"><h2><?= $hasFilters ? 'Aucune commande ne correspond aux critères' : ($can_manage ? 'Aucune commande pour le moment' : 'Aucune commande associée à votre compte') ?></h2><p><?= $hasFilters ? 'Modifiez votre recherche ou retirez les filtres pour afficher les commandes.' : ($can_manage ? 'Créez une commande pour commencer à suivre les ventes.' : 'Les commandes que vous créez apparaîtront ici.') ?></p><?php if ($hasFilters): ?><a class="button secondary" href="<?= $h($base_url) ?>commandes">Effacer les filtres</a><?php elseif ($can_manage): ?><a class="button" href="<?= $h($base_url) ?>commandes/nouvelle">Créer une commande</a><?php endif; ?></div>
             <?php else: ?><div class="table-wrap" role="region" aria-label="Liste des commandes" tabindex="0"><table><thead><tr><th scope="col">Numéro</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col">Total</th><th scope="col">Action</th></tr></thead><tbody><?php foreach ($orders as $order): ?><tr><td><strong><?= $h($order['numero']) ?></strong></td><td><?= $h($order['prenom'] . ' ' . $order['nom']) ?></td><td><?= $h($order['date_commande']) ?></td><td><span class="status-badge <?= $order['statut'] === 'Annulée' ? 'is-inactive' : 'is-active' ?>"><?= $h($order['statut']) ?></span></td><td><?= number_format((int) $order['montant'], 0, ',', ' ') ?> Ar</td><td><a href="<?= $h($base_url) ?>commandes/<?= (int) $order['id'] ?><?= $stateQuery ?>">Voir le détail</a></td></tr><?php endforeach; ?></tbody></table></div>
                 <?php if ($pages > 1): ?><nav class="pagination" aria-label="Pagination des commandes"><span>Page <?= (int) $filters['page'] ?> sur <?= (int) $pages ?></span><?php if ($filters['page'] > 1): ?><a class="button secondary" rel="prev" href="<?= $h($page_urls[$filters['page'] - 1]) ?>">Précédente</a><?php endif; ?><?php if ($filters['page'] < $pages): ?><a class="button secondary" rel="next" href="<?= $h($page_urls[$filters['page'] + 1]) ?>">Suivante</a><?php endif; ?></nav><?php endif; ?>
             <?php endif; ?>
         </section>
     </main>
     <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
-    <script nonce="<?= $h($csp_nonce) ?>">document.querySelectorAll('[data-loading-form]').forEach(function(form){form.addEventListener('submit',function(){var button=form.querySelector('button[type="submit"]');var status=form.querySelector('[data-loading-message]');if(button.disabled)return;button.disabled=true;button.textContent='Chargement…';if(status)status.textContent='Chargement des commandes…';});});</script>
+    <script nonce="<?= $h($csp_nonce) ?>">
+        document.querySelectorAll('[data-loading-form]').forEach(function(form){
+            var timer = null;
+            var button = form.querySelector('button[type="submit"]');
+            var status = form.querySelector('[data-loading-message]');
+            form.addEventListener('input', function(event){
+                if (!event.target.matches('input[type="search"]')) return;
+                window.clearTimeout(timer);
+                if (status) status.textContent = 'La recherche des commandes sera lancée dans un court instant.';
+                timer = window.setTimeout(function(){
+                    if (button && !button.disabled) {
+                        if (typeof form.requestSubmit === 'function') form.requestSubmit(button);
+                        else button.click();
+                    }
+                }, 350);
+            });
+            form.addEventListener('submit', function(){
+                window.clearTimeout(timer);
+                if (button && button.disabled) return;
+                if (button) { button.disabled = true; button.textContent = 'Chargement…'; }
+                if (status) status.textContent = 'Chargement des commandes…';
+            });
+        });
+    </script>
 </body>
 </html>
