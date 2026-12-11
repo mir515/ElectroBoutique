@@ -42,7 +42,7 @@
 - [x] Limiter le nombre de demandes de réinitialisation et vérifier l’expiration ainsi que l’usage unique du jeton.
 - [x] Ajouter la vérification de l’adresse e-mail à l’inscription, le renvoi du lien et la confirmation avant tout changement d’adresse.
 - [x] Définir et appliquer les fonctions accessibles avant la vérification de l’adresse e-mail.
-- [ ] Vérifier les parcours visiteur, utilisateur, gestionnaire et administrateur, y compris les tentatives d’accès direct à une route interdite.
+- [x] Vérifier les parcours visiteur, utilisateur, gestionnaire et administrateur, y compris les tentatives d’accès direct à une route interdite.
 
 ## 3. Catégories et catalogue de produits
 
@@ -193,7 +193,7 @@
 
 À réaliser après les fonctions principales, chacune par son responsable, et à signaler comme non résolue si elle n’est pas terminée.
 
-- [ ] Journal des actions d’administration — mir515.
+- [x] Journal des actions d’administration — mir515.
 - [ ] Historique détaillé des commandes — kefla-yup.
 - [x] Corbeille, restauration et suppression définitive réservée à l’administrateur — kefla-yup.
 - [x] Suppression logique avec `deleted_at` pour les clients, catégories et produits ; les commandes conservent leur historique.
@@ -242,3 +242,32 @@
 - [x] Ajouter et exécuter les tests de sécurité de la partie 1 ; noter les résultats constatés (7 tests, 34 assertions, succès).
 - [x] Garder le README, `sql/schema.sql` et `sql/seed.sql` à jour avec les fonctions déjà livrées.
 - [x] Préparer une démonstration des trois fonctions du jalon : réinitialisation, vérification d’e-mail et journal (procédure dans le README).
+## 13. Niveau 3 — Partie 2 : confort et robustesse
+
+Cette liste reprend les 20 fonctions des étapes 1 à 4 de `Avancement_binome_niveau3_partie2.md` : dix tâches attribuées à chaque membre. Les cases suivent l’état indiqué dans ce document.
+
+### mir515 — ETU 1 (3927)
+
+- [x] Journaliser la restauration et la suppression définitive depuis la corbeille.
+- [x] Afficher l’alerte des commandes en retard sur le dashboard.
+- [x] Relier chaque alerte à sa liste filtrée.
+- [x] Ajouter la table des préférences au schéma.
+- [x] Ajouter le choix de langue et les libellés français et anglais.
+- [x] Permettre d’activer et de désactiver les notifications.
+- [x] Enregistrer les préférences côté serveur.
+- [x] Vérifier que les préférences persistent après reconnexion depuis un autre navigateur.
+- [x] Ajouter le bouton de nouvel essai après une erreur réseau.
+- [x] Empêcher les doublons lorsqu’un formulaire est renvoyé.
+
+### kefla-yup — ETU 2 (3877)
+
+- [x] Créer l’écran de la corbeille.
+- [x] Permettre la restauration d’un élément.
+- [x] Permettre à l’administrateur la suppression définitive depuis la corbeille.
+- [x] Appliquer les règles convenues aux données liées lors d’une restauration.
+- [x] Afficher l’alerte de stock bas à partir du seuil du produit.
+- [x] Afficher les alertes avec un texte et une icône, pas seulement une couleur.
+- [x] Calculer les alertes côté base de données.
+- [ ] Afficher un message clair lorsqu’une requête échoue faute de réseau.
+- [ ] Conserver les valeurs du formulaire après l’échec.
+- [ ] Détecter et afficher l’état en ligne ou hors ligne.

@@ -218,7 +218,16 @@ class CatalogController
                 return;
             }
         }
-        $this->db->runQuery('UPDATE ' . $tables[$type] . ' SET deleted_at=NULL WHERE id=? AND deleted_at IS NOT NULL', [(int) $id]);
+        $restored = $this->db->runQuery('UPDATE ' . $tables[$type] . ' SET deleted_at=NULL WHERE id=? AND deleted_at IS NOT NULL', [(int) $id]);
+        if ($restored && $restored->rowCount() === 1) {
+            $actor = $this->session->get('auth_user');
+            $details = [
+                'clients' => 'Client restauré depuis la corbeille',
+                'categories' => 'Catégorie restaurée depuis la corbeille',
+                'produits' => 'Produit restauré depuis la corbeille',
+            ];
+            $this->auditLogger->record(is_array($actor) ? (int) ($actor['id'] ?? 0) : null, 'record.restored', $type, (int) $id, $details[$type]);
+        }
         $this->flash('L’élément a été restauré.');
         $this->app->redirect($this->config->baseUrl() . 'corbeille');
     }
@@ -229,6 +238,15 @@ class CatalogController
         if (!$this->validPost()) { $this->app->response()->status(400); return; }
         $tables = ['clients' => 'clients', 'categories' => 'categories', 'produits' => 'produits'];
         if (!isset($tables[$type])) { $this->notFound(); return; }
+        $retained = $this->db->fetchRow(
+            "SELECT id FROM " . $tables[$type] . " WHERE id=? AND deleted_at IS NOT NULL AND datetime(deleted_at)<=datetime('now','-90 days')",
+            [(int) $id]
+        );
+        if (!$retained) {
+            $this->flash('Les éléments sont conservés au moins 90 jours avant leur suppression définitive.');
+            $this->app->redirect($this->config->baseUrl() . 'corbeille');
+            return;
+        }
         if ($type === 'clients' && $this->db->fetchRow('SELECT id FROM commandes WHERE client_id=? LIMIT 1', [(int) $id])) {
             $this->flash('Ce client est conservé, car des commandes font référence à son historique.');
             $this->app->redirect($this->config->baseUrl() . 'corbeille');

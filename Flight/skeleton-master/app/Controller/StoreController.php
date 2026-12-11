@@ -169,7 +169,27 @@ class StoreController
         // Authentication stores the current account in this session key with
         // at least its id, first name and role label.
         $user = $this->session->get('auth_user');
-        return is_array($user) ? $user : null;
+        if (!is_array($user) || (int) ($user['id'] ?? 0) < 1) { return null; }
+        $current = $this->db->fetchRow(
+            'SELECT u.id,u.prenom,u.nom,u.adresse_email,r.libelle AS role FROM utilisateurs u JOIN roles r ON r.id=u.role_id WHERE u.id=? AND u.actif=1',
+            [(int) $user['id']]
+        );
+        if (!$current) {
+            $this->session->clear()->regenerate(true);
+            return null;
+        }
+        $storedLanguage = $user['langue'] ?? 'fr';
+        $language = in_array($storedLanguage, ['fr', 'en'], true) ? (string) $storedLanguage : 'fr';
+        $user = [
+            'id' => (int) $current['id'],
+            'prenom' => (string) $current['prenom'],
+            'nom' => (string) $current['nom'],
+            'adresse_email' => (string) $current['adresse_email'],
+            'role' => (string) $current['role'],
+            'langue' => $language,
+        ];
+        $this->session->set('auth_user', $user);
+        return $user;
     }
 
     /**

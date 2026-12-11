@@ -17,6 +17,13 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE RESTRICT
 );
 
+CREATE TABLE IF NOT EXISTS preferences_utilisateur (
+    utilisateur_id INTEGER PRIMARY KEY,
+    langue TEXT NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr', 'en')),
+    notifications_actives INTEGER NOT NULL DEFAULT 0 CHECK (notifications_actives IN (0, 1)),
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS verifications_email (
     utilisateur_id INTEGER PRIMARY KEY,
     adresse_email TEXT NOT NULL COLLATE NOCASE,
@@ -66,7 +73,8 @@ CREATE TABLE IF NOT EXISTS clients (
     adresse TEXT,
     ville TEXT,
     date_creation TEXT NOT NULL DEFAULT (datetime('now')),
-    deleted_at TEXT
+    deleted_at TEXT,
+    cle_soumission TEXT
 );
 
 CREATE TABLE IF NOT EXISTS categories (
@@ -108,6 +116,8 @@ CREATE TABLE IF NOT EXISTS commandes (
     date_commande TEXT NOT NULL DEFAULT (datetime('now')),
     notes TEXT,
     date_creation TEXT NOT NULL DEFAULT (datetime('now')),
+    cle_soumission TEXT,
+    date_echeance TEXT,
     FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT,
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL,
     FOREIGN KEY (statut_id) REFERENCES statuts_commande(id) ON DELETE RESTRICT
@@ -152,6 +162,9 @@ CREATE TABLE IF NOT EXISTS journal_actions (
 
 CREATE INDEX IF NOT EXISTS idx_utilisateurs_role ON utilisateurs(role_id);
 CREATE INDEX IF NOT EXISTS idx_clients_nom ON clients(nom, prenom);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_cle_soumission ON clients(cle_soumission) WHERE cle_soumission IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_commandes_cle_soumission ON commandes(cle_soumission) WHERE cle_soumission IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_commandes_echeance_statut ON commandes(date_echeance, statut_id);
 CREATE INDEX IF NOT EXISTS idx_clients_deleted_at ON clients(deleted_at);
 CREATE INDEX IF NOT EXISTS idx_categories_deleted_at ON categories(deleted_at);
 CREATE INDEX IF NOT EXISTS idx_produits_deleted_at ON produits(deleted_at);

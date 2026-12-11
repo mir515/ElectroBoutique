@@ -48,6 +48,8 @@ Aucun serveur de messagerie n’est configuré. En environnement `development`, 
 2. **Vérification d’e-mail** : créer un compte, constater que le profil indique l’adresse non vérifiée et que les commandes sont bloquées, puis ouvrir le lien `verification` du fichier de simulation et confirmer. Après connexion, `security.email_verified` apparaît dans le journal. Pour vérifier un changement d’adresse, saisir la nouvelle adresse dans le profil : l’ancienne reste active jusqu’à confirmation.
 3. **Journal** : ouvrir `/admin/journal` avec le compte administrateur local (`admin` / `admin`). Les événements de sécurité sont paginés et filtrables. Un compte non administrateur reçoit une réponse 403. Les tests automatisés couvrent ce refus et l’interdiction faite à un utilisateur de gérer les statuts.
 
+Pour vérifier les accès directs, saisir `/clients` puis `/commandes/nouvelle` avec un visiteur et un compte Utilisateur : ils ne doivent pas accéder à la gestion. Ouvrir ensuite `/admin/journal` avec un compte Gestionnaire puis Administrateur : seul l’administrateur y accède. `/profil/preferences` est réservé aux comptes connectés.
+
 Pour exécuter les contrôles automatisés : `composer test`. Ils utilisent une base SQLite en mémoire et n’envoient aucun e-mail réel.
 
 ## Base de données
@@ -56,4 +58,4 @@ Pour exécuter les contrôles automatisés : `composer test`. Ils utilisent une 
 - `sql/seed.sql` contient les rôles, statuts et données de démonstration.
 - `migrations/` contient les évolutions appliquées par `php runway migrate`.
 
-Les mots de passe sont enregistrés sous forme hachée. Les suppressions normales de clients, produits et catégories passent par la corbeille ; la suppression définitive est réservée à l’administrateur.
+Les mots de passe sont enregistrés sous forme hachée. Les suppressions normales de clients, produits et catégories passent par la corbeille. Les éléments sont conservés au moins 90 jours ; après ce délai, un administrateur peut les supprimer définitivement depuis la corbeille. Aucune purge automatique n'est activée.
