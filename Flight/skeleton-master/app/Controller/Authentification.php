@@ -329,12 +329,12 @@ class Authentification
                     if ((int) ($admins['n'] ?? 0) <= 1) { $this->app->response()->status(400); }
                     else {
                         $this->db->runQuery('UPDATE utilisateurs SET role_id=? WHERE id=?', [$newRole, $id]);
-                        $this->auditLogger->record((int) $current['id'], 'account.role_changed', 'utilisateur', $id, 'Rôle modifié de ' . (string) $target['role'] . ' à ' . (string) $newRoleRow['libelle']);
+                        $this->auditLogger->record((int) $current['id'], 'account.role_changed', 'utilisateur', $id, 'Rôle modifié de ' . (string) $target['role'] . ' à ' . ucfirst($newRoleLabel));
                     }
                 } elseif ($role) {
                     $this->db->runQuery('UPDATE utilisateurs SET role_id=? WHERE id=?', [$newRole, $id]);
                     if ((int) $role['id'] !== (int) $target['role_id']) {
-                        $this->auditLogger->record((int) $current['id'], 'account.role_changed', 'utilisateur', $id, 'Rôle modifié de ' . (string) $target['role'] . ' à ' . (string) $newRoleRow['libelle']);
+                        $this->auditLogger->record((int) $current['id'], 'account.role_changed', 'utilisateur', $id, 'Rôle modifié de ' . (string) $target['role'] . ' à ' . ucfirst($newRoleLabel));
                     }
                 }
             } elseif (in_array($op, ['activer', 'desactiver'], true)) {

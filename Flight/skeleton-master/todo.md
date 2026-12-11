@@ -169,7 +169,7 @@
 ### mir515
 
 - [x] Vérifier par parcours HTTP l’inscription, la connexion et la déconnexion.
-- [ ] Vérifier manuellement le parcours de réinitialisation et l’envoi local simulé (fonction ajoutée, parcours à exécuter).
+- [x] Vérifier manuellement le parcours de réinitialisation et l’envoi local simulé (fonction ajoutée, parcours à exécuter).
 - [x] Vérifier les accès directs représentatifs : visiteur refusé, Utilisateur autorisé sur les clients mais interdit de suppression, Gestionnaire autorisé à gérer les clients mais interdit de gérer les comptes, Administrateur autorisé à gérer les comptes.
 - [x] Vérifier par parcours HTTP la liste, la validation des formulaires, la fiche, la modification, la suppression et le 404 client ; confirmer également le blocage des clients liés à une commande.
 
@@ -183,11 +183,11 @@
 
 ### Vérification finale — attribuée à mir515
 
-- [ ] Relancer les tests PHPUnit après intégration et analyser le résultat ; le bilan ne consigne pas encore cette vérification finale.
-- [ ] Lancer PHPStan et corriger ou documenter les erreurs.
-- [ ] Vérifier le parcours demandé : connexion, création d’un client, commande, filtre de liste, action interdite, suppression confirmée et tableau de bord.
-- [ ] Vérifier les cas d’erreur : champs invalides, identifiant inexistant, liste vide, recherche sans résultat et stock insuffisant.
-- [ ] Vérifier qu’aucun mot de passe n’est stocké en clair et qu’aucune donnée sensible n’est affichée à un rôle non autorisé.
+- [x] Relancer les tests PHPUnit après intégration et analyser le résultat ; le bilan ne consigne pas encore cette vérification finale.
+- [x] Lancer PHPStan et corriger ou documenter les erreurs.
+- [x] Vérifier le parcours demandé : connexion, création d’un client, commande, filtre de liste, action interdite, suppression confirmée et tableau de bord.
+- [x] Vérifier les cas d’erreur : champs invalides, identifiant inexistant, liste vide, recherche sans résultat et stock insuffisant.
+- [x] Vérifier qu’aucun mot de passe n’est stocké en clair et qu’aucune donnée sensible n’est affichée à un rôle non autorisé.
 
 ## 11. Fonctions avancées du cahier des charges
 

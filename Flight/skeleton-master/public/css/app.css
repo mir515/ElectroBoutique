@@ -406,7 +406,7 @@ dd { margin: 0; }
 .order-lines { display: grid; gap: 1rem; margin: 1rem 0; }
 .order-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7rem, .35fr); gap: .8rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fbfcfe; }
 .table-wrap table { min-width: 42rem; }
-.table-wrap th, .table-wrap td { overflow-wrap: anywhere; }
+.table-wrap th, .table-wrap td { white-space: nowrap; }
 .table-wrap:focus-visible { scroll-margin-block: 1rem; }
 .loading-state { padding: .8rem 1rem; border-left: .25rem solid var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
 .prototype-header { padding: 1rem 0 1.5rem; }
