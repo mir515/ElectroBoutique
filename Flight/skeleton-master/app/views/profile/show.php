@@ -38,6 +38,18 @@ $password_form_token = $password_form_token ?? '';
                 <p class="form-notice" role="status"><?= $h($profile_notice) ?></p>
             <?php endif; ?>
 
+            <?php if (!($email_verified ?? false)): ?>
+                <p class="form-notice" role="status">Votre adresse e-mail n’est pas encore vérifiée. Les commandes et les autres fonctions privées resteront inaccessibles jusque-là.</p>
+            <?php elseif (($pending_email ?? '') !== ''): ?>
+                <p class="form-notice" role="status">Nouvelle adresse en attente de confirmation : <?= $h($pending_email) ?>. Votre adresse actuelle reste utilisée jusqu’à sa vérification.</p>
+            <?php endif; ?>
+            <?php if (!($email_verified ?? false) || ($pending_email ?? '') !== ''): ?>
+                <form method="post" action="<?= $h($base_url) ?>profil/renvoyer-verification">
+                    <input type="hidden" name="csrf_token" value="<?= $h($csrf_token) ?>">
+                    <button class="button button-secondary" type="submit">Renvoyer le lien de vérification</button>
+                </form>
+            <?php endif; ?>
+
                 <section class="profile-section profile-section-card" aria-labelledby="personal-title">
                     <h2 id="personal-title">Informations personnelles</h2>
                     <?php if ($profile_errors): ?><p class="field-error" role="alert">Corrigez les champs signalés.</p><?php endif; ?>

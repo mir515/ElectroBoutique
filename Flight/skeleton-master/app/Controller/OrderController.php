@@ -99,6 +99,7 @@ class OrderController
             $number = 'CMD-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
             $this->db->runQuery('INSERT INTO commandes (numero,client_id,utilisateur_id,statut_id,notes) VALUES (?,?,?,?,?)', [$number, (int) $data['client_id'], $userId ?: null, (int) $pending['id'], $data['notes'] ?: null]);
             $orderId = (int) $this->db->lastInsertId();
+            $this->db->runQuery('INSERT INTO historique_statuts_commande (commande_id,ancien_statut_id,nouveau_statut_id,utilisateur_id) VALUES (?,NULL,?,?)', [$orderId, (int) $pending['id'], $userId ?: null]);
             foreach ($data['lines'] as $line) {
                 $productId = (int) $line['product_id'];
                 $quantity = (int) $line['quantity'];
@@ -125,12 +126,22 @@ class OrderController
         $order = $this->findVisibleOrder((int) $id);
         if (!$order) { $this->notFound(); return; }
         $lines = $this->db->fetchAll('SELECT * FROM lignes_commande WHERE commande_id=? ORDER BY id', [(int) $id]);
+        $statusHistory = $this->db->fetchAll(
+            'SELECT h.date_changement, ancien.libelle AS ancien_statut, nouveau.libelle AS nouveau_statut,
+                    u.prenom, u.nom
+             FROM historique_statuts_commande h
+             LEFT JOIN statuts_commande ancien ON ancien.id=h.ancien_statut_id
+             JOIN statuts_commande nouveau ON nouveau.id=h.nouveau_statut_id
+             LEFT JOIN utilisateurs u ON u.id=h.utilisateur_id
+             WHERE h.commande_id=? ORDER BY h.date_changement ASC,h.id ASC',
+            [(int) $id]
+        );
         $total = 0;
         foreach ($lines as $line) { $total += (int) $line['quantite'] * (int) $line['prix_unitaire']; }
         $state = $this->listState($this->queryData());
         $transitions = $this->transitions((string) $order['statut']);
         $this->render('orders/show.php', 'Détail de la commande', [
-            'order' => $order, 'lines' => $lines, 'total' => $total, 'transitions' => $transitions,
+            'order' => $order, 'lines' => $lines, 'total' => $total, 'transitions' => $transitions, 'status_history' => $statusHistory,
             'can_manage' => $this->canManage(), 'list_url' => $this->listUrl($state), 'notice' => $this->takeFlash(),
         ]);
     }
@@ -157,9 +168,15 @@ class OrderController
         $status = $this->status($target);
         if (!$status) { $this->app->response()->status(409); return; }
         $currentStatus = $this->status((string) $order['statut']);
-        $statement = $currentStatus ? $this->db->runQuery('UPDATE commandes SET statut_id=? WHERE id=? AND statut_id=?', [(int) $status['id'], (int) $id, (int) $currentStatus['id']]) : null;
-        if (!$statement || $statement->rowCount() !== 1) {
-            $this->flash('Le statut a changé entre-temps. Rechargez la commande avant de réessayer.');
+        $this->db->beginTransaction();
+        try {
+            $statement = $currentStatus ? $this->db->runQuery('UPDATE commandes SET statut_id=? WHERE id=? AND statut_id=?', [(int) $status['id'], (int) $id, (int) $currentStatus['id']]) : null;
+            if (!$statement || $statement->rowCount() !== 1) { throw new \DomainException('Le statut a changé entre-temps. Rechargez la commande avant de réessayer.'); }
+            $this->db->runQuery('INSERT INTO historique_statuts_commande (commande_id,ancien_statut_id,nouveau_statut_id,utilisateur_id) VALUES (?,?,?,?)', [(int) $id, (int) $currentStatus['id'], (int) $status['id'], $this->currentUserId() ?: null]);
+            $this->db->commit();
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) { $this->db->rollBack(); }
+            $this->flash($exception instanceof \DomainException ? $exception->getMessage() : 'Le statut n’a pas pu être enregistré. Réessayez.');
             $this->app->redirect($this->config->baseUrl() . 'commandes/' . (int) $id);
             return;
         }
@@ -210,6 +227,7 @@ class OrderController
             $currentStatus = $this->status((string) $current['statut']);
             $changed = $currentStatus ? $this->db->runQuery('UPDATE commandes SET statut_id=? WHERE id=? AND statut_id=?', [(int) $cancelled['id'], (int) $id, (int) $currentStatus['id']]) : null;
             if (!$changed || $changed->rowCount() !== 1) { throw new \DomainException('La commande a déjà été modifiée.'); }
+            $this->db->runQuery('INSERT INTO historique_statuts_commande (commande_id,ancien_statut_id,nouveau_statut_id,utilisateur_id) VALUES (?,?,?,?)', [(int) $id, (int) $currentStatus['id'], (int) $cancelled['id'], $this->currentUserId() ?: null]);
             $lines = $this->db->fetchAll('SELECT produit_id,quantite FROM lignes_commande WHERE commande_id=?', [(int) $id]);
             foreach ($lines as $line) {
                 if ($line['produit_id'] !== null) { $this->db->runQuery('UPDATE produits SET quantite_en_stock=quantite_en_stock+? WHERE id=?', [(int) $line['quantite'], (int) $line['produit_id']]); }
@@ -229,15 +247,121 @@ class OrderController
      * @param array<string,mixed> $values
      * @param array<string,string> $errors
      */
-    private function form(array $values, array $errors, ?string $message): void
+    private function form(array $values, array $errors, ?string $message, ?Collection $order = null): void
     {
         $token = bin2hex(random_bytes(32));
         $this->session->set('order_form_token', $token);
-        $this->render('orders/form.php', 'Nouvelle commande', [
+        $title = $order ? 'Modifier les articles de la commande ' . $order['numero'] : 'Nouvelle commande';
+        $this->render('orders/form.php', $title, [
             'values' => $values, 'errors' => $errors, 'message' => $message, 'form_token' => $token,
+            'order' => $order,
             'clients' => $this->db->fetchAll('SELECT id,prenom,nom FROM clients WHERE deleted_at IS NULL ORDER BY nom,prenom'),
             'products' => $this->db->fetchAll('SELECT id,reference,nom,prix,quantite_en_stock FROM produits WHERE actif=1 AND deleted_at IS NULL ORDER BY nom'),
         ]);
+    }
+
+    /** @param string|int $id */
+    public function editOrder($id): void
+    {
+        $order = $this->findOrder((int) $id);
+        if (!$order) { $this->notFound(); return; }
+        if (!in_array((string) $order['statut'], ['En attente', 'Confirmée'], true)) {
+            $this->flash('Les articles ne peuvent être modifiés que pour une commande en attente ou confirmée.');
+            $this->app->redirect($this->config->baseUrl() . 'commandes/' . (int) $id);
+            return;
+        }
+        $lines = $this->db->fetchAll('SELECT produit_id,quantite FROM lignes_commande WHERE commande_id=? ORDER BY id', [(int) $id]);
+        foreach ($lines as $line) {
+            if ($line['produit_id'] === null || !$this->db->fetchRow('SELECT id FROM produits WHERE id=? AND actif=1 AND deleted_at IS NULL', [(int) $line['produit_id']])) {
+                $this->flash('Cette commande contient un produit retiré du catalogue ; ses articles historiques ne peuvent pas être modifiés.');
+                $this->app->redirect($this->config->baseUrl() . 'commandes/' . (int) $id);
+                return;
+            }
+        }
+        $this->form(['client_id' => (string) $order['client_id'], 'notes' => (string) ($order['notes'] ?? ''), 'lines' => array_map(static function ($line): array { return ['product_id' => (string) $line['produit_id'], 'quantity' => (string) $line['quantite']]; }, $lines)], [], null, $order);
+    }
+
+    /** @param string|int $id */
+    public function updateOrder($id): void
+    {
+        $order = $this->findOrder((int) $id);
+        if (!$order) { $this->notFound(); return; }
+        $data = $this->orderInput();
+        $data['client_id'] = (string) $order['client_id'];
+        if (!$this->validPost()) { $this->form($data, [], 'La session du formulaire a expiré. Réessayez.', $order); return; }
+        if (!in_array((string) $order['statut'], ['En attente', 'Confirmée'], true)) {
+            $this->flash('Les articles ne peuvent plus être modifiés pour cette commande.');
+            $this->app->redirect($this->config->baseUrl() . 'commandes/' . (int) $id);
+            return;
+        }
+        $errors = $this->validateEditedLines($data['lines']);
+        if (strlen((string) $data['notes']) > 2000) { $errors['notes'] = 'Les notes ne peuvent pas dépasser 2 000 caractères.'; }
+        if ($errors) { $this->form($data, $errors, null, $order); return; }
+        if (!$this->consumeToken('order_form_token', $this->scalar($data['form_token'] ?? ''))) {
+            $this->flash('Ce formulaire a déjà été envoyé. Vérifiez la commande.');
+            $this->app->redirect($this->config->baseUrl() . 'commandes/' . (int) $id);
+            return;
+        }
+
+        $this->db->beginTransaction();
+        try {
+            $current = $this->findOrder((int) $id);
+            if (!$current || !in_array((string) $current['statut'], ['En attente', 'Confirmée'], true)) { throw new \DomainException('La commande n’est plus modifiable.'); }
+            $oldLines = $this->db->fetchAll('SELECT produit_id,quantite FROM lignes_commande WHERE commande_id=? ORDER BY id', [(int) $id]);
+            $oldQuantities = [];
+            foreach ($oldLines as $line) {
+                if ($line['produit_id'] === null) { throw new \DomainException('Un ancien article n’est plus lié au catalogue ; la commande ne peut pas être modifiée.'); }
+                $productId = (int) $line['produit_id'];
+                if (!$this->db->fetchRow('SELECT id FROM produits WHERE id=? AND actif=1 AND deleted_at IS NULL', [$productId])) { throw new \DomainException('Un ancien produit a été retiré du catalogue ; la commande ne peut pas être modifiée.'); }
+                $oldQuantities[$productId] = ($oldQuantities[$productId] ?? 0) + (int) $line['quantite'];
+            }
+            $newQuantities = [];
+            foreach ($data['lines'] as $line) { $productId = (int) $line['product_id']; $newQuantities[$productId] = ($newQuantities[$productId] ?? 0) + (int) $line['quantity']; }
+            foreach (array_unique(array_merge(array_keys($oldQuantities), array_keys($newQuantities))) as $productId) {
+                $delta = ($newQuantities[$productId] ?? 0) - ($oldQuantities[$productId] ?? 0);
+                if ($delta > 0) {
+                    $reserved = $this->db->runQuery('UPDATE produits SET quantite_en_stock=quantite_en_stock-? WHERE id=? AND actif=1 AND deleted_at IS NULL AND quantite_en_stock>=?', [$delta, $productId, $delta]);
+                    if ($reserved->rowCount() !== 1) { throw new \DomainException('Stock insuffisant pour un des produits sélectionnés.'); }
+                } elseif ($delta < 0) {
+                    $this->db->runQuery('UPDATE produits SET quantite_en_stock=quantite_en_stock+? WHERE id=?', [abs($delta), $productId]);
+                }
+            }
+            $this->db->runQuery('DELETE FROM lignes_commande WHERE commande_id=?', [(int) $id]);
+            foreach ($data['lines'] as $line) {
+                $product = $this->db->fetchRow('SELECT id,reference,nom,prix FROM produits WHERE id=? AND actif=1 AND deleted_at IS NULL', [(int) $line['product_id']]);
+                if (!$product) { throw new \DomainException('Un des produits sélectionnés n’est plus disponible.'); }
+                $this->db->runQuery('INSERT INTO lignes_commande (commande_id,produit_id,reference_produit,nom_produit,quantite,prix_unitaire) VALUES (?,?,?,?,?,?)', [(int) $id, (int) $product['id'], (string) $product['reference'], (string) $product['nom'], (int) $line['quantity'], (int) $product['prix']]);
+            }
+            $this->db->runQuery('UPDATE commandes SET notes=? WHERE id=?', [$data['notes'] !== '' ? $data['notes'] : null, (int) $id]);
+            $this->db->commit();
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) { $this->db->rollBack(); }
+            $errors = ['lines' => $exception instanceof \DomainException ? $exception->getMessage() : 'La commande n’a pas pu être modifiée. Aucune modification n’a été conservée.'];
+            $this->form($data, $errors, null, $order);
+            return;
+        }
+        $this->flash('Les articles ont été mis à jour. Le stock et le total sont recalculés à partir des lignes enregistrées.');
+        $this->app->redirect($this->config->baseUrl() . 'commandes/' . (int) $id);
+    }
+
+    /** @param array<int,array<string,string>> $lines @return array<string,string> */
+    private function validateEditedLines(array $lines): array
+    {
+        $errors = []; $quantities = [];
+        foreach ($lines as $index => $line) {
+            $productId = (string) ($line['product_id'] ?? ''); $quantity = (string) ($line['quantity'] ?? '');
+            if ($productId === '') { continue; }
+            if (!ctype_digit($productId) || (int) $productId < 1) { $errors['line_' . $index] = 'Choisissez un produit dans cette ligne.'; continue; }
+            if (!ctype_digit($quantity) || (int) $quantity < 1) { $errors['line_' . $index] = 'La quantité doit être un entier supérieur à zéro.'; continue; }
+            $quantities[(int) $productId] = ($quantities[(int) $productId] ?? 0) + (int) $quantity;
+        }
+        if (!$quantities) { $errors['lines'] = 'Ajoutez au moins un produit à la commande.'; }
+        foreach (array_keys($quantities) as $productId) {
+            $product = $this->db->fetchRow('SELECT id FROM produits WHERE id=? AND actif=1 AND deleted_at IS NULL', [$productId]);
+            if (!$product) { $errors['lines'] = 'Un des produits sélectionnés n’est plus disponible.'; continue; }
+            // Final stock availability is checked transactionally using the difference from this order's current reservation.
+        }
+        return $errors;
     }
 
     /** @return array<string,mixed> */

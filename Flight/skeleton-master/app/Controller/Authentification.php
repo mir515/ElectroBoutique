@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use App\Utils\EmailLinkOutbox;
+use App\Utils\AuditLogger;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -22,12 +24,16 @@ class Authentification
     private $db;
     /** @var Session */
     private $session;
-    public function __construct(Engine $app, Config $config, SimplePdo $db, Session $session)
+    /** @var EmailLinkOutbox */ private $emailOutbox;
+    /** @var AuditLogger */ private $auditLogger;
+    public function __construct(Engine $app, Config $config, SimplePdo $db, Session $session, EmailLinkOutbox $emailOutbox, AuditLogger $auditLogger)
     {
         $this->app = $app;
         $this->config = $config;
         $this->db = $db;
         $this->session = $session;
+        $this->emailOutbox = $emailOutbox;
+        $this->auditLogger = $auditLogger;
     }
 
     public function inscription(): void
@@ -58,6 +64,12 @@ class Authentification
                     [(int) $role['id'], $data['prenom'], $data['nom'], $data['adresse_email'], password_hash($data['mot_de_passe'], PASSWORD_DEFAULT)]
                 );
                 $createdUserId = (int) $this->db->lastInsertId();
+                $verificationToken = bin2hex(random_bytes(32));
+                $verificationExpiry = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->modify('+24 hours')->format('Y-m-d H:i:s');
+                $this->db->runQuery(
+                    'INSERT INTO verifications_email (utilisateur_id,adresse_email,verifie_le,jeton_hash,expire_le) VALUES (?,?,NULL,?,?)',
+                    [$createdUserId, $data['adresse_email'], hash('sha256', $verificationToken), $verificationExpiry]
+                );
                 $this->db->commit();
             } catch (Throwable $exception) {
                 if ($this->db->inTransaction()) { $this->db->rollBack(); }
@@ -65,8 +77,16 @@ class Authentification
                 $this->form('inscription', $data, [], 'Impossible de créer le compte pour le moment. Réessayez dans quelques instants.', $returnTo);
                 return;
             }
+            try {
+                $verifyUrl = $this->config->baseUrl() . 'verifier-adresse?jeton=' . rawurlencode($verificationToken);
+                $this->emailOutbox->write('verification', $data['adresse_email'], $verifyUrl);
+                $notice = 'Votre compte est créé. Confirmez votre adresse e-mail depuis le lien envoyé avant d’accéder à votre espace.';
+            } catch (Throwable $exception) {
+                $this->logTechnicalError('Envoi vérification e-mail', $exception);
+                $notice = 'Votre compte est créé, mais le lien n’a pas pu être préparé. Connectez-vous puis renvoyez-le depuis votre profil.';
+            }
             $this->session->regenerate(true);
-            $this->session->set('auth_notice', 'Votre compte est créé. Vous êtes connecté à votre espace ElectroBoutique.');
+            $this->session->set('auth_notice', $notice);
             $this->session->set('auth_user', [
                 'id' => $createdUserId,
                 'prenom' => $data['prenom'],
@@ -75,7 +95,7 @@ class Authentification
                 'role' => 'Utilisateur',
             ]);
             $this->session->set('auth_last_activity', time());
-            $this->app->redirect($returnTo !== '' ? $returnTo : $this->config->baseUrl());
+            $this->app->redirect($this->config->baseUrl() . 'profil');
             return;
         }
         $query = $this->app->request()->query->getData();
@@ -97,7 +117,7 @@ class Authentification
             $attempt = $this->db->fetchRow('SELECT nombre, fenetre_debut, bloque_jusqua FROM tentatives_connexion WHERE cle = ?', [$key]);
             if ($attempt && (int) ($attempt['bloque_jusqua'] ?? 0) > $now) { $this->form('connexion', ['identifiant' => $login], [], 'Connexion temporairement indisponible. Réessayez plus tard.', $returnTo); return; }
 
-            $user = $this->db->fetchRow('SELECT u.id, u.prenom, u.nom, u.adresse_email, u.mot_de_passe_hash, u.actif, r.libelle AS role FROM utilisateurs u JOIN roles r ON r.id = u.role_id WHERE u.adresse_email = ?', [$email]);
+            $user = $this->db->fetchRow('SELECT u.id, u.prenom, u.nom, u.adresse_email, u.mot_de_passe_hash, u.actif, r.libelle AS role, v.verifie_le FROM utilisateurs u JOIN roles r ON r.id = u.role_id LEFT JOIN verifications_email v ON v.utilisateur_id=u.id WHERE u.adresse_email = ?', [$email]);
             if (!$user || !password_verify($data['mot_de_passe'], (string) $user['mot_de_passe_hash']) || (int) $user['actif'] !== 1) {
                 $window = !$attempt || $now - (int) $attempt['fenetre_debut'] > 900 ? $now : (int) $attempt['fenetre_debut'];
                 $count = !$attempt || $window === $now ? 1 : (int) $attempt['nombre'] + 1;
@@ -116,8 +136,167 @@ class Authentification
             }
         }
         $query = $this->app->request()->query->getData();
-        $notice = isset($query['expiree']) ? 'Votre session a expiré. Veuillez vous reconnecter.' : '';
+        $notice = isset($query['expiree'])
+            ? 'Votre session a expiré. Veuillez vous reconnecter.'
+            : (isset($query['adresse-verifiee'])
+                ? 'Votre adresse e-mail a été vérifiée. Vous pouvez vous connecter.'
+                : (isset($query['reinitialisation']) && $query['reinitialisation'] === 'ok'
+                ? 'Votre mot de passe a été modifié. Vous pouvez vous connecter.'
+                : ''));
         $this->form('connexion', [], [], $notice, $this->safeReturnTarget((string) ($query['retour'] ?? '')));
+    }
+
+    public function demanderReinitialisation(): void
+    {
+        $data = $this->app->request()->data->getData();
+        $email = strtolower(trim(is_scalar($data['adresse_email'] ?? null) ? (string) $data['adresse_email'] : ''));
+        if ($this->app->request()->method !== 'POST') {
+            $this->render('auth/password-reset-request.php', 'Mot de passe oublié', 'connexion', ['email' => '', 'notice' => '', 'success' => false]);
+            return;
+        }
+
+        if (!$this->csrfValid()) {
+            $this->app->response()->status(400);
+            $this->render('auth/password-reset-request.php', 'Mot de passe oublié', 'connexion', [
+                'email' => $email,
+                'notice' => 'La session du formulaire a expiré. Réessayez.',
+                'success' => false,
+            ]);
+            return;
+        }
+
+        $genericNotice = 'Si un compte actif correspond à cette adresse, un lien de réinitialisation va être envoyé.';
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) && strlen($email) <= 254) {
+            try {
+                $ip = (string) $this->app->request()->ip;
+                $this->db->beginTransaction();
+                $limited = $this->resetRequestIsLimited($email, $ip, time());
+                $this->db->commit();
+
+                if (!$limited) {
+                    $account = $this->db->fetchRow(
+                        'SELECT id,adresse_email FROM utilisateurs WHERE adresse_email=? COLLATE NOCASE AND actif=1',
+                        [$email]
+                    );
+                    if ($account) {
+                        $token = bin2hex(random_bytes(32));
+                        $tokenHash = hash('sha256', $token);
+                        $expiresAt = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))
+                            ->modify('+30 minutes')
+                            ->format('Y-m-d H:i:s');
+                        $userId = (int) $account['id'];
+
+                        $this->db->beginTransaction();
+                        $this->db->runQuery('DELETE FROM reinitialisations_mot_de_passe WHERE utilisateur_id=?', [$userId]);
+                        $this->db->runQuery(
+                            'INSERT INTO reinitialisations_mot_de_passe (utilisateur_id,jeton_hash,expire_le) VALUES (?,?,?)',
+                            [$userId, $tokenHash, $expiresAt]
+                        );
+                        $this->db->commit();
+
+                        $resetUrl = $this->config->baseUrl() . 'reinitialiser-mot-de-passe?jeton=' . rawurlencode($token);
+                        try {
+                            $this->emailOutbox->write('reinitialisation', (string) $account['adresse_email'], $resetUrl);
+                        } catch (Throwable $exception) {
+                            $this->db->runQuery('DELETE FROM reinitialisations_mot_de_passe WHERE utilisateur_id=? AND jeton_hash=?', [$userId, $tokenHash]);
+                            $this->logResetError('Envoi simulé', $exception);
+                        }
+                    }
+                }
+            } catch (Throwable $exception) {
+                if ($this->db->inTransaction()) { $this->db->rollBack(); }
+                $this->logResetError('Demande', $exception);
+            }
+        } else {
+            // Invalid addresses still count against the source IP to limit abuse.
+            try {
+                $ip = (string) $this->app->request()->ip;
+                $this->db->beginTransaction();
+                $this->resetRequestIsLimited('', $ip, time());
+                $this->db->commit();
+            } catch (Throwable $exception) {
+                if ($this->db->inTransaction()) { $this->db->rollBack(); }
+                $this->logResetError('Limitation des demandes', $exception);
+            }
+        }
+
+        $this->render('auth/password-reset-request.php', 'Mot de passe oublié', 'connexion', [
+            'email' => $email,
+            'notice' => $genericNotice,
+            'success' => true,
+        ]);
+    }
+
+    public function reinitialiserMotDePasse(): void
+    {
+        $request = $this->app->request();
+        $data = $request->data->getData();
+        $query = $request->query->getData();
+        $tokenValue = $request->method === 'POST'
+            ? (is_scalar($data['jeton'] ?? null) ? (string) $data['jeton'] : '')
+            : (is_scalar($query['jeton'] ?? null) ? (string) $query['jeton'] : '');
+        $token = preg_match('/^[a-f0-9]{64}$/D', $tokenValue) === 1 ? $tokenValue : '';
+
+        if ($request->method === 'POST' && !$this->csrfValid()) {
+            $this->app->response()->status(400);
+            $this->renderResetForm($token, [], 'La session du formulaire a expiré. Réessayez.');
+            return;
+        }
+
+        $reset = $this->findValidReset($token);
+        if (!$reset) {
+            $this->app->response()->status(410);
+            $this->renderResetForm('', [], 'Ce lien est invalide, expiré ou déjà utilisé. Demandez un nouveau lien.');
+            return;
+        }
+
+        if ($request->method !== 'POST') {
+            $this->renderResetForm($token, [], '');
+            return;
+        }
+
+        $password = is_scalar($data['nouveau_mot_de_passe'] ?? null) ? (string) $data['nouveau_mot_de_passe'] : '';
+        $confirmation = is_scalar($data['confirmation_mot_de_passe'] ?? null) ? (string) $data['confirmation_mot_de_passe'] : '';
+        $errors = [];
+        if (strlen($password) < 12) { $errors['nouveau_mot_de_passe'] = 'Choisissez au moins 12 caractères.'; }
+        if ($confirmation !== $password) { $errors['confirmation_mot_de_passe'] = 'Les mots de passe ne correspondent pas.'; }
+        if ($errors) {
+            $this->renderResetForm($token, $errors, '');
+            return;
+        }
+
+        try {
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+            $tokenHash = hash('sha256', $token);
+            $this->db->beginTransaction();
+            $current = $this->findValidReset($token);
+            if (!$current) {
+                $this->db->rollBack();
+                $this->app->response()->status(410);
+                $this->renderResetForm('', [], 'Ce lien est invalide, expiré ou déjà utilisé. Demandez un nouveau lien.');
+                return;
+            }
+            $updated = $this->db->runQuery(
+                'UPDATE utilisateurs SET mot_de_passe_hash=? WHERE id=? AND actif=1',
+                [$passwordHash, (int) $current['utilisateur_id']]
+            );
+            $deleted = $this->db->runQuery(
+                'DELETE FROM reinitialisations_mot_de_passe WHERE utilisateur_id=? AND jeton_hash=?',
+                [(int) $current['utilisateur_id'], $tokenHash]
+            );
+            if ($updated->rowCount() !== 1 || $deleted->rowCount() !== 1) {
+                throw new \RuntimeException('Jeton déjà consommé ou compte indisponible.');
+            }
+            $this->db->commit();
+            $this->auditLogger->record((int) $current['utilisateur_id'], 'security.password_reset', 'utilisateur', (int) $current['utilisateur_id'], 'Mot de passe réinitialisé');
+            $this->app->redirect($this->config->baseUrl() . 'connexion?reinitialisation=ok');
+            return;
+        } catch (Throwable $exception) {
+            if ($this->db->inTransaction()) { $this->db->rollBack(); }
+            $this->logResetError('Validation du jeton', $exception);
+            $this->app->response()->status(500);
+            $this->renderResetForm($token, [], 'La modification du mot de passe a échoué. Réessayez avec ce lien.');
+        }
     }
 
     public function deconnexion(): void
@@ -197,7 +376,11 @@ class Authentification
         $this->session->regenerate(true);
         $this->session->set('auth_user', ['id' => (int) $user['id'], 'prenom' => (string) $user['prenom'], 'nom' => (string) $user['nom'], 'adresse_email' => (string) $user['adresse_email'], 'role' => (string) $user['role']]);
         $this->session->set('auth_last_activity', time());
-        $this->session->set('auth_notice', 'Connexion réussie. Bienvenue dans votre espace ElectroBoutique.');
+        $verified = isset($user['verifie_le']) && $user['verifie_le'] !== null;
+        $this->session->set('auth_notice', $verified
+            ? 'Connexion réussie. Bienvenue dans votre espace ElectroBoutique.'
+            : 'Confirmez votre adresse e-mail depuis votre profil pour accéder aux fonctions privées.');
+        if (!$verified) { $this->app->redirect($this->config->baseUrl() . 'profil'); return; }
         $destination = $returnTo !== '' ? $returnTo : (in_array(strtolower((string) $user['role']), ['gestionnaire', 'administrateur'], true)
             ? $this->config->baseUrl() . 'dashboard'
             : $this->config->baseUrl());
@@ -214,6 +397,86 @@ class Authentification
         $basePath = rtrim($this->config->baseUrl(), '/');
         if ($basePath !== '' && $path !== $basePath && strpos($path, $basePath . '/') !== 0) { return ''; }
         return $target;
+    }
+
+    private function resetRequestIsLimited(string $email, string $ip, int $now): bool
+    {
+        $this->db->runQuery('DELETE FROM limites_reinitialisation WHERE fenetre_debut < ?', [$now - 86400]);
+        $subjects = [];
+        if ($email !== '') {
+            $subjects[] = ['hash' => hash('sha256', "email\0" . strtolower($email)), 'limit' => 3];
+        }
+        $subjects[] = ['hash' => hash('sha256', "ip\0" . $ip), 'limit' => 10];
+        $next = [];
+
+        foreach ($subjects as $subject) {
+            $row = $this->db->fetchRow('SELECT nombre,fenetre_debut,dernier_envoi,bloque_jusqua FROM limites_reinitialisation WHERE cle_hash=?', [$subject['hash']]);
+            $windowStart = $row ? (int) $row['fenetre_debut'] : $now;
+            $count = $row ? (int) $row['nombre'] : 0;
+            $lastSent = $row ? (int) $row['dernier_envoi'] : 0;
+            if (!$row || $now - $windowStart >= 3600) {
+                $windowStart = $now;
+                $count = 0;
+                $lastSent = 0;
+            } elseif ((int) ($row['bloque_jusqua'] ?? 0) > $now) {
+                return true;
+            }
+
+            if ($lastSent > 0 && $now - $lastSent < 60) {
+                $this->db->runQuery('UPDATE limites_reinitialisation SET bloque_jusqua=? WHERE cle_hash=?', [$lastSent + 60, $subject['hash']]);
+                return true;
+            }
+            if ($count >= $subject['limit']) {
+                $this->db->runQuery('UPDATE limites_reinitialisation SET bloque_jusqua=? WHERE cle_hash=?', [$windowStart + 3600, $subject['hash']]);
+                return true;
+            }
+            $next[] = ['hash' => $subject['hash'], 'count' => $count + 1, 'window' => $windowStart, 'exists' => $row !== null];
+        }
+
+        foreach ($next as $entry) {
+            if ($entry['exists']) {
+                $this->db->runQuery(
+                    'UPDATE limites_reinitialisation SET nombre=?,fenetre_debut=?,dernier_envoi=?,bloque_jusqua=NULL WHERE cle_hash=?',
+                    [$entry['count'], $entry['window'], $now, $entry['hash']]
+                );
+            } else {
+                $this->db->runQuery(
+                    'INSERT INTO limites_reinitialisation (cle_hash,nombre,fenetre_debut,dernier_envoi,bloque_jusqua) VALUES (?,?,?,?,NULL)',
+                    [$entry['hash'], $entry['count'], $entry['window'], $now]
+                );
+            }
+        }
+        return false;
+    }
+
+    private function findValidReset(string $token): ?Collection
+    {
+        if ($token === '') { return null; }
+        return $this->db->fetchRow(
+            'SELECT r.utilisateur_id FROM reinitialisations_mot_de_passe r
+             JOIN utilisateurs u ON u.id=r.utilisateur_id
+             WHERE r.jeton_hash=? AND r.expire_le>? AND u.actif=1',
+            [hash('sha256', $token), gmdate('Y-m-d H:i:s')]
+        );
+    }
+
+    /** @param array<string,string> $errors */
+    private function renderResetForm(string $token, array $errors, string $notice): void
+    {
+        $this->render('auth/password-reset-form.php', 'Choisir un nouveau mot de passe', 'connexion', [
+            'token' => $token,
+            'errors' => $errors,
+            'notice' => $notice,
+            'valid' => $token !== '' && $this->findValidReset($token) !== null,
+        ]);
+    }
+
+    private function logResetError(string $context, Throwable $exception): void
+    {
+        if ($this->config->isDebug()) {
+            // Do not write the email address, token, or database error message to logs.
+            error_log('[ElectroBoutique][Réinitialisation][' . $context . '] ' . get_class($exception));
+        }
     }
 
     /** @param array<string,mixed> $extra */

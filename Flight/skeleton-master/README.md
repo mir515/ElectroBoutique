@@ -34,7 +34,21 @@ Les migrations créent et mettent à jour la base SQLite. Pour repartir d’une 
 
 Compte administrateur de démonstration : **admin / admin**. Il est réservé à une base locale de démonstration ; changez son mot de passe avant tout déploiement.
 
-Un compte Utilisateur peut être créé depuis la page **Inscription**. La réinitialisation du mot de passe par e-mail est différée et n’est pas disponible pour le moment.
+Un compte Utilisateur peut être créé depuis la page **Inscription**. Les comptes nouvellement créés doivent vérifier leur adresse e-mail avant de consulter les commandes ou d’utiliser les fonctions privées ; le profil, le renvoi du lien et la déconnexion restent accessibles. Le lien expire au bout de 24 heures. Changer l’adresse dans le profil ne remplace pas l’adresse actuelle avant la confirmation de la nouvelle. Les comptes présents avant cette fonctionnalité sont considérés comme vérifiés par la migration.
+
+La page **Mot de passe oublié** permet de demander un lien de réinitialisation : il expire au bout de 30 minutes, ne peut être utilisé qu’une fois et le nouveau mot de passe doit faire au moins 12 caractères. Les demandes sont limitées à une toutes les 60 secondes, avec un maximum de 3 par adresse et par heure et de 10 par adresse IP et par heure. La réponse affichée est la même qu’un compte existe ou non.
+
+### Envoi local simulé des liens de sécurité
+
+Aucun serveur de messagerie n’est configuré. En environnement `development`, avec `APP_DEBUG=true`, les liens de vérification et de réinitialisation sont inscrits dans `app/log/email-links.log`. Ouvrez ce fichier et utilisez le lien sur l’origine locale de l’application (par exemple `http://localhost:8000`). Le fichier contient des jetons de sécurité : il est ignoré par Git, créé avec des permissions privées et situé hors du dossier public. Supprimez-le après vos essais. L’envoi simulé est désactivé hors des environnements locaux ; configurez un véritable service d’e-mail avant de proposer ces fonctions en production.
+
+### Démonstration du jalon sécurité
+
+1. **Réinitialisation** : depuis « Mot de passe oublié », demander un lien pour un compte existant, ouvrir `app/log/email-links.log`, puis utiliser le lien local. La demande affiche la même réponse pour une adresse connue ou inconnue. Après validation, `security.password_reset` apparaît dans le journal.
+2. **Vérification d’e-mail** : créer un compte, constater que le profil indique l’adresse non vérifiée et que les commandes sont bloquées, puis ouvrir le lien `verification` du fichier de simulation et confirmer. Après connexion, `security.email_verified` apparaît dans le journal. Pour vérifier un changement d’adresse, saisir la nouvelle adresse dans le profil : l’ancienne reste active jusqu’à confirmation.
+3. **Journal** : ouvrir `/admin/journal` avec le compte administrateur local (`admin` / `admin`). Les événements de sécurité sont paginés et filtrables. Un compte non administrateur reçoit une réponse 403. Les tests automatisés couvrent ce refus et l’interdiction faite à un utilisateur de gérer les statuts.
+
+Pour exécuter les contrôles automatisés : `composer test`. Ils utilisent une base SQLite en mémoire et n’envoient aucun e-mail réel.
 
 ## Base de données
 

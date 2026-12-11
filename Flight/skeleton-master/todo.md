@@ -37,7 +37,11 @@
 - [x] Créer un contrôle d’autorisation côté serveur pour les rôles Utilisateur, Gestionnaire et Administrateur ; contrôler chaque route et chaque action.
 - [x] Interdire à un utilisateur de changer son rôle ou d’accéder aux données d’un autre en modifiant un identifiant dans l’URL.
 - [x] Créer la gestion des comptes réservée à l’administrateur : liste, détail, activation/désactivation et attribution d’un rôle.
-- [ ] Ajouter la réinitialisation du mot de passe par e-mail avec jeton à usage unique et durée limitée.
+- [x] Ajouter la réinitialisation du mot de passe par e-mail simulé, avec jeton à usage unique et durée limitée.
+- [x] Ajouter la demande, l’envoi simulé, la saisie du nouveau mot de passe et le message générique qui ne révèle pas si le compte existe.
+- [x] Limiter le nombre de demandes de réinitialisation et vérifier l’expiration ainsi que l’usage unique du jeton.
+- [x] Ajouter la vérification de l’adresse e-mail à l’inscription, le renvoi du lien et la confirmation avant tout changement d’adresse.
+- [x] Définir et appliquer les fonctions accessibles avant la vérification de l’adresse e-mail.
 - [ ] Vérifier les parcours visiteur, utilisateur, gestionnaire et administrateur, y compris les tentatives d’accès direct à une route interdite.
 
 ## 3. Catégories et catalogue de produits
@@ -78,6 +82,7 @@
 ### kefla-yup
 
 - [x] Créer une commande pour un client avec une ou plusieurs lignes de produits.
+- [x] Proposer la création d’une commande depuis la fiche client et depuis une carte produit, en préremplissant le client ou le produit sélectionné.
 - [x] Valider côté serveur le client, les produits, les quantités et le stock avant d’enregistrer.
 - [x] Enregistrer dans chaque ligne le nom, la référence et le prix du produit au moment de la commande afin de préserver l’historique.
 - [x] Calculer les montants côté serveur et afficher un total cohérent dans la liste et le détail.
@@ -90,8 +95,9 @@
 - [x] Ajouter une confirmation avant l’annulation ou la suppression et préserver l’historique des ventes.
 - [x] Afficher les états liste vide, recherche sans résultat, chargement, succès et erreur.
 - [x] Vérifier côté serveur les droits sur la consultation, la création, la modification et l’annulation.
-- [x] Limiter la consultation et les actions d’un utilisateur à ses propres commandes, si cette règle est exigée ; le bilan indique que le détail n’applique pas encore ce contrôle de propriété.
-- [ ] Si la modification des lignes de commande est ajoutée, recalculer le total côté serveur à partir des lignes mises à jour ; les lignes ne sont actuellement pas modifiables.
+- [x] Limiter un utilisateur à ses propres commandes en consultation ; réserver les actions de gestion aux rôles autorisés et les vérifier côté serveur.
+- [x] Permettre la modification des lignes de commande en statut En attente ou Confirmée, ajuster le stock en transaction et recalculer le total côté serveur à partir des lignes mises à jour.
+- [x] Enregistrer et afficher l’historique chronologique des changements de statut (ancien statut, nouveau statut, utilisateur et date).
 
 ## 6. Tableau de bord
 
@@ -138,7 +144,7 @@
 - [x] Prévoir sur chaque écran attribué des états distincts de chargement, succès, erreur, liste vide et recherche sans résultat ; fournir un texte explicatif et une action utile lorsque possible.
 - [x] Rendre les écrans attribués adaptés aux petits écrans, au clavier et aux lecteurs d’écran ; ajouter les libellés, le focus visible et les régions de tableaux défilantes. Contraste mesuré : texte principal 14,35:1, texte secondaire 6,06:1, liens 6,72:1 et focus 4,77:1 sur fond blanc.
 
-### Validation frontend — attribuée à Mir
+### Validation frontend — attribuée à Mir515
 
 - [ ] Parcourir les écrans dans un navigateur avec les rôles Visiteur, Utilisateur, Gestionnaire et Administrateur ; vérifier que navigation, actions visibles et réponses d’accès refusé sont cohérentes.
 - [ ] Vérifier les principaux écrans sur ordinateur et téléphone, avec clavier seul ; corriger les débordements, contrôles difficiles à atteindre et messages peu lisibles.
@@ -163,7 +169,7 @@
 ### mir515
 
 - [x] Vérifier par parcours HTTP l’inscription, la connexion et la déconnexion.
-- [ ] Vérifier la réinitialisation du mot de passe (fonctionnalité toujours différée).
+- [ ] Vérifier manuellement le parcours de réinitialisation et l’envoi local simulé (fonction ajoutée, parcours à exécuter).
 - [x] Vérifier les accès directs représentatifs : visiteur refusé, Utilisateur autorisé sur les clients mais interdit de suppression, Gestionnaire autorisé à gérer les clients mais interdit de gérer les comptes, Administrateur autorisé à gérer les comptes.
 - [x] Vérifier par parcours HTTP la liste, la validation des formulaires, la fiche, la modification, la suppression et le 404 client ; confirmer également le blocage des clients liés à une commande.
 
@@ -189,5 +195,50 @@
 
 - [ ] Journal des actions d’administration — mir515.
 - [ ] Historique détaillé des commandes — kefla-yup.
-- [ ] Corbeille et restauration — kefla-yup.
-- [ ] Clarifier avec l’enseignant si la suppression logique avec `deleted_at` est exigée pour les entités ; le projet utilise actuellement `actif` pour les produits et des règles de clés étrangères pour préserver les données liées.
+- [x] Corbeille, restauration et suppression définitive réservée à l’administrateur — kefla-yup.
+- [x] Suppression logique avec `deleted_at` pour les clients, catégories et produits ; les commandes conservent leur historique.
+
+## 12. Niveau 3 — Partie 1 : sécurité du compte et traçabilité
+
+### Prérequis du niveau 2
+
+- [x] Produits, commandes et lignes fonctionnent ; le total est calculé à partir des lignes enregistrées.
+- [x] Recherche, filtres et tri du catalogue et des commandes sont appliqués côté serveur.
+- [x] La suppression logique des clients, catégories et produits est en place.
+- [x] Le tableau de bord, le profil et les retours principaux à l’utilisateur sont présents.
+- [x] Le README, `sql/schema.sql` et `sql/seed.sql` décrivent les fonctions actuelles et les données de démonstration.
+
+### kefla-yup - Mot de passe oublié
+
+- [x] Créer les pages de demande et de saisie d’un nouveau mot de passe.
+- [x] Générer un jeton aléatoire, stocker son empreinte et sa date d’expiration, puis l’invalider après usage.
+- [x] Envoyer le lien par un mécanisme simulé documenté.
+- [x] Répondre avec le même message que l’adresse existe ou non et limiter les demandes rapprochées.
+- [x] Expliquer la durée de validité choisie et pourquoi le jeton expire et ne sert qu’une fois.
+
+### kefla-yup - Vérification de l’adresse e-mail
+
+- [x] Ajouter l’état de vérification et le jeton associé.
+- [x] Envoyer et permettre de renvoyer le lien de vérification.
+- [x] Définir les accès avant vérification et vérifier la nouvelle adresse avant de remplacer l’ancienne.
+
+### mir515 - Journal des actions sensibles
+
+- [x] Prévoir la table `journal_actions` dans les migrations et `sql/schema.sql`.
+- [ ] Enregistrer les connexions échouées, suppressions et changements de rôle sans consigner de mot de passe ou de jeton.
+- [x] Créer `/admin/journal`, réservé à l’administrateur, avec pagination et filtres par action, utilisateur et date.
+- [x] Justifier les actions journalisées et vérifier qu’aucune donnée sensible n’est enregistrée.
+
+### mir515 - Historique des statuts de commande
+
+- [x] Créer une table liée à la commande, aux statuts précédent et suivant, à l’utilisateur et à la date.
+- [x] Enregistrer chaque transition autorisée côté serveur et l’afficher chronologiquement dans le détail.
+- [x] Contrôler côté serveur les transitions de statut permises.
+
+### kefla-yup - Tests de sécurité et jalon
+
+- [x] Tester les jetons expirés et réutilisés, le message générique et la limitation des demandes.
+- [x] Vérifier qu’un non-administrateur reçoit un refus en ouvrant le journal et qu’un utilisateur ne peut pas changer un statut.
+- [x] Ajouter et exécuter les tests de sécurité de la partie 1 ; noter les résultats constatés (7 tests, 34 assertions, succès).
+- [x] Garder le README, `sql/schema.sql` et `sql/seed.sql` à jour avec les fonctions déjà livrées.
+- [x] Préparer une démonstration des trois fonctions du jalon : réinitialisation, vérification d’e-mail et journal (procédure dans le README).
