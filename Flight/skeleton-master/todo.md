@@ -225,7 +225,7 @@
 ### mir515 - Journal des actions sensibles
 
 - [x] Prévoir la table `journal_actions` dans les migrations et `sql/schema.sql`.
-- [ ] Enregistrer les connexions échouées, suppressions et changements de rôle sans consigner de mot de passe ou de jeton.
+- [x] Enregistrer les connexions échouées, suppressions et changements de rôle sans consigner de mot de passe ou de jeton.
 - [x] Créer `/admin/journal`, réservé à l’administrateur, avec pagination et filtres par action, utilisateur et date.
 - [x] Justifier les actions journalisées et vérifier qu’aucune donnée sensible n’est enregistrée.
 

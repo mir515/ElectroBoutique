@@ -123,6 +123,8 @@ class Authentification
                 $count = !$attempt || $window === $now ? 1 : (int) $attempt['nombre'] + 1;
                 $blocked = $count >= 5 ? $now + 900 : null;
                 $this->db->runQuery('INSERT INTO tentatives_connexion (cle,nombre,fenetre_debut,bloque_jusqua) VALUES (?,?,?,?) ON CONFLICT(cle) DO UPDATE SET nombre=excluded.nombre,fenetre_debut=excluded.fenetre_debut,bloque_jusqua=excluded.bloque_jusqua', [$key, $count, $window, $blocked]);
+                // Never persist the submitted identifier, password, IP, or throttle key in the audit journal.
+                $this->auditLogger->record(isset($user['id']) ? (int) $user['id'] : null, 'auth.login_failed', 'utilisateur', isset($user['id']) ? (int) $user['id'] : null, 'Échec de connexion');
                 $this->form('connexion', ['identifiant' => $login], [], 'Adresse e-mail ou identifiant, ou mot de passe, incorrect.', $returnTo);
                 return;
             }
@@ -314,7 +316,7 @@ class Authentification
             $id = (int) ($post['id'] ?? 0);
             $op = (string) ($post['action'] ?? '');
             $current = $this->session->get('auth_user');
-            $target = $this->db->fetchRow('SELECT u.id, r.libelle AS role FROM utilisateurs u JOIN roles r ON r.id=u.role_id WHERE u.id=?', [$id]);
+            $target = $this->db->fetchRow('SELECT u.id, u.role_id, r.libelle AS role FROM utilisateurs u JOIN roles r ON r.id=u.role_id WHERE u.id=?', [$id]);
             if (!$target) { $this->app->response()->status(404); }
             elseif ($id === (int) $current['id'] && ($op === 'desactiver' || $op === 'role')) { $this->app->response()->status(400); }
             elseif ($op === 'role') {
@@ -325,8 +327,16 @@ class Authentification
                 if ($role && strtolower((string) $target['role']) === 'administrateur' && $newRoleLabel !== 'administrateur') {
                     $admins = $this->db->fetchRow("SELECT COUNT(*) AS n FROM utilisateurs u JOIN roles r ON r.id=u.role_id WHERE r.libelle='Administrateur' COLLATE NOCASE AND u.actif=1");
                     if ((int) ($admins['n'] ?? 0) <= 1) { $this->app->response()->status(400); }
-                    else { $this->db->runQuery('UPDATE utilisateurs SET role_id=? WHERE id=?', [$newRole, $id]); }
-                } elseif ($role) { $this->db->runQuery('UPDATE utilisateurs SET role_id=? WHERE id=?', [$newRole, $id]); }
+                    else {
+                        $this->db->runQuery('UPDATE utilisateurs SET role_id=? WHERE id=?', [$newRole, $id]);
+                        $this->auditLogger->record((int) $current['id'], 'account.role_changed', 'utilisateur', $id, 'Rôle modifié de ' . (string) $target['role'] . ' à ' . (string) $newRoleRow['libelle']);
+                    }
+                } elseif ($role) {
+                    $this->db->runQuery('UPDATE utilisateurs SET role_id=? WHERE id=?', [$newRole, $id]);
+                    if ((int) $role['id'] !== (int) $target['role_id']) {
+                        $this->auditLogger->record((int) $current['id'], 'account.role_changed', 'utilisateur', $id, 'Rôle modifié de ' . (string) $target['role'] . ' à ' . (string) $newRoleRow['libelle']);
+                    }
+                }
             } elseif (in_array($op, ['activer', 'desactiver'], true)) {
                 if ($op === 'desactiver' && strtolower((string) $target['role']) === 'administrateur') {
                     $admins = $this->db->fetchRow("SELECT COUNT(*) AS n FROM utilisateurs u JOIN roles r ON r.id=u.role_id WHERE r.libelle='Administrateur' COLLATE NOCASE AND u.actif=1");

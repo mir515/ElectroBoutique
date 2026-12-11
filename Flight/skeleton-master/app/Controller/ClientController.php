@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use App\Utils\AuditLogger;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -25,6 +26,8 @@ class ClientController
     private $session;
     /** @var Config */
     private $config;
+    /** @var AuditLogger */
+    private $auditLogger;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session, Config $config)
     {
@@ -32,6 +35,7 @@ class ClientController
         $this->db = $db;
         $this->session = $session;
         $this->config = $config;
+        $this->auditLogger = new AuditLogger($db, $config);
     }
 
     public function index(): void
@@ -223,6 +227,8 @@ class ClientController
         }
         try {
             $this->db->runQuery("UPDATE clients SET deleted_at=datetime('now') WHERE id=? AND deleted_at IS NULL", [(int) $id]);
+            $actor = $this->session->get('auth_user');
+            $this->auditLogger->record(is_array($actor) ? (int) ($actor['id'] ?? 0) : null, 'client.deleted', 'client', (int) $id, 'Client placé dans la corbeille');
         } catch (PDOException $exception) {
             $this->logTechnicalError('Suppression client', $exception);
             $this->flash('Impossible de supprimer ce client pour le moment. Il a été conservé.');

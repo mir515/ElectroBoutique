@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use App\Utils\AuditLogger;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -17,6 +18,7 @@ class CatalogController
     /** @var SimplePdo */ private $db;
     /** @var Session */ private $session;
     /** @var Config */ private $config;
+    /** @var AuditLogger */ private $auditLogger;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session, Config $config)
     {
@@ -24,6 +26,7 @@ class CatalogController
         $this->db = $db;
         $this->session = $session;
         $this->config = $config;
+        $this->auditLogger = new AuditLogger($db, $config);
     }
 
     public function categories(): void
@@ -91,6 +94,8 @@ class CatalogController
         $products = $this->db->fetchRow('SELECT COUNT(*) AS total FROM produits WHERE categorie_id=? AND deleted_at IS NULL', [(int) $id]);
         if ((int) ($products['total'] ?? 0) > 0) { $this->flash('Réaffectez d’abord les produits de cette catégorie avant de la supprimer.'); $this->app->redirect($this->config->baseUrl() . 'categories'); return; }
         $this->db->runQuery("UPDATE categories SET deleted_at=datetime('now') WHERE id=? AND deleted_at IS NULL", [(int) $id]);
+        $actor = $this->session->get('auth_user');
+        $this->auditLogger->record(is_array($actor) ? (int) ($actor['id'] ?? 0) : null, 'category.deleted', 'categorie', (int) $id, 'Catégorie placée dans la corbeille');
         $this->flash('Catégorie placée dans la corbeille.');
         $this->app->redirect($this->config->baseUrl() . 'categories');
     }
@@ -178,6 +183,8 @@ class CatalogController
         if (!$this->findProduct((int) $id)) { $this->notFound(); return; }
         // Order lines retain their reference/name/price snapshots; FK sets produit_id to NULL.
         $this->db->runQuery("UPDATE produits SET deleted_at=datetime('now') WHERE id=? AND deleted_at IS NULL", [(int) $id]);
+        $actor = $this->session->get('auth_user');
+        $this->auditLogger->record(is_array($actor) ? (int) ($actor['id'] ?? 0) : null, 'product.deleted', 'produit', (int) $id, 'Produit placé dans la corbeille');
         $this->flash('Produit placé dans la corbeille. Son historique de commande est conservé.');
         $this->app->redirect($this->config->baseUrl() . 'produits');
     }
@@ -227,7 +234,11 @@ class CatalogController
             $this->app->redirect($this->config->baseUrl() . 'corbeille');
             return;
         }
-        $this->db->runQuery('DELETE FROM ' . $tables[$type] . ' WHERE id=? AND deleted_at IS NOT NULL', [(int) $id]);
+        $deleted = $this->db->runQuery('DELETE FROM ' . $tables[$type] . ' WHERE id=? AND deleted_at IS NOT NULL', [(int) $id]);
+        if ($deleted && $deleted->rowCount() === 1) {
+            $actor = $this->session->get('auth_user');
+            $this->auditLogger->record(is_array($actor) ? (int) ($actor['id'] ?? 0) : null, 'record.purged', $type, (int) $id, 'Élément supprimé définitivement de la corbeille');
+        }
         $this->flash('L’élément a été supprimé définitivement.');
         $this->app->redirect($this->config->baseUrl() . 'corbeille');
     }
