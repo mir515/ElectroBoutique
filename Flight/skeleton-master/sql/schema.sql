@@ -126,6 +126,19 @@ CREATE TABLE IF NOT EXISTS lignes_commande (
     FOREIGN KEY (produit_id) REFERENCES produits(id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS historique_statuts_commande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    commande_id INTEGER NOT NULL,
+    ancien_statut_id INTEGER,
+    nouveau_statut_id INTEGER NOT NULL,
+    utilisateur_id INTEGER,
+    date_changement TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
+    FOREIGN KEY (ancien_statut_id) REFERENCES statuts_commande(id) ON DELETE SET NULL,
+    FOREIGN KEY (nouveau_statut_id) REFERENCES statuts_commande(id) ON DELETE RESTRICT,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+);
+
 CREATE TABLE IF NOT EXISTS journal_actions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     utilisateur_id INTEGER,
@@ -147,5 +160,6 @@ CREATE INDEX IF NOT EXISTS idx_produits_actifs_nom ON produits(actif, nom);
 CREATE INDEX IF NOT EXISTS idx_commandes_client_date ON commandes(client_id, date_commande DESC);
 CREATE INDEX IF NOT EXISTS idx_commandes_statut_date ON commandes(statut_id, date_commande DESC);
 CREATE INDEX IF NOT EXISTS idx_lignes_commande_commande ON lignes_commande(commande_id);
+CREATE INDEX IF NOT EXISTS idx_historique_statuts_commande_date ON historique_statuts_commande(commande_id, date_changement, id);
 CREATE INDEX IF NOT EXISTS idx_journal_entite_date ON journal_actions(type_entite, entite_id, date_creation DESC);
 CREATE INDEX IF NOT EXISTS idx_limites_reinitialisation_fenetre ON limites_reinitialisation(fenetre_debut);

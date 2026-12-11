@@ -96,8 +96,8 @@
 - [x] Afficher les états liste vide, recherche sans résultat, chargement, succès et erreur.
 - [x] Vérifier côté serveur les droits sur la consultation, la création, la modification et l’annulation.
 - [x] Limiter un utilisateur à ses propres commandes en consultation ; réserver les actions de gestion aux rôles autorisés et les vérifier côté serveur.
-- [ ] Si la modification des lignes de commande est ajoutée, recalculer le total côté serveur à partir des lignes mises à jour ; les lignes ne sont actuellement pas modifiables.
-- [ ] Enregistrer et afficher l’historique chronologique des changements de statut (ancien statut, nouveau statut, utilisateur et date).
+- [x] Permettre la modification des lignes de commande en statut En attente ou Confirmée, ajuster le stock en transaction et recalculer le total côté serveur à partir des lignes mises à jour.
+- [x] Enregistrer et afficher l’historique chronologique des changements de statut (ancien statut, nouveau statut, utilisateur et date).
 
 ## 6. Tableau de bord
 
@@ -231,8 +231,8 @@
 
 ### mir515 - Historique des statuts de commande
 
-- [ ] Créer une table liée à la commande, aux statuts précédent et suivant, à l’utilisateur et à la date.
-- [ ] Enregistrer chaque transition autorisée côté serveur et l’afficher chronologiquement dans le détail.
+- [x] Créer une table liée à la commande, aux statuts précédent et suivant, à l’utilisateur et à la date.
+- [x] Enregistrer chaque transition autorisée côté serveur et l’afficher chronologiquement dans le détail.
 - [x] Contrôler côté serveur les transitions de statut permises.
 
 ### kefla-yup - Tests de sécurité et jalon

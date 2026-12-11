@@ -58,6 +58,8 @@ $router->group('', function (Router $router): void {
     }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
     $router->group('', function (Router $router): void {
+        $router->get('/commandes/@id:[0-9]+/modifier', [OrderController::class, 'editOrder']);
+        $router->post('/commandes/@id:[0-9]+/modifier', [OrderController::class, 'updateOrder']);
         $router->post('/commandes/@id:[0-9]+/statut', [OrderController::class, 'changeStatus']);
         $router->get('/commandes/@id:[0-9]+/annuler', [OrderController::class, 'confirmCancel']);
         $router->post('/commandes/@id:[0-9]+/annuler', [OrderController::class, 'cancel']);
