@@ -17,13 +17,13 @@ cd Flight/skeleton-master
 composer install
 test -f app/config/config.php || cp app/config/config_sample.php app/config/config.php
 test -f .env || cp .env.example .env
-php runway migrate
+php runway setup
 composer start
 ```
 
 L’application est ensuite accessible à l’adresse <http://localhost:8000>.
 
-Les migrations créent et mettent à jour la base SQLite. Pour repartir d’une base vide, supprimer le fichier `database.sqlite`, puis relancer `php runway migrate`.
+`php runway setup` initialise une base SQLite vide depuis `sql/schema.sql` et `sql/seed.sql`. La commande refuse d’écraser une base déjà initialisée. Pour repartir de zéro, sauvegardez puis supprimez `database.sqlite`, et relancez `php runway setup`.
 
 ## Comptes et rôles
 
@@ -32,9 +32,9 @@ Les migrations créent et mettent à jour la base SQLite. Pour repartir d’une 
 - **Gestionnaire** : gère les clients, produits, catégories et commandes.
 - **Administrateur** : dispose aussi de la gestion des comptes et de la corbeille.
 
-Compte administrateur de démonstration : **admin / admin**. Il est réservé à une base locale de démonstration ; changez son mot de passe avant tout déploiement.
+Comptes de démonstration réservés à une base locale : **admin / admin** (Administrateur) et **gestionnaire / Gestionnaire123!** (Gestionnaire). Ils sont créés par `php runway setup` depuis `sql/seed.sql` ; changez ou supprimez ces comptes avant tout déploiement.
 
-Un compte Utilisateur peut être créé depuis la page **Inscription**. Les comptes nouvellement créés doivent vérifier leur adresse e-mail avant de consulter les commandes ou d’utiliser les fonctions privées ; le profil, le renvoi du lien et la déconnexion restent accessibles. Le lien expire au bout de 24 heures. Changer l’adresse dans le profil ne remplace pas l’adresse actuelle avant la confirmation de la nouvelle. Les comptes présents avant cette fonctionnalité sont considérés comme vérifiés par la migration.
+Un compte Utilisateur peut être créé depuis la page **Inscription**. Les comptes nouvellement créés doivent vérifier leur adresse e-mail avant de consulter les commandes ou d’utiliser les fonctions privées ; le profil, le renvoi du lien et la déconnexion restent accessibles. Le lien expire au bout de 24 heures. Changer l’adresse dans le profil ne remplace pas l’adresse actuelle avant la confirmation de la nouvelle. Les comptes de démonstration du seed sont considérés comme vérifiés.
 
 La page **Mot de passe oublié** permet de demander un lien de réinitialisation : il expire au bout de 30 minutes, ne peut être utilisé qu’une fois et le nouveau mot de passe doit faire au moins 12 caractères. Les demandes sont limitées à une toutes les 60 secondes, avec un maximum de 3 par adresse et par heure et de 10 par adresse IP et par heure. La réponse affichée est la même qu’un compte existe ou non.
 
@@ -56,6 +56,6 @@ Pour exécuter les contrôles automatisés : `composer test`. Ils utilisent une 
 
 - `sql/schema.sql` décrit les tables et leurs relations.
 - `sql/seed.sql` contient les rôles, statuts et données de démonstration.
-- `migrations/` contient les évolutions appliquées par `php runway migrate`.
+- `sql/schema.sql` est le schéma complet de référence et `sql/seed.sql` fournit les rôles, comptes et données de démonstration.
 
 Les mots de passe sont enregistrés sous forme hachée. Les suppressions normales de clients, produits et catégories passent par la corbeille. Les éléments sont conservés au moins 90 jours ; après ce délai, un administrateur peut les supprimer définitivement depuis la corbeille. Aucune purge automatique n'est activée.

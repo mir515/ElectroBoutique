@@ -110,7 +110,8 @@ class Authentification
             if (!$this->csrfValid()) { $this->form('connexion', [], [], 'La session du formulaire a expiré. Réessayez.'); return; }
             $data = $this->postData();
             $login = strtolower(trim($data['identifiant']));
-            $email = $login === 'admin' ? 'admin@electroboutique.local' : $login;
+            $demoAccounts = ['admin' => 'admin@electroboutique.local', 'gestionnaire' => 'gestionnaire@electroboutique.local'];
+            $email = $demoAccounts[$login] ?? $login;
             $returnTo = $this->safeReturnTarget($data['return_to']);
             $ip = (string) $this->app->request()->ip;
             $key = hash('sha256', $login . '|' . $ip);

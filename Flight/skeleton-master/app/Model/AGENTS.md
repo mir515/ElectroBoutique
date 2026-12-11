@@ -25,8 +25,8 @@ Database entities via **flightphp/active-record** only. One table (or clear mapp
 7. **`isHydrated()`** — check after `find()` before trusting properties (see `PostController`).
 8. **Dirty data / mass assign:** use `copyFrom` / `dirty` carefully; never mass-assign untrusted request arrays without allowlisting fields.
 9. **Relationships** — define `$relations` per ActiveRecord docs; do not invent Laravel-style `hasMany()` method APIs unless they exist in this library.
-10. **Schema changes** belong in `migrations/*.sql`, not in model constructors.
-11. **Raw SQL** for reports/migrations: inject `SimplePdo` in the controller/command — models stay ActiveRecord-centric.
+10. **Schema changes** belong in `sql/schema.sql`; update `sql/seed.sql` when demonstration data changes.
+11. **Raw SQL** for reports and setup: inject `SimplePdo` in the controller/command — models stay ActiveRecord-centric.
 
 Docs: https://docs.flightphp.com/awesome-plugins/active-record
 

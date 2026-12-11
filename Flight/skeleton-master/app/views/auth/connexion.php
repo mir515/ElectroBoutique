@@ -53,9 +53,10 @@ $csp_nonce = $csp_nonce ?? '';
 
         <?php if ($demo_credentials): ?>
             <aside class="demo-access" aria-label="Accès de démonstration pour l’enseignant">
-                <strong>Compte administrateur de démonstration</strong>
-                <span>Identifiant : <code>admin</code></span>
-                <span>Mot de passe : <code>admin</code></span>
+                <strong>Comptes de test</strong>
+                <span>Administrateur — identifiant : <code>admin</code> · mot de passe : <code>admin</code></span>
+                <span>Gestionnaire — identifiant : <code>gestionnaire</code> · mot de passe : <code>Gestionnaire123!</code></span>
+                <small>Ces comptes sont réservés aux essais locaux. L’aperçu n’est affiché qu’en mode debug.</small>
             </aside>
         <?php endif; ?>
 

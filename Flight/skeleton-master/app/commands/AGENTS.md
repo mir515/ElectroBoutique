@@ -4,7 +4,7 @@ Read root [AGENTS.md](../../AGENTS.md) first. Security: [SECURITY.md](../../SECU
 
 ## Purpose
 
-CLI commands for this project, discovered by **Runway**. Example: `MigrateCommand` → `php runway migrate`.
+CLI commands for this project, discovered by **Runway**. Example: `SetupDatabaseCommand` → `php runway setup`.
 
 ## Critical layout nuance
 
@@ -21,9 +21,9 @@ Do **not** move commands to `app/Command/` without updating Runway discovery (`.
 
 1. **Extend** `flight\commands\AbstractBaseCommand` (from runway package).
 2. **Constructor:** `public function __construct(array $config)` where `$config` is Runway’s config merge (includes `runway` keys from config.php / `.runway-config.json`) — **not** automatically `App\Utils\Config`.
-3. **Register the command name** in `parent::__construct('migrate', 'Description', $config)`.
+3. **Register the command name** in `parent::__construct('setup', 'Description', $config)`.
 4. **I/O:** `$this->app()->io()` for info/ok/error (adhocore CLI).
-5. **App config / DB:** load like `MigrateCommand` does — `Env::load`, `require config.php`, `Config::mergeEnv`, `DatabaseFactory::create`. Do not assume web bootstrap already ran with Dice.
+5. **App config / DB:** load `Env::load`, `require config.php`, `Config::mergeEnv`, `DatabaseFactory::create` as done by `SetupDatabaseCommand`. Do not assume web bootstrap already ran with Dice.
 6. **`services.php` early-return:** Runway requires `services.php` with **array** `$config` and no Engine. Full Tracy/Dice wiring is skipped — your command must be self-contained for config/DB.
 7. **Only document commands that exist** after `php runway --help`.
 8. **Do not** productize around `ai:init` / `ai:generate-instructions` for this skeleton’s story.
