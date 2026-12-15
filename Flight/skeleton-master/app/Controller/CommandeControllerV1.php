@@ -50,6 +50,12 @@ class CommandeControllerV1
             return;
         }
 
+        $erreurs = CommandeModel::valider($data);
+        if ($erreurs) {
+            Reponse::erreur($this->messageErreurs($erreurs), 400);
+            return;
+        }
+
         try {
             $id = CommandeModel::creer($data);
         } catch (\InvalidArgumentException | \PDOException $exception) {
@@ -65,7 +71,8 @@ class CommandeControllerV1
     public function modifier($id): void
     {
         $orderId = (int) $id;
-        if (CommandeModel::trouver($orderId) === null) {
+        $commande = CommandeModel::trouver($orderId);
+        if ($commande === null) {
             \Flight::json(['error' => 'order_not_found'], 404);
             return;
         }
@@ -73,6 +80,12 @@ class CommandeControllerV1
         $data = $this->jsonBody();
         if ($data === null || !$this->validUpdateData($data)) {
             \Flight::json(['error' => 'invalid_order_data'], 400);
+            return;
+        }
+
+        $erreurs = CommandeModel::valider(array_merge($commande, $data));
+        if ($erreurs) {
+            Reponse::erreur($this->messageErreurs($erreurs), 400);
             return;
         }
 
@@ -103,6 +116,14 @@ class CommandeControllerV1
     {
         $data = json_decode(\Flight::request()->getBody(), true);
         return is_array($data) ? $data : null;
+    }
+
+    /** @param array<string,string> $errors */
+    private function messageErreurs(array $errors): string
+    {
+        $messages = [];
+        foreach ($errors as $field => $message) { $messages[] = $field . ' : ' . $message; }
+        return implode('; ', $messages);
     }
 
     /** @param array<string,mixed> $data */
