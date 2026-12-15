@@ -8,6 +8,8 @@ use App\Controller\StoreController;
 use App\Controller\OrderController;
 use App\Controller\DashboardController;
 use App\Controller\ProfileController;
+use App\Controller\EmailVerificationController;
+use App\Controller\AdminJournalController;
 use App\Middleware\AdministrateurMiddleware;
 use App\Middleware\AuthentificationMiddleware;
 use App\Middleware\GestionnaireMiddleware;
@@ -20,7 +22,24 @@ $router->group('', function (Router $router): void {
     $router->post('/connexion', [Authentification::class, 'connexion']);
     $router->get('/inscription', [Authentification::class, 'inscription']);
     $router->post('/inscription', [Authentification::class, 'inscription']);
+    $router->get('/mot-de-passe-oublie', [Authentification::class, 'demanderReinitialisation']);
+    $router->post('/mot-de-passe-oublie', [Authentification::class, 'demanderReinitialisation']);
+    $router->get('/reinitialiser-mot-de-passe', [Authentification::class, 'reinitialiserMotDePasse']);
+    $router->post('/reinitialiser-mot-de-passe', [Authentification::class, 'reinitialiserMotDePasse']);
+    $router->get('/verifier-adresse', [EmailVerificationController::class, 'confirm']);
+    $router->post('/verifier-adresse', [EmailVerificationController::class, 'confirm']);
     $router->post('/deconnexion', [Authentification::class, 'deconnexion']);
+
+    $router->group('', function (Router $router): void {
+        $router->get('/produits/@id:[0-9]+', [CatalogController::class, 'product']);
+        $router->get('/commandes', [OrderController::class, 'index']);
+        $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show']);
+        $router->get('/profil', [ProfileController::class, 'show']);
+        $router->post('/profil', [ProfileController::class, 'update']);
+        $router->post('/profil/preferences', [ProfileController::class, 'updatePreferences']);
+        $router->post('/profil/renvoyer-verification', [ProfileController::class, 'resendVerification']);
+        $router->post('/profil/mot-de-passe', [ProfileController::class, 'changePassword']);
+    }, [AuthentificationMiddleware::class]);
 
     $router->group('', function (Router $router): void {
         $router->get('/clients', [ClientController::class, 'index']);
@@ -30,15 +49,9 @@ $router->group('', function (Router $router): void {
         $router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'modifier']);
         $router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'mettreAJour']);
         $router->get('/produits', [CatalogController::class, 'products']);
-        $router->get('/produits/@id:[0-9]+', [CatalogController::class, 'product']);
-        $router->get('/commandes', [OrderController::class, 'index']);
         $router->get('/commandes/nouvelle', [OrderController::class, 'newOrder']);
         $router->post('/commandes/nouvelle', [OrderController::class, 'createOrder']);
-        $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show']);
-        $router->get('/profil', [ProfileController::class, 'show']);
-        $router->post('/profil', [ProfileController::class, 'update']);
-        $router->post('/profil/mot-de-passe', [ProfileController::class, 'changePassword']);
-    }, [AuthentificationMiddleware::class]);
+    }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
     $router->group('', function (Router $router): void {
         $router->get('/clients/@id:[0-9]+/supprimer', [ClientController::class, 'confirmerSuppression']);
@@ -46,6 +59,8 @@ $router->group('', function (Router $router): void {
     }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
     $router->group('', function (Router $router): void {
+        $router->get('/commandes/@id:[0-9]+/modifier', [OrderController::class, 'editOrder']);
+        $router->post('/commandes/@id:[0-9]+/modifier', [OrderController::class, 'updateOrder']);
         $router->post('/commandes/@id:[0-9]+/statut', [OrderController::class, 'changeStatus']);
         $router->get('/commandes/@id:[0-9]+/annuler', [OrderController::class, 'confirmCancel']);
         $router->post('/commandes/@id:[0-9]+/annuler', [OrderController::class, 'cancel']);
@@ -71,9 +86,16 @@ $router->group('', function (Router $router): void {
     }, [AuthentificationMiddleware::class, GestionnaireMiddleware::class]);
 
     $router->group('', function (Router $router): void {
+        $router->get('/corbeille', [CatalogController::class, 'trash']);
+        $router->post('/corbeille/@type:(clients|categories|produits)/@id:[0-9]+/restaurer', [CatalogController::class, 'restoreTrash']);
+        $router->post('/corbeille/@type:(clients|categories|produits)/@id:[0-9]+/supprimer-definitivement', [CatalogController::class, 'purgeTrash']);
         $router->get('/utilisateurs', [Authentification::class, 'utilisateurs']);
         $router->get('/utilisateurs/@id:[0-9]+', [Authentification::class, 'utilisateur']);
         $router->post('/utilisateurs', [Authentification::class, 'utilisateurs']);
+    }, [AuthentificationMiddleware::class, AdministrateurMiddleware::class]);
+
+    $router->group('/admin', function (Router $router): void {
+        $router->get('/journal', [AdminJournalController::class, 'index']);
     }, [AuthentificationMiddleware::class, AdministrateurMiddleware::class]);
 
     $router->get('*', [StoreController::class, 'notFound']);

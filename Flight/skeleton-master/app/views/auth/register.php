@@ -5,6 +5,7 @@ $csrf_token = $csrf_token ?? '';
 $values = $values ?? [];
 $errors = $errors ?? [];
 $notice = $notice ?? '';
+$return_to = $return_to ?? '';
 $csp_nonce = $csp_nonce ?? '';
 ?>
 <!DOCTYPE html>
@@ -16,8 +17,10 @@ $csp_nonce = $csp_nonce ?? '';
     <title><?= htmlspecialchars($page_title, ENT_QUOTES) ?> — ElectroBoutique</title>
 </head>
 <body class="auth-page">
-    <main class="auth-card">
-        <a class="auth-brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>">ElectroBoutique</a>
+    <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
+    <main id="contenu">
+        <section class="auth-card">
+        <p class="eyebrow">Créer un accès</p>
         <h1>Votre espace boutique</h1>
         <p class="page-intro">Créez votre compte pour accéder aux outils de gestion ElectroBoutique.</p>
 
@@ -25,8 +28,11 @@ $csp_nonce = $csp_nonce ?? '';
             <p class="form-error" role="alert"><strong>Erreur :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p>
         <?php endif; ?>
 
-        <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>inscription" method="post" class="auth-form">
+        <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>inscription" method="post" class="auth-form" data-offline-form>
+            <p class="form-notice" role="status" aria-live="polite" data-offline-status hidden></p>
+            <button class="button secondary" type="button" data-offline-retry hidden>Réessayer l’envoi</button>
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
+            <input type="hidden" name="return_to" value="<?= htmlspecialchars($return_to, ENT_QUOTES) ?>">
 
             <div class="form-field">
                 <label for="prenom">Prénom</label>
@@ -62,7 +68,9 @@ $csp_nonce = $csp_nonce ?? '';
             <button class="auth-submit" type="submit">Créer mon compte</button>
         </form>
 
-        <p class="auth-links">Vous avez déjà un compte ? <a href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion">Se connecter</a></p>
+        <p class="auth-links">Vous avez déjà un compte ? <a href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion<?= $return_to !== '' ? '?' . htmlspecialchars(http_build_query(['retour' => $return_to]), ENT_QUOTES) : '' ?>">Se connecter</a></p>
+        </section>
     </main>
+    <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
 </body>
 </html>

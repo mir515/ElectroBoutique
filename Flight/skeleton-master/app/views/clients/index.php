@@ -22,21 +22,8 @@ $stateQuery = $state ? '?' . http_build_query($state) : '';
     <title>Clients — ElectroBoutique</title>
 </head>
 <body>
-    <header class="site-header">
-        <a class="brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>">ElectroBoutique</a>
-        <nav class="site-nav" aria-label="Navigation principale">
-            <?php foreach ($navigation as $item): ?>
-                <a href="<?= htmlspecialchars($item['url'] ?? '', ENT_QUOTES) ?>"<?= !empty($item['active']) ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($item['label'] ?? '', ENT_QUOTES) ?></a>
-            <?php endforeach; ?>
-            <?php if (is_array($user)): ?>
-                <form class="logout-form" action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>deconnexion" method="post">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
-                    <button class="logout-button" type="submit">Déconnexion</button>
-                </form>
-            <?php endif; ?>
-        </nav>
-    </header>
-    <main>
+    <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
+    <main id="contenu">
         <section class="panel">
             <div class="section-heading">
                 <div><p class="eyebrow">Relation client</p><h1>Clients</h1><p class="muted"><?= (int) $total ?> client<?= (int) $total > 1 ? 's' : '' ?> trouvé<?= (int) $total > 1 ? 's' : '' ?></p></div>
@@ -80,7 +67,7 @@ $stateQuery = $state ? '?' . http_build_query($state) : '';
             <?php elseif ((int) $total === 0): ?>
                 <div class="empty-state"><h2>Aucun client pour le moment</h2><p>Ajoutez un client pour commencer à suivre ses commandes.</p><a class="button" href="<?= htmlspecialchars($new_url, ENT_QUOTES) ?>">Ajouter le premier client</a></div>
             <?php else: ?>
-                <div class="table-wrap">
+                <div class="table-wrap" role="region" aria-label="Liste des clients" tabindex="0">
                     <table>
                         <thead><tr><th>Client</th><th>Adresse e-mail</th><th>Téléphone</th><th>Ville</th><th>Ajouté le</th><th></th></tr></thead>
                         <tbody>
@@ -108,5 +95,6 @@ $stateQuery = $state ? '?' . http_build_query($state) : '';
             <?php endif; ?>
         </section>
     </main>
+    <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
 </body>
 </html>

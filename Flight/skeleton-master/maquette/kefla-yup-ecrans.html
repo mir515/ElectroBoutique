@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maquettes — catalogue et gestion ElectroBoutique</title>
+    <link rel="stylesheet" href="../public/css/app.css">
+</head>
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu des maquettes</a>
+    <main id="contenu">
+        <header class="prototype-header">
+            <p class="eyebrow">Maquettes fonctionnelles · Itiela</p>
+            <h1>Catalogue et gestion ElectroBoutique</h1>
+            <p class="muted">Parcours prévus pour les catégories, les produits, les commandes, le tableau de bord et le profil.</p>
+            <nav class="prototype-nav" aria-label="Parcourir les maquettes">
+                <a class="button secondary" href="#categories">Catégories</a>
+                <a class="button secondary" href="#produits">Produits</a>
+                <a class="button secondary" href="#commandes">Commandes</a>
+                <a class="button secondary" href="#dashboard">Tableau de bord</a>
+                <a class="button secondary" href="#profil">Profil</a>
+            </nav>
+        </header>
+
+        <section class="prototype-screen" id="categories" aria-labelledby="categories-title">
+            <h2 id="categories-title">1. Catégories · liste, détail et formulaire</h2>
+            <article class="panel">
+                <div class="section-heading"><div><p class="eyebrow">Catalogue</p><h3>Catégories</h3><p class="muted">Organisez les produits et retrouvez les articles associés.</p></div><a class="button" href="#categorie-form">Ajouter une catégorie</a></div>
+                <div class="table-wrap" role="region" aria-label="Exemple de liste des catégories" tabindex="0"><table><thead><tr><th>Nom</th><th>Produits</th><th>Actions</th></tr></thead><tbody><tr><td><a href="#categorie-detail">Éclairage</a></td><td>12</td><td><a href="#categorie-form">Modifier</a> · <a href="#confirmation">Supprimer</a></td></tr></tbody></table></div>
+                <div class="prototype-states"><p class="form-notice" role="status">Catégorie enregistrée.</p><div class="empty-state"><h4>Aucune catégorie</h4><p>Créez une catégorie pour classer les produits.</p><a class="button secondary" href="#categorie-form">Créer une catégorie</a></div></div>
+            </article>
+            <div class="prototype-two-col">
+                <article class="panel" id="categorie-detail"><p class="eyebrow">Détail</p><h3>Éclairage</h3><p>Équipements d’éclairage intérieur et extérieur.</p><h4>Produits associés</h4><ul><li>Lampe LED · ELEC-014 · 25 en stock</li><li>Projecteur extérieur · ELEC-028 · 0 en stock</li></ul></article>
+                <article class="panel" id="categorie-form"><p class="eyebrow">Formulaire</p><h3>Modifier la catégorie</h3><div class="form-field"><label>Nom</label><input value="Éclairage" aria-invalid="true"><span class="field-error" role="alert">Ce nom de catégorie est déjà utilisé.</span></div><div class="form-field"><label>Description</label><textarea rows="3">Équipements d’éclairage</textarea></div><div class="actions"><button class="button" type="button">Enregistrer</button><button class="button secondary" type="button">Annuler</button></div></article>
+            </div>
+        </section>
+
+        <section class="prototype-screen" id="produits" aria-labelledby="produits-title">
+            <h2 id="produits-title">2. Produits · recherche, filtres, pagination et détail</h2>
+            <article class="panel">
+                <div class="section-heading"><div><p class="eyebrow">Catalogue</p><h3>Produits</h3><p class="muted">Recherche et filtres conservés lorsque vous revenez d’une fiche.</p></div><a class="button" href="#produit-form">Ajouter un produit</a></div>
+                <form class="filter-form"><div class="filter-field filter-search"><label>Recherche</label><input type="search" value="lampe" placeholder="Nom, référence ou marque"></div><div class="filter-field"><label>Catégorie</label><select><option>Éclairage</option></select></div><div class="filter-field"><label>Niveau de stock</label><select><option>Tous les niveaux</option></select></div><div class="filter-field"><label>Trier par</label><select><option>Nom</option></select></div><button class="button" type="button">Appliquer</button></form>
+                <p class="muted">2 produits · page 1 sur 4</p>
+                <div class="table-wrap" role="region" aria-label="Exemple de liste des produits" tabindex="0"><table><thead><tr><th>Référence</th><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Actions</th></tr></thead><tbody><tr><td>ELEC-014</td><td>Lampe LED</td><td>Éclairage</td><td>18 000 Ar</td><td><span class="status-badge is-active">Disponible · 25</span></td><td><a href="#produit-detail">Détail</a> · <a href="#produit-form">Modifier</a></td></tr><tr><td>ELEC-028</td><td>Projecteur extérieur</td><td>Éclairage</td><td>95 000 Ar</td><td><span class="status-badge is-inactive">Rupture</span></td><td><a href="#produit-detail">Détail</a></td></tr></tbody></table></div>
+                <nav class="pagination" aria-label="Pagination des produits"><a class="button secondary" href="#produits">Précédente</a><span>Page 1 sur 4</span><a class="button secondary" href="#produits">Suivante</a></nav>
+                <div class="prototype-states"><p class="loading-state" role="status">Chargement du catalogue…</p><div class="empty-state"><h4>Aucun produit ne correspond à cette recherche</h4><p>Essayez un autre terme ou retirez les filtres.</p><a href="#produits">Effacer les filtres</a></div></div>
+            </article>
+            <div class="prototype-two-col">
+                <article class="panel" id="produit-detail"><p class="eyebrow">Fiche produit · Éclairage</p><h3>Lampe LED</h3><dl class="detail-list"><dt>Référence</dt><dd>ELEC-014</dd><dt>Prix</dt><dd>18 000 Ar</dd><dt>Stock</dt><dd>25 · seuil d’alerte 5</dd><dt>Catégorie</dt><dd>Éclairage</dd></dl><div class="actions"><a class="button secondary" href="#produits">Retour à la liste filtrée</a><a class="button" href="#produit-form">Modifier</a><button class="button button-danger" type="button">Supprimer</button></div></article>
+                <article class="panel" id="produit-form"><p class="eyebrow">Formulaire produit</p><h3>Modifier le produit</h3><div class="form-grid"><div class="form-field"><label>Référence</label><input value="ELEC-014"></div><div class="form-field"><label>Nom</label><input value="Lampe LED"></div><div class="form-field"><label>Prix (Ar)</label><input value="18000"></div><div class="form-field"><label>Quantité</label><input value="25"></div><div class="form-field"><label>Seuil minimal</label><input value="5"></div><div class="form-field"><label>Catégorie</label><select><option>Éclairage</option></select></div></div><p class="form-notice" role="status">Produit enregistré.</p><button class="button" type="button">Enregistrer</button></article>
+            </div>
+        </section>
+
+        <section class="prototype-screen" id="commandes" aria-labelledby="commandes-title">
+            <h2 id="commandes-title">3. Commandes · création, lecture et statut</h2>
+            <article class="panel"><div class="section-heading"><div><p class="eyebrow">Ventes</p><h3>Commandes</h3><p class="muted">Filtrez par client, statut et période.</p></div><a class="button" href="#commande-form">Créer une commande</a></div>
+                <form class="filter-form"><div class="filter-field filter-search"><label>Recherche</label><input type="search" placeholder="Numéro ou nom du client"></div><div class="filter-field"><label>Client</label><select><option>Tous les clients</option></select></div><div class="filter-field"><label>Statut</label><select><option>Tous les statuts</option></select></div><div class="filter-field"><label>Période</label><input type="date"></div><button class="button" type="button">Filtrer</button></form>
+                <div class="table-wrap" role="region" aria-label="Exemple de liste des commandes" tabindex="0"><table><thead><tr><th>Numéro</th><th>Client</th><th>Date</th><th>Statut</th><th>Total</th><th>Action</th></tr></thead><tbody><tr><td>CMD-2026-014</td><td>Aina Ranaivo</td><td>08/12/2026</td><td><span class="status-badge is-active">Confirmée</span></td><td>131 000 Ar</td><td><a href="#commande-detail">Voir le détail</a></td></tr></tbody></table></div>
+                <div class="prototype-states"><p class="loading-state" role="status">Chargement des commandes…</p><div class="empty-state"><h4>Aucune commande ne correspond aux critères</h4><p>Modifiez la recherche ou effacez les filtres.</p><a href="#commandes">Effacer les filtres</a></div></div>
+            </article>
+            <div class="prototype-two-col">
+                <article class="panel" id="commande-form"><p class="eyebrow">Nouvelle commande</p><h3>Client et articles</h3><div class="form-field"><label>Client</label><select><option>Aina Ranaivo</option></select></div><div class="table-wrap" role="region" aria-label="Lignes de la commande" tabindex="0"><table><thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead><tbody><tr><td>Lampe LED</td><td>2</td><td>18 000 Ar</td><td>36 000 Ar</td></tr><tr><td>Projecteur extérieur</td><td>1</td><td>95 000 Ar</td><td>95 000 Ar</td></tr><tr><th colspan="3">Total calculé</th><th>131 000 Ar</th></tr></tbody></table></div><p class="field-error" role="alert">Stock insuffisant pour un produit sélectionné.</p><button class="button" type="button">Enregistrer la commande</button></article>
+                <article class="panel" id="commande-detail"><p class="eyebrow">Détail de commande</p><h3>CMD-2026-014</h3><p>Client : Aina Ranaivo · 08/12/2026</p><div class="table-wrap" role="region" aria-label="Articles enregistrés" tabindex="0"><table><thead><tr><th>Article au moment de la vente</th><th>Qté</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead><tbody><tr><td>Lampe LED · ELEC-014</td><td>2</td><td>18 000 Ar</td><td>36 000 Ar</td></tr><tr><td>Projecteur extérieur · ELEC-028</td><td>1</td><td>95 000 Ar</td><td>95 000 Ar</td></tr><tr><th colspan="3">Total</th><th>131 000 Ar</th></tr></tbody></table></div><div class="form-field"><label>Faire évoluer le statut</label><select><option>Expédiée</option></select></div><div class="actions"><button class="button" type="button">Mettre à jour</button><a class="button button-danger" href="#confirmation">Annuler la commande</a></div></article>
+            </div>
+        </section>
+
+        <section class="prototype-screen" id="dashboard" aria-labelledby="dashboard-title">
+            <h2 id="dashboard-title">4. Tableau de bord</h2>
+            <article class="panel dashboard-panel"><div><p class="eyebrow">Vue d’ensemble</p><h3>Activité de la boutique</h3><p class="muted">Période affichée : du 1 au 8 décembre 2026</p></div><form class="dashboard-period"><div class="form-field"><label>Du</label><input type="date" value="2026-12-01"></div><div class="form-field"><label>Au</label><input type="date" value="2026-12-08"></div><button class="button" type="button">Afficher</button></form><div class="metric-grid"><article class="metric-card"><p class="metric-label">Commandes</p><strong class="metric-value">18</strong><p class="muted">Créées pendant la période</p></article><article class="metric-card"><p class="metric-label">Ventes</p><strong class="metric-value">2 480 000 Ar</strong><p class="muted">Commandes confirmées ou terminées</p></article><article class="metric-card metric-warning"><p class="metric-label">À réapprovisionner</p><strong class="metric-value">4</strong><p class="muted">Rupture ou sous le seuil minimal</p></article></div><div class="dashboard-chart"><h4>Ventes par jour</h4><div class="empty-state"><p>Le graphique des ventes apparaît ici ; si aucune vente n’existe, un message explique l’absence de données.</p></div></div><div class="link-grid"><a class="link-card" href="#commandes">Commandes à traiter →</a><a class="link-card" href="#produits">Produits à réapprovisionner →</a></div></article>
+        </section>
+
+        <section class="prototype-screen" id="profil" aria-labelledby="profil-title">
+            <h2 id="profil-title">5. Profil et sécurité du compte</h2>
+            <div class="prototype-two-col"><article class="panel"><p class="eyebrow">Compte</p><h3>Informations personnelles</h3><div class="form-grid"><div class="form-field"><label>Prénom</label><input value="Aina"></div><div class="form-field"><label>Nom</label><input value="Ranaivo"></div><div class="form-field form-field-wide"><label>Adresse e-mail</label><input type="email" value="aina@example.mg"></div></div><p class="muted">Rôle : Utilisateur · ce champ ne peut pas être modifié depuis le profil.</p><p class="form-notice" role="status">Profil enregistré.</p><button class="button" type="button">Enregistrer mes informations</button></article><article class="panel"><p class="eyebrow">Action sensible</p><h3>Changer le mot de passe</h3><p class="muted">L’ancien mot de passe est demandé avant l’enregistrement.</p><div class="form-field"><label>Mot de passe actuel</label><input type="password"></div><div class="form-field"><label>Nouveau mot de passe</label><input type="password"><small class="field-error" role="alert">Le mot de passe doit contenir au moins 12 caractères.</small></div><div class="form-field"><label>Confirmation</label><input type="password"></div><button class="button" type="button">Changer le mot de passe</button></article></div>
+        </section>
+
+        <section class="prototype-screen" id="confirmation" aria-labelledby="confirmation-title"><h2 id="confirmation-title">Confirmation avant action sensible</h2><article class="panel confirmation-card"><p class="eyebrow">Confirmation requise</p><h3>Annuler la commande CMD-2026-014 ?</h3><p>La commande et ses lignes resteront dans l’historique. Le stock des produits encore au catalogue sera rétabli.</p><div class="actions"><button class="button button-danger" type="button">Confirmer l’annulation</button><a class="button secondary" href="#commande-detail">Garder la commande</a></div></article></section>
+    </main>
+</body>
+</html>

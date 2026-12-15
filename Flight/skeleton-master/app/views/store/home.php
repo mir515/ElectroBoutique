@@ -6,6 +6,9 @@ $navigation = $navigation ?? [];
 $base_url = $base_url ?? '/';
 $csrf_token = $csrf_token ?? '';
 $notice = $notice ?? '';
+$products = $products ?? [];
+$customer = is_array($user) && strtolower((string) ($user['role'] ?? '')) === 'utilisateur';
+$can_manage = is_array($user) && in_array(strtolower((string) ($user['role'] ?? '')), ['gestionnaire', 'administrateur'], true);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -16,25 +19,15 @@ $notice = $notice ?? '';
     <title>Accueil — ElectroBoutique</title>
 </head>
 <body>
-    <header class="site-header">
-        <a class="brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>">ElectroBoutique</a>
-        <nav class="site-nav" aria-label="Navigation principale">
-            <?php foreach ($navigation as $item): ?>
-                <a href="<?= htmlspecialchars($item['url'] ?? '', ENT_QUOTES) ?>"<?= !empty($item['active']) ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($item['label'] ?? '', ENT_QUOTES) ?></a>
-            <?php endforeach; ?>
-            <?php if (is_array($user)): ?>
-                <form class="logout-form" action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>deconnexion" method="post">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
-                    <button class="logout-button" type="submit">Déconnexion</button>
-                </form>
-            <?php endif; ?>
-        </nav>
-    </header>
-    <main>
-        <section class="hero-panel">
+    <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
+    <main id="contenu">
+        <section class="hero-panel<?= $user === null || $customer ? ' storefront-hero' : '' ?>">
             <?php if ($notice !== ""): ?><p class="form-notice" role="status"><strong>Information :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p><?php endif; ?>
-            <p class="eyebrow">Gestion de boutique</p>
-            <?php if (is_array($user)): ?>
+            <p class="eyebrow"><?= $user === null || $customer ? 'Matériel électrique sélectionné avec soin' : 'Espace de gestion' ?></p>
+            <?php if ($customer): ?>
+                <h1>Bienvenue chez ElectroBoutique<?= isset($user['prenom']) ? ', ' . htmlspecialchars($user['prenom'], ENT_QUOTES) : '' ?></h1>
+                <p class="hero-copy">Parcourez notre sélection de produits électriques.</p>
+            <?php elseif (is_array($user)): ?>
                 <h1>Bienvenue<?= isset($user['prenom']) ? ', ' . htmlspecialchars($user['prenom'], ENT_QUOTES) : '' ?></h1>
                 <p class="hero-copy">Retrouvez les outils ElectroBoutique autorisés pour votre compte.</p>
                 <?php if (!empty($quick_links)): ?>
@@ -47,14 +40,51 @@ $notice = $notice ?? '';
                     </div>
                 <?php endif; ?>
             <?php else: ?>
-                <h1>Bienvenue chez ElectroBoutique</h1>
-                <p class="hero-copy">Votre espace de gestion pour le matériel et les équipements électriques.</p>
-                <div class="actions">
-                    <a class="button" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion">Se connecter</a>
-                    <a class="button secondary" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>inscription">Créer un compte</a>
+                <h1>Le matériel électrique pour vos projets</h1>
+                <p class="hero-copy">Découvrez les produits disponibles chez ElectroBoutique. Connectez-vous pour consulter leur fiche détaillée.</p>
+            <?php endif; ?>
+        </section>
+
+        <section class="storefront-catalogue" id="catalogue" aria-labelledby="catalogue-title">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">Sélection ElectroBoutique</p>
+                    <h2 id="catalogue-title">Nos produits</h2>
+                    <p class="muted"><?= count($products) ?> produit<?= count($products) === 1 ? '' : 's' ?> à découvrir</p>
+                </div>
+            </div>
+
+            <?php if (!$products): ?>
+                <div class="empty-state">
+                    <h3>Le catalogue se prépare</h3>
+                    <p>Les produits disponibles apparaîtront ici très bientôt.</p>
+                </div>
+            <?php else: ?>
+                <div class="product-grid">
+                    <?php foreach ($products as $product): ?>
+                        <article class="product-card">
+                            <a class="product-card-link" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>produits/<?= (int) $product['id'] ?>" aria-label="Voir la fiche de <?= htmlspecialchars($product['nom'], ENT_QUOTES) ?>">
+                                <div class="product-card-top" aria-hidden="true"><span>EB</span></div>
+                                <div class="product-card-content">
+                                    <p class="product-category"><?= htmlspecialchars($product['categorie_nom'] ?? 'Équipement électrique', ENT_QUOTES) ?></p>
+                                    <h3><?= htmlspecialchars($product['nom'], ENT_QUOTES) ?></h3>
+                                    <?php if (!empty($product['marque'])): ?><p class="product-brand"><?= htmlspecialchars($product['marque'], ENT_QUOTES) ?></p><?php endif; ?>
+                                    <?php if (!empty($product['description'])): ?><p class="product-description"><?= htmlspecialchars($product['description'], ENT_QUOTES) ?></p><?php endif; ?>
+                                    <div class="product-card-bottom">
+                                        <p class="product-price"><span>Prix indicatif</span><strong><?= number_format((int) $product['prix'], 0, ',', ' ') ?></strong></p>
+                                        <span class="status-badge <?= (int) $product['quantite_en_stock'] > 0 ? 'is-active' : 'is-inactive' ?>"><?= (int) $product['quantite_en_stock'] > 0 ? 'Disponible' : 'Indisponible' ?></span>
+                                    </div>
+                                </div>
+                            </a>
+                            <?php if ($can_manage && (int) $product['quantite_en_stock'] > 0): ?>
+                                <div class="product-card-actions"><a class="button" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>commandes/nouvelle?produit=<?= (int) $product['id'] ?>">Créer une commande</a></div>
+                            <?php endif; ?>
+                        </article>
+                    <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </section>
     </main>
+    <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
 </body>
 </html>

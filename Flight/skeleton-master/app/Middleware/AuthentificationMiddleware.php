@@ -42,15 +42,25 @@ class AuthentificationMiddleware
         $userId = is_array($sessionUser) ? (int) ($sessionUser['id'] ?? 0) : 0;
         $now = time();
 
-        if ($userId < 1 || !is_numeric($lastActivity) || ($now - (int) $lastActivity) > self::IDLE_TIMEOUT_SECONDS) {
+        if ($userId < 1) {
+            $this->session->clear()->regenerate(true);
+            $returnTo = (string) $this->app->request()->url;
+            $this->app->redirect(
+                $this->config->baseUrl() . 'connexion?retour=' . rawurlencode($returnTo)
+            );
+            return false;
+        }
+
+        if (!is_numeric($lastActivity) || ($now - (int) $lastActivity) > self::IDLE_TIMEOUT_SECONDS) {
             $this->expireSession();
             return false;
         }
 
         $user = $this->db->fetchRow(
-            'SELECT u.id, u.prenom, u.nom, u.adresse_email, r.libelle AS role
+            'SELECT u.id, u.prenom, u.nom, u.adresse_email, r.libelle AS role, v.verifie_le
              FROM utilisateurs u
              INNER JOIN roles r ON r.id = u.role_id
+             LEFT JOIN verifications_email v ON v.utilisateur_id = u.id
              WHERE u.id = ? AND u.actif = 1',
             [$userId]
         );
@@ -68,6 +78,16 @@ class AuthentificationMiddleware
             'role' => (string) $user['role'],
         ]);
         $this->session->set('auth_last_activity', $now);
+        $path = parse_url((string) $this->app->request()->url, PHP_URL_PATH);
+        $basePath = (string) parse_url($this->config->baseUrl(), PHP_URL_PATH);
+        if ($basePath !== '' && strpos((string) $path, rtrim($basePath, '/') . '/') === 0) {
+            $path = substr((string) $path, strlen(rtrim($basePath, '/')));
+        }
+        if ($user['verifie_le'] === null && !in_array((string) $path, ['/profil', '/profil/mot-de-passe', '/profil/renvoyer-verification'], true)) {
+            $this->session->set('auth_notice', 'Confirmez votre adresse e-mail depuis votre profil pour accéder aux fonctions privées.');
+            $this->app->redirect($this->config->baseUrl() . 'profil');
+            return false;
+        }
         return true;
     }
 

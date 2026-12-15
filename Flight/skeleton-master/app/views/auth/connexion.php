@@ -5,6 +5,8 @@ $csrf_token = $csrf_token ?? '';
 $values = $values ?? [];
 $errors = $errors ?? [];
 $notice = $notice ?? '';
+$return_to = $return_to ?? '';
+$demo_credentials = $demo_credentials ?? false;
 $csp_nonce = $csp_nonce ?? '';
 ?>
 <!DOCTYPE html>
@@ -16,8 +18,10 @@ $csp_nonce = $csp_nonce ?? '';
     <title><?= htmlspecialchars($page_title, ENT_QUOTES) ?> — ElectroBoutique</title>
 </head>
 <body class="auth-page">
-    <main class="auth-card">
-        <a class="auth-brand" href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>">ElectroBoutique</a>
+    <?php include dirname(__DIR__) . '/partials/site-header.php'; ?>
+    <main id="contenu">
+        <section class="auth-card">
+        <p class="eyebrow">Espace sécurisé</p>
         <h1>Content de vous revoir</h1>
         <p class="page-intro">Connectez-vous à votre espace de gestion de la boutique.</p>
 
@@ -25,13 +29,17 @@ $csp_nonce = $csp_nonce ?? '';
             <p class="form-error" role="alert"><strong>Erreur :</strong> <?= htmlspecialchars($notice, ENT_QUOTES) ?></p>
         <?php endif; ?>
 
-        <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion" method="post" class="auth-form">
+        <form action="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>connexion" method="post" class="auth-form" data-offline-form>
+            <p class="form-notice" role="status" aria-live="polite" data-offline-status hidden></p>
+            <button class="button secondary" type="button" data-offline-retry hidden>Réessayer la connexion</button>
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES) ?>">
 
+            <input type="hidden" name="return_to" value="<?= htmlspecialchars($return_to, ENT_QUOTES) ?>">
+
             <div class="form-field">
-                <label for="adresse_email">Adresse e-mail</label>
-                <input id="adresse_email" aria-invalid="<?= isset($errors['adresse_email']) ? 'true' : 'false' ?>"<?= isset($errors['adresse_email']) ? " aria-describedby=\"adresse_email-error\"" : "" ?> type="email" name="adresse_email" autocomplete="username" maxlength="254" required value="<?= htmlspecialchars($values['adresse_email'] ?? '', ENT_QUOTES) ?>">
-                <?php if (isset($errors['adresse_email'])): ?><small id="adresse_email-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['adresse_email'], ENT_QUOTES) ?></small><?php endif; ?>
+                <label for="identifiant">Adresse e-mail ou identifiant</label>
+                <input id="identifiant" aria-invalid="<?= isset($errors['identifiant']) ? 'true' : 'false' ?>"<?= isset($errors['identifiant']) ? " aria-describedby=\"identifiant-error\"" : "" ?> type="text" name="identifiant" autocomplete="username" maxlength="254" required value="<?= htmlspecialchars($values['identifiant'] ?? '', ENT_QUOTES) ?>">
+                <?php if (isset($errors['identifiant'])): ?><small id="identifiant-error" class="field-error" role="alert"><strong>À corriger :</strong> <?= htmlspecialchars($errors['identifiant'], ENT_QUOTES) ?></small><?php endif; ?>
             </div>
 
             <div class="form-field">
@@ -43,7 +51,20 @@ $csp_nonce = $csp_nonce ?? '';
             <button class="auth-submit" type="submit">Se connecter</button>
         </form>
 
-        <p class="auth-links">Vous n’avez pas encore de compte ? <a href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>inscription">Créer un compte</a></p>
+        <p class="auth-links"><a href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>mot-de-passe-oublie">Mot de passe oublié ?</a></p>
+
+        <?php if ($demo_credentials): ?>
+            <aside class="demo-access" aria-label="Accès de démonstration pour l’enseignant">
+                <strong>Comptes de test</strong>
+                <span>Administrateur — identifiant : <code>admin</code> · mot de passe : <code>admin</code></span>
+                <span>Gestionnaire — identifiant : <code>gestionnaire</code> · mot de passe : <code>Gestionnaire123!</code></span>
+                <small>Ces comptes sont réservés aux essais locaux. L’aperçu n’est affiché qu’en mode debug.</small>
+            </aside>
+        <?php endif; ?>
+
+        <p class="auth-links">Vous n’avez pas encore de compte ? <a href="<?= htmlspecialchars($base_url, ENT_QUOTES) ?>inscription<?= $return_to !== '' ? '?' . htmlspecialchars(http_build_query(['retour' => $return_to]), ENT_QUOTES) : '' ?>">Créer un compte</a></p>
+        </section>
     </main>
+    <?php include dirname(__DIR__) . '/partials/site-footer.php'; ?>
 </body>
 </html>

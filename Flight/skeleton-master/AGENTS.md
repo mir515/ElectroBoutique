@@ -1,6 +1,6 @@
 # AGENTS.md — FlightPHP Skeleton
 
-**Source of truth for AI coding tools.** There is no separate Copilot / Cursor / Gemini / Windsurf rules file in this project — use this file and the **scoped `AGENTS.md` files under `app/` and `migrations/`** (and `tests/` when present).
+**Source of truth for AI coding tools.** There is no separate Copilot / Cursor / Gemini / Windsurf rules file in this project — use this file and the **scoped `AGENTS.md` files under `app/`** (and `tests/` when present).
 
 **Humans coding by hand:** start with **[README.md](README.md)**. You do not need this file to ship features; it keeps hand-written and generated code on the same pattern.
 
@@ -23,7 +23,7 @@
 | Runway CLI commands | [app/commands/AGENTS.md](app/commands/AGENTS.md) |
 | Bootstrap / routes / services / config.php | [app/config/AGENTS.md](app/config/AGENTS.md) |
 | Utils classes (`Config`, `Env`, …) | [app/Utils/AGENTS.md](app/Utils/AGENTS.md) |
-| SQL migrations | [migrations/AGENTS.md](migrations/AGENTS.md) |
+| SQL schema and seed | `sql/schema.sql` and `sql/seed.sql` |
 | PHPUnit tests | [tests/AGENTS.md](tests/AGENTS.md) |
 | Security-sensitive changes | [SECURITY.md](SECURITY.md) |
 
@@ -60,7 +60,7 @@ public/index.php
 3. **No `Flight::` facade in app layer** — controllers, middleware, models, view logic. Inject `flight\Engine` and services. Bootstrap/services may use `Flight::app()`.
 4. **No `$_ENV` / superglobals** outside bootstrap + `App\Utils\Env` / `Config::mergeEnv`. Controllers use `Config` and `$app->request()`.
 5. **Namespaces are `App\…`** — `App\Controller`, `App\Middleware`, `App\Model`, `App\Utils`, `App\Command`.
-6. **Data path** — **ActiveRecord** for models; **SimplePdo** for connection, migrations, raw SQL.
+6. **Data path** — **ActiveRecord** for models; **SimplePdo** for connection and raw SQL.
 7. **Views** — PHP templates under `app/views/`, rendered with Flight's native `Engine::render()`.
 8. **Docs teach APIs; this repo teaches layout** — adapt one-file `Flight::` demos into this tree (see README “Flight docs ↔ this skeleton”).
 9. **Security is explicit** — see SECURITY.md; do not weaken headers, leak secrets, or trust client input.
@@ -93,7 +93,7 @@ Composer PSR-4: `"App\\": "app/"`. Directory names **must** match case on Linux.
 | Controller | `app/Controller/` | Constructor injection; see scoped AGENTS |
 | Middleware | `app/Middleware/` | `before(array $params)` / optional `after`; attach on group/route |
 | Model | `app/Model/` | Extend `flight\ActiveRecord`; pass SimplePdo |
-| Migration | `migrations/` | SQLite: `YYYYMMDDHHMMSS_description.sql`; MySQL: `…_description.mysql.sql`; then `php runway migrate` |
+| Database setup | `sql/schema.sql`, `sql/seed.sql` | Keep the complete SQLite schema and demo data here; initialize an empty database with `php runway setup` |
 | Config key | sample + ENV_MAP + Config | Literals in `config.php`; secrets in `.env` |
 | View | `app/views/` | PHP templates; include `layout.php` when HTML |
 | Command | `app/commands/` | Extend Runway `AbstractBaseCommand` |
@@ -156,7 +156,7 @@ Unmapped env vars are ignored. Never put `$_ENV[...]` expressions in `config.php
 
 | Command | Purpose |
 |---------|---------|
-| `php runway migrate` | Apply pending migrations for the active driver (`.sql` or `.mysql.sql`) |
+| `php runway setup` | Initialize an empty SQLite database from `sql/schema.sql` and `sql/seed.sql` |
 | `php runway --help` | List commands that **exist** |
 | `php runway config:get` / `config:set` | File config (literals) |
 
@@ -167,7 +167,7 @@ Do not document phantom commands. Do not build product around `ai:init` / `ai:ge
 ## Database (overview)
 
 - Connection: `flight\database\SimplePdo` (not deprecated PdoWrapper as the public API)
-- Migrations: driver-specific files — plain `.sql` for SQLite, `.mysql.sql` for MySQL (see `migrations/AGENTS.md`)
+- SQL snapshot: `sql/schema.sql` and `sql/seed.sql` (SQLite)
 - Default: **SQLite** (`database.sqlite`)
 - Models: ActiveRecord only — no parallel static Model base
 - App code **injects** `SimplePdo`; optional `Flight::db()` is for ecosystem only
@@ -176,7 +176,7 @@ Do not document phantom commands. Do not build product around `ai:init` / `ai:ge
 
 ## Testing & static analysis (required after changes)
 
-After **any** behavior or application-code change (controllers, middleware, models, utils, commands, config wiring, routes, migrations that affect PHP):
+After **any** behavior or application-code change (controllers, middleware, models, utils, commands, config wiring, routes):
 
 1. **Add or update PHPUnit tests** that lock the intended behavior (prefer unit tests with injected `Engine` / mocks — see [tests/AGENTS.md](tests/AGENTS.md)).
 2. **Run the suite and PHPStan** and fix failures before considering the work done:

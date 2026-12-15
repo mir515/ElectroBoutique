@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use App\Utils\AuditLogger;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -25,6 +26,8 @@ class ClientController
     private $session;
     /** @var Config */
     private $config;
+    /** @var AuditLogger */
+    private $auditLogger;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session, Config $config)
     {
@@ -32,6 +35,7 @@ class ClientController
         $this->db = $db;
         $this->session = $session;
         $this->config = $config;
+        $this->auditLogger = new AuditLogger($db, $config);
     }
 
     public function index(): void
@@ -48,7 +52,7 @@ class ClientController
             $where[] = 'ville LIKE ?';
             $params[] = '%' . $state['ville'] . '%';
         }
-        $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+        $whereSql = ' WHERE deleted_at IS NULL' . ($where ? ' AND ' . implode(' AND ', $where) : '');
         $count = $this->db->fetchRow('SELECT COUNT(*) AS total FROM clients' . $whereSql, $params);
         $total = (int) ($count['total'] ?? 0);
         $perPage = 10;
@@ -92,6 +96,20 @@ class ClientController
             $this->form(null, $data, [], 'La session du formulaire a expiré. Réessayez.', $state);
             return;
         }
+        $submissionKey = $data['cle_soumission'];
+        if (!$this->validSubmissionKey($submissionKey)) {
+            $data['cle_soumission'] = '';
+            $this->form(null, $data, [], 'Le formulaire a expiré. Vérifiez les informations puis réessayez.', $state);
+            return;
+        }
+        $existing = $this->findClientBySubmissionKey($submissionKey);
+        if ($existing) {
+            $this->flash('Ce client avait déjà été enregistré.');
+            $this->app->redirect($existing['deleted_at'] === null
+                ? $this->urlWithState('clients/' . (int) $existing['id'], $state)
+                : $this->listUrl($state));
+            return;
+        }
         $errors = $this->validateClient($data);
         if ($errors) {
             $this->form(null, $data, $errors, null, $state);
@@ -104,10 +122,18 @@ class ClientController
         }
         try {
             $this->db->runQuery(
-                'INSERT INTO clients (prenom, nom, adresse_email, telephone, adresse, ville) VALUES (?, ?, ?, ?, ?, ?)',
-                $this->clientValues($data)
+                'INSERT INTO clients (prenom, nom, adresse_email, telephone, adresse, ville, cle_soumission) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                array_merge($this->clientValues($data), [$submissionKey])
             );
         } catch (PDOException $exception) {
+            $existing = $this->findClientBySubmissionKey($submissionKey);
+            if ($existing) {
+                $this->flash('Ce client avait déjà été enregistré.');
+                $this->app->redirect($existing['deleted_at'] === null
+                    ? $this->urlWithState('clients/' . (int) $existing['id'], $state)
+                    : $this->listUrl($state));
+                return;
+            }
             $this->logTechnicalError('Création client', $exception);
             $this->form(null, $data, [], 'Impossible d’enregistrer le client pour le moment. Vérifiez les informations puis réessayez.', $state);
             return;
@@ -136,6 +162,7 @@ class ClientController
             'edit_url' => $this->urlWithState('clients/' . (int) $id . '/modifier', $state),
             'delete_url' => $this->urlWithState('clients/' . (int) $id . '/supprimer', $state),
             'can_delete' => $this->canDelete(),
+            'new_order_url' => $this->config->baseUrl() . 'commandes/nouvelle?client=' . (int) $id,
             'notice' => $this->takeFlash(),
         ]);
     }
@@ -221,14 +248,16 @@ class ClientController
             return;
         }
         try {
-            $this->db->runQuery('DELETE FROM clients WHERE id=?', [(int) $id]);
+            $this->db->runQuery("UPDATE clients SET deleted_at=datetime('now') WHERE id=? AND deleted_at IS NULL", [(int) $id]);
+            $actor = $this->session->get('auth_user');
+            $this->auditLogger->record(is_array($actor) ? (int) ($actor['id'] ?? 0) : null, 'client.deleted', 'client', (int) $id, 'Client placé dans la corbeille');
         } catch (PDOException $exception) {
             $this->logTechnicalError('Suppression client', $exception);
             $this->flash('Impossible de supprimer ce client pour le moment. Il a été conservé.');
             $this->app->redirect($this->urlWithState('clients/' . (int) $id, $state));
             return;
         }
-        $this->flash('Le client a été supprimé.');
+        $this->flash('Le client a été placé dans la corbeille.');
         $this->app->redirect($this->listUrl($state));
     }
 
@@ -240,6 +269,7 @@ class ClientController
     private function form(?Collection $client, array $values, array $errors, ?string $message, array $state): void
     {
         $this->session->set('client_form_token', bin2hex(random_bytes(32)));
+        if (!$client && !$this->validSubmissionKey($values['cle_soumission'] ?? '')) { $values['cle_soumission'] = bin2hex(random_bytes(32)); }
         $action = $client ? 'clients/' . (int) $client['id'] . '/modifier' : 'clients/nouveau';
         $this->render('clients/form.php', $client ? 'Modifier un client' : 'Nouveau client', [
             'client' => $client,
@@ -247,6 +277,7 @@ class ClientController
             'errors' => $errors,
             'message' => $message,
             'form_token' => $this->session->get('client_form_token'),
+            'cle_soumission' => $client ? '' : $values['cle_soumission'],
             'return' => $state,
             'action_url' => $this->urlWithState($action, $state),
             'cancel_url' => $client ? $this->urlWithState('clients/' . (int) $client['id'], $state) : $this->listUrl($state),
@@ -259,6 +290,7 @@ class ClientController
         $data = $this->postData();
         $values = [];
         foreach (array_keys($this->emptyClient()) as $key) { $values[$key] = trim($this->scalarString($data[$key] ?? '')); }
+        $values['cle_soumission'] = trim($this->scalarString($data['cle_soumission'] ?? ''));
         return $values;
     }
 
@@ -359,7 +391,13 @@ class ClientController
         return $urls;
     }
 
-    private function findClient(int $id): ?Collection { return $id > 0 ? $this->db->fetchRow('SELECT * FROM clients WHERE id=?', [$id]) : null; }
+    private function findClient(int $id): ?Collection { return $id > 0 ? $this->db->fetchRow('SELECT * FROM clients WHERE id=? AND deleted_at IS NULL', [$id]) : null; }
+    private function findClientBySubmissionKey(string $key): ?Collection
+    {
+        if (!$this->validSubmissionKey($key)) { return null; }
+        return $this->db->fetchRow('SELECT id,deleted_at FROM clients WHERE cle_soumission=?', [$key]);
+    }
+    private function validSubmissionKey(string $key): bool { return preg_match('/^[a-f0-9]{64}$/D', $key) === 1; }
     private function hasOrders(int $id): bool { return $this->db->fetchRow('SELECT id FROM commandes WHERE client_id=? LIMIT 1', [$id]) !== null; }
     private function canDelete(): bool { $user = $this->session->get('auth_user'); return is_array($user) && in_array(strtolower((string) ($user['role'] ?? '')), ['gestionnaire', 'administrateur'], true); }
     private function notFound(): void { $this->app->response()->status(404); $this->render('errors/404.php', 'Client introuvable', []); }
@@ -395,7 +433,7 @@ class ClientController
         if ($user !== null) {
             $links[] = ['Clients', 'clients']; $links[] = ['Produits', 'produits']; $links[] = ['Commandes', 'commandes'];
             if (in_array($role, ['gestionnaire', 'administrateur'], true)) { $links[] = ['Dashboard', 'dashboard']; $links[] = ['Catégories', 'categories']; }
-            if ($role === 'administrateur') { $links[] = ['Utilisateurs', 'utilisateurs']; }
+            if ($role === 'administrateur') { $links[] = ['Corbeille', 'corbeille']; $links[] = ['Utilisateurs', 'utilisateurs']; }
             $links[] = ['Mon profil', 'profil'];
         }
         $navigation = [];

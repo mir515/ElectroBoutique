@@ -57,7 +57,7 @@
     "scripts": {
         "start": "@php -S localhost:8000 -t public",
         "test": "phpunit",
-        "analyse": "phpstan analyse --memory-limit=512M",
+        "analyse": "phpstan analyse --debug --memory-limit=512M",
         "phpstan": "@analyse",
         "check": [
             "@test",
