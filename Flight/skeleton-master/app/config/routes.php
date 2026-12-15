@@ -14,6 +14,7 @@ use App\Controller\CommandeControllerV1;
 use App\Controller\CommandeControllerV2;
 use App\Middleware\AdministrateurMiddleware;
 use App\Middleware\AuthentificationMiddleware;
+use App\Middleware\DeprecationMiddleware;
 use App\Middleware\GestionnaireMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
@@ -38,7 +39,7 @@ $router->group('', function (Router $router): void {
         $router->get('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'lire']);
         $router->put('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'modifier']);
         $router->delete('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'supprimer']);
-    });
+    }, [DeprecationMiddleware::class]);
 
     $router->group('/api/v2', function (Router $router): void {
         $router->get('/commandes', [CommandeControllerV2::class, 'lister']);
