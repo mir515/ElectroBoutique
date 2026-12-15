@@ -10,6 +10,7 @@ use App\Controller\DashboardController;
 use App\Controller\ProfileController;
 use App\Controller\EmailVerificationController;
 use App\Controller\AdminJournalController;
+use App\Controller\CommandeControllerV1;
 use App\Middleware\AdministrateurMiddleware;
 use App\Middleware\AuthentificationMiddleware;
 use App\Middleware\GestionnaireMiddleware;
@@ -29,6 +30,11 @@ $router->group('', function (Router $router): void {
     $router->get('/verifier-adresse', [EmailVerificationController::class, 'confirm']);
     $router->post('/verifier-adresse', [EmailVerificationController::class, 'confirm']);
     $router->post('/deconnexion', [Authentification::class, 'deconnexion']);
+
+    $router->group('/api/v1', function (Router $router): void {
+        $router->get('/commandes', [CommandeControllerV1::class, 'lister']);
+        $router->get('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'lire']);
+    });
 
     $router->group('', function (Router $router): void {
         $router->get('/produits/@id:[0-9]+', [CatalogController::class, 'product']);
