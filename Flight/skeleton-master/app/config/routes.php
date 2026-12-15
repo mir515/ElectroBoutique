@@ -107,5 +107,6 @@ $router->group('', function (Router $router): void {
         $router->get('/journal', [AdminJournalController::class, 'index']);
     }, [AuthentificationMiddleware::class, AdministrateurMiddleware::class]);
 
+    $router->map('* /api/*', [CommandeControllerV1::class, 'routeIntrouvable']);
     $router->get('*', [StoreController::class, 'notFound']);
 }, [SecurityHeadersMiddleware::class]);
