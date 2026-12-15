@@ -26,6 +26,53 @@ class CommandeModel
         return $row instanceof \flight\util\Collection ? $row->jsonSerialize() : null;
     }
 
+    /**
+     * Valide les champs communs aux formulaires web et à l’API.
+     * Le montant n’est pas accepté ici : il est calculé depuis les lignes de commande.
+     *
+     * @param array<string,mixed> $data
+     * @return array<string,string>
+     */
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+        $pdo = \Flight::db();
+
+        $clientId = filter_var($data['client_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($clientId === false || $clientId < 1 || !$pdo->fetchRow('SELECT id FROM clients WHERE id=? AND deleted_at IS NULL', [$clientId])) {
+            $erreurs['client_id'] = 'Sélectionnez un client existant.';
+        }
+
+        if (array_key_exists('statut_id', $data)) {
+            $statusId = filter_var($data['statut_id'], FILTER_VALIDATE_INT);
+            if ($statusId === false || $statusId < 1 || !$pdo->fetchRow('SELECT id FROM statuts_commande WHERE id=?', [$statusId])) {
+                $erreurs['statut_id'] = 'Sélectionnez un statut existant.';
+            }
+        }
+
+        if (array_key_exists('numero', $data) && (!is_string($data['numero']) || trim($data['numero']) === '')) {
+            $erreurs['numero'] = 'Le numéro de commande est obligatoire.';
+        }
+
+        if (isset($data['utilisateur_id']) && $data['utilisateur_id'] !== '') {
+            $userId = filter_var($data['utilisateur_id'], FILTER_VALIDATE_INT);
+            if ($userId === false || $userId < 1 || !$pdo->fetchRow('SELECT id FROM utilisateurs WHERE id=?', [$userId])) {
+                $erreurs['utilisateur_id'] = 'L’utilisateur associé est introuvable.';
+            }
+        }
+
+        if (isset($data['notes']) && (!is_string($data['notes']) || strlen($data['notes']) > 2000)) {
+            $erreurs['notes'] = 'Les notes ne peuvent pas dépasser 2 000 caractères.';
+        }
+
+        $dueDate = $data['date_echeance'] ?? '';
+        if ($dueDate !== null && $dueDate !== '' && (!is_string($dueDate) || !self::dateValide($dueDate))) {
+            $erreurs['date_echeance'] = 'Saisissez une date d’échéance valide au format AAAA-MM-JJ.';
+        }
+
+        return $erreurs;
+    }
+
     /** @param array<string,mixed> $data */
     public static function creer(array $data): int
     {
@@ -90,5 +137,11 @@ class CommandeModel
             [$id]
         );
         return $statement->rowCount() === 1;
+    }
+
+    private static function dateValide(string $value): bool
+    {
+        $date = \DateTime::createFromFormat('!Y-m-d', $value);
+        return $date !== false && $date->format('Y-m-d') === $value;
     }
 }

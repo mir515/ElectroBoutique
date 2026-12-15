@@ -320,8 +320,11 @@ class OrderController
             return;
         }
         $errors = $this->validateEditedLines($data['lines']);
-        $errors = array_merge($errors, $this->validateDueDate((string) $data['date_echeance']));
-        if (strlen((string) $data['notes']) > 2000) { $errors['notes'] = 'Les notes ne peuvent pas dépasser 2 000 caractères.'; }
+        $errors = array_merge($errors, CommandeModel::valider([
+            'client_id' => $data['client_id'],
+            'notes' => $data['notes'],
+            'date_echeance' => $data['date_echeance'],
+        ]));
         if ($errors) { $this->form($data, $errors, null, $order); return; }
         if (!$this->consumeToken('order_form_token', $this->scalar($data['form_token'] ?? ''))) {
             $this->flash('Ce formulaire a déjà été envoyé. Vérifiez la commande.');
@@ -415,10 +418,11 @@ class OrderController
      */
     private function validateOrder(array $data): array
     {
-        $errors = [];
-        if (!ctype_digit((string) $data['client_id']) || !$this->db->fetchRow('SELECT id FROM clients WHERE id=? AND deleted_at IS NULL', [(int) $data['client_id']])) { $errors['client_id'] = 'Sélectionnez un client existant.'; }
-        if (strlen((string) $data['notes']) > 2000) { $errors['notes'] = 'Les notes ne peuvent pas dépasser 2 000 caractères.'; }
-        $errors = array_merge($errors, $this->validateDueDate((string) $data['date_echeance']));
+        $errors = CommandeModel::valider([
+            'client_id' => $data['client_id'],
+            'notes' => $data['notes'],
+            'date_echeance' => $data['date_echeance'],
+        ]);
         $lines = $data['lines'] ?? [];
         $validLines = [];
         $quantities = [];
@@ -458,13 +462,6 @@ class OrderController
     }
 
     private function validDate(string $value): bool { $date = \DateTime::createFromFormat('!Y-m-d', $value); return $date !== false && $date->format('Y-m-d') === $value; }
-    /** @return array<string,string> */
-    private function validateDueDate(string $value): array
-    {
-        return $value !== '' && !$this->validDate($value)
-            ? ['date_echeance' => 'Saisissez une date d’échéance valide au format jour, mois et année.']
-            : [];
-    }
     /** @return array<string,mixed> */ private function queryData(): array { return $this->app->request()->query->getData(); }
     /** @return array<string,mixed> */ private function postData(): array { return $this->app->request()->data->getData(); }
     /** @param mixed $value */
