@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\CommandeModel;
 use App\Utils\Config;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -110,8 +111,15 @@ class OrderController
             $pending = $this->status('En attente');
             if (!$pending) { throw new \RuntimeException('Le statut initial est introuvable.'); }
             $number = 'CMD-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
-            $this->db->runQuery('INSERT INTO commandes (numero,client_id,utilisateur_id,statut_id,notes,cle_soumission,date_echeance) VALUES (?,?,?,?,?,?,?)', [$number, (int) $data['client_id'], $userId ?: null, (int) $pending['id'], $data['notes'] ?: null, $submissionKey, $data['date_echeance'] !== '' ? $data['date_echeance'] : null]);
-            $orderId = (int) $this->db->lastInsertId();
+            $orderId = CommandeModel::creer([
+                'numero' => $number,
+                'client_id' => (int) $data['client_id'],
+                'utilisateur_id' => $userId ?: null,
+                'statut_id' => (int) $pending['id'],
+                'notes' => $data['notes'],
+                'cle_soumission' => $submissionKey,
+                'date_echeance' => $data['date_echeance'],
+            ]);
             $this->db->runQuery('INSERT INTO historique_statuts_commande (commande_id,ancien_statut_id,nouveau_statut_id,utilisateur_id) VALUES (?,NULL,?,?)', [$orderId, (int) $pending['id'], $userId ?: null]);
             foreach ($data['lines'] as $line) {
                 $productId = (int) $line['product_id'];
@@ -350,7 +358,10 @@ class OrderController
                 if (!$product) { throw new \DomainException('Un des produits sélectionnés n’est plus disponible.'); }
                 $this->db->runQuery('INSERT INTO lignes_commande (commande_id,produit_id,reference_produit,nom_produit,quantite,prix_unitaire) VALUES (?,?,?,?,?,?)', [(int) $id, (int) $product['id'], (string) $product['reference'], (string) $product['nom'], (int) $line['quantity'], (int) $product['prix']]);
             }
-            $this->db->runQuery('UPDATE commandes SET notes=?,date_echeance=? WHERE id=?', [$data['notes'] !== '' ? $data['notes'] : null, $data['date_echeance'] !== '' ? $data['date_echeance'] : null, (int) $id]);
+            CommandeModel::modifier((int) $id, [
+                'notes' => $data['notes'],
+                'date_echeance' => $data['date_echeance'],
+            ]);
             $this->db->commit();
         } catch (\Throwable $exception) {
             if ($this->db->inTransaction()) { $this->db->rollBack(); }
@@ -479,7 +490,17 @@ class OrderController
         $this->app->redirect($this->config->baseUrl() . 'commandes');
     }
     private function status(string $label): ?Collection { return $this->db->fetchRow('SELECT id,libelle FROM statuts_commande WHERE libelle=? COLLATE NOCASE', [$label]); }
-    private function findOrder(int $id): ?Collection { return $id > 0 ? $this->db->fetchRow('SELECT c.*,cl.prenom AS client_prenom,cl.nom AS client_nom,cl.adresse_email AS client_email,s.libelle AS statut FROM commandes c JOIN clients cl ON cl.id=c.client_id JOIN statuts_commande s ON s.id=c.statut_id WHERE c.id=?', [$id]) : null; }
+    private function findOrder(int $id): ?Collection
+    {
+        $order = CommandeModel::trouver($id);
+        if (!$order) { return null; }
+        $relations = $this->db->fetchRow(
+            'SELECT cl.prenom AS client_prenom,cl.nom AS client_nom,cl.adresse_email AS client_email,s.libelle AS statut
+             FROM clients cl,statuts_commande s WHERE cl.id=? AND s.id=?',
+            [(int) $order['client_id'], (int) $order['statut_id']]
+        );
+        return $relations ? new Collection(array_merge($order, $relations->jsonSerialize())) : null;
+    }
     private function findVisibleOrder(int $id): ?Collection
     {
         if ($id < 1) { return null; }
