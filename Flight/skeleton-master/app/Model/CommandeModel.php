@@ -8,13 +8,53 @@ namespace App\Model;
 class CommandeModel
 {
     /** @return array<int,array<string,mixed>> */
-    public static function lister(): array
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
         $pdo = \Flight::db();
-        $rows = $pdo->fetchAll('SELECT * FROM commandes ORDER BY id');
+        // Keep the original no-argument result intact for API v1.
+        if ($statut === null && $limite === null && $decalage === 0) {
+            $rows = $pdo->fetchAll('SELECT * FROM commandes ORDER BY id');
+        } else {
+            $where = $statut !== null ? ' WHERE LOWER(s.libelle)=LOWER(?)' : '';
+            $params = $statut !== null ? [$statut] : [];
+            $sql = 'SELECT c.id,TRIM(cl.prenom || \' \' || cl.nom) AS client,
+                           COALESCE(SUM(l.quantite*l.prix_unitaire),0) AS montant,
+                           s.libelle AS statut,c.date_commande
+                    FROM commandes c
+                    JOIN clients cl ON cl.id=c.client_id
+                    JOIN statuts_commande s ON s.id=c.statut_id
+                    LEFT JOIN lignes_commande l ON l.commande_id=c.id' . $where . '
+                    GROUP BY c.id ORDER BY c.date_commande DESC,c.id DESC';
+            if ($limite !== null) {
+                $sql .= ' LIMIT ? OFFSET ?';
+                $params[] = $limite;
+                $params[] = $decalage;
+            } elseif ($decalage > 0) {
+                $sql .= ' LIMIT -1 OFFSET ?';
+                $params[] = $decalage;
+            }
+            $rows = $pdo->fetchAll($sql, $params);
+        }
+
         return array_map(static function ($row): array {
             return $row instanceof \flight\util\Collection ? $row->jsonSerialize() : (array) $row;
         }, $rows);
+    }
+
+    public static function compter(?string $statut = null): int
+    {
+        $pdo = \Flight::db();
+        if ($statut === null) {
+            $row = $pdo->fetchRow('SELECT COUNT(*) AS total FROM commandes');
+        } else {
+            $row = $pdo->fetchRow(
+                'SELECT COUNT(*) AS total
+                 FROM commandes c JOIN statuts_commande s ON s.id=c.statut_id
+                 WHERE LOWER(s.libelle)=LOWER(?)',
+                [$statut]
+            );
+        }
+        return (int) ($row['total'] ?? 0);
     }
 
     /** @return array<string,mixed>|null */

@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\CommandeModel;
+use App\Api\V1\CommandePresenterV1;
 
 /** Contrôleur de lecture de l'API v1 des commandes. */
 class CommandeControllerV1
 {
     public function lister(): void
     {
-        \Flight::json(CommandeModel::lister());
+        $commandes = array_map([CommandePresenterV1::class, 'presenter'], CommandeModel::lister());
+        \Flight::json($commandes);
     }
 
     /** @param string|int $id */
